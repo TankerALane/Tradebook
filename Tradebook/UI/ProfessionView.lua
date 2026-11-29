@@ -368,15 +368,25 @@ function View:BuildItems()
     end)
 
     local items = {}
-    local function section(key, name, list)
+    -- copy: Starred and Pinned rows are also in their category. The ScrollBox tracks rows by
+    -- their table, so the same table twice in one list leaves ghost rows behind when the list
+    -- refreshes (one recipe drawn many times); those sections get their own copy.
+    local function section(key, name, list, copy)
         if #list == 0 then return end
         items[#items + 1] = { header = true, key = key, name = name, count = #list }
         if not db.settings.collapsed[key] then
-            for _, item in ipairs(list) do items[#items + 1] = item end
+            for _, item in ipairs(list) do
+                if copy then
+                    local dup = {}
+                    for k, v in pairs(item) do dup[k] = v end
+                    item = dup
+                end
+                items[#items + 1] = item
+            end
         end
     end
-    section(STARRED_KEY, L.STARRED, starred)
-    section(PINNED_KEY, L.PINNED, pinnedList)
+    section(STARRED_KEY, L.STARRED, starred, true)
+    section(PINNED_KEY, L.PINNED, pinnedList, true)
     section(NEAREST_KEY, L.NEAREST_TO_LEARN, nearestList)
     for _, key in ipairs(order) do section(key, key, groups[key]) end
     return items
