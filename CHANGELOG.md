@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.11.3
 
 ### Fixed
 - **Recipe list showed one recipe many times**: a pinned or starred recipe could leave copies of itself in the list after searching or filtering (Pinned and Starred rows now get their own entries in the list).
