@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Data
+- New vendors: Deneb Walker, Narj Deepslice, Gibbert, Bronk Steelrage, Mardrack Greenwell, Vivianna, Logannas, Innkeeper Lyshaerya, Samuel Hawke, Maka and Nawka Wildsong. 785 vendors, 10,942 items.
+- Disenchanting: 459 disenchants in 19 bands.
+- Christoph Jeffcoat in Tarren Mill is confirmed Horde (20 NPC factions confirmed in game).
+
 ## v1.14.0
 
 ### Added

@@ -1,6 +1,7 @@
 {
  "2388": {"side": "Horde", "name": "Innkeeper Shay", "kind": "vendor", "H": true, "npc": "Horde"},
  "2390": {"side": "Horde", "name": "Aranae Venomblood", "kind": "trainer", "H": true, "npc": "Horde"},
+ "2393": {"side": "Horde", "name": "Christoph Jeffcoat", "kind": "vendor", "H": true, "npc": "Horde"},
  "2394": {"side": "Horde", "name": "Mallen Swain", "kind": "vendor", "H": true, "npc": "Horde"},
  "2401": {"side": "Horde", "name": "Kayren Soothallow", "kind": "vendor", "H": true, "npc": "Horde"},
  "2820": {"side": "Horde", "name": "Graud", "kind": "vendor", "H": true, "npc": "Horde"},
