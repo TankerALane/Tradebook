@@ -150,8 +150,30 @@ FACTION_TEXT = {"Both": ("neutral", "Both factions"), "Alliance": ("alliance", "
                 "Horde": ("horde", "Horde")}
 
 
+# Likely faction from where an NPC stands, until it's confirmed in game (shown with a *): every NPC
+# in a capital city or a starting zone is taken to serve only that faction. Towns inside shared
+# zones (the Crossroads in The Barrens) can't be told apart: our locations are per zone.
+LIKELY_ZONES = {
+    "Horde": ("Orgrimmar", "Thunder Bluff", "Undercity", "Durotar", "Mulgore", "Tirisfal Glades"),
+    "Alliance": ("Stormwind City", "Ironforge", "Darnassus", "Elwynn Forest", "Dun Morogh", "Teldrassil"),
+}
+LIKELY = {}  # str(npcID) -> "Horde" / "Alliance", filled by set_likely_factions
+
+
+def set_likely_factions(npcs, names):
+    zone_side = {zone: side for side, zones in LIKELY_ZONES.items() for zone in zones}
+    for npc_id, e in npcs.items():
+        side = zone_side.get(names.maps.get((e.get("loc") or {}).get("m")))
+        if side:
+            LIKELY[str(npc_id)] = side
+
+
 def faction_html(npc_id, factions):
     f = factions.get(str(npc_id))
+    if not f and str(npc_id) in LIKELY:
+        side = LIKELY[str(npc_id)]
+        return ('<span class="tag %s likely" title="Likely %s only: it stands in a %s city or starting zone. '
+                '* = not yet confirmed in game.">%s*</span>' % (side.lower(), side, side, side))
     if not f:
         return '<span class="tag unknown" title="No faction recorded yet">Faction not recorded</span>'
     cls, text = FACTION_TEXT.get(f.get("side"), ("unknown", "Unknown"))
@@ -873,6 +895,7 @@ def gaps_page(site, vendors, trainers, names, factions):
     zrows = "".join('<tr><td>%s</td><td class="num">%d</td><td class="num">%d</td></tr>' % (
         esc(names.zone(m)), c[0], c[1]) for m, c in sorted(per_zone.items(), key=lambda kv: (sum(kv[1]), names.zone(kv[0]))))
     no_faction = sum(1 for k in list(vendors) + list(trainers) if str(k) not in factions)
+    likely = sum(1 for k in list(vendors) + list(trainers) if str(k) not in factions and str(k) in LIKELY)
     body = """
 <h1>Help fill the gaps</h1>
 <p class="lead">Tradebook's data comes from players opening vendors and trainers in game. Here is what nobody
@@ -880,7 +903,7 @@ has scanned yet. Install Tradebook, visit one, and it's shared automatically.</p
 <div class="gap-stats stats">
   <div><strong>{nv}</strong><span>recipe vendors not scanned</span></div>
   <div><strong>{nt}</strong><span>rank trainers not read</span></div>
-  <div><strong>{nf}</strong><span>NPCs without a faction yet</span></div>
+  <div><strong>{nf}</strong><span>NPCs not confirmed by faction yet ({nl} marked likely *)</span></div>
   <div><strong>{nz}</strong><span>zones with scans</span></div>
 </div>
 <h2 class="sub">Recipe vendors nobody has scanned</h2>
@@ -891,7 +914,7 @@ has scanned yet. Install Tradebook, visit one, and it's shared automatically.</p
 <h2 class="sub">Scans per zone</h2>
 <p class="muted small">Fewest first. Faction tags fill in as players of both factions open the same NPCs.</p>
 <table class="list"><thead><tr><th>Zone</th><th class="num">Vendors</th><th class="num">Trainers</th></tr></thead><tbody>{zrows}</tbody></table>
-""".format(nv=len(missing), nt=len(set(rt)), nf=no_faction, nz=len(per_zone), vrows=vrows or '<tr><td colspan="4">None: all scanned.</td></tr>',
+""".format(nv=len(missing), nt=len(set(rt)), nf=no_faction, nl=likely, nz=len(per_zone), vrows=vrows or '<tr><td colspan="4">None: all scanned.</td></tr>',
            trows=trows or '<tr><td colspan="2">None: all read.</td></tr>', zrows=zrows)
     site.write("gaps/index.html", "Help fill the gaps", body, "What Tradebook players haven't scanned yet.")
 
@@ -1329,6 +1352,8 @@ def main():
     vendors = {k: v for k, v in load_json(RESEARCH / "community_vendors.json").items() if isinstance(v, dict)}
     names = Names(load_json(RESEARCH / "site_game_data.json"))
     factions = load_json(RESEARCH / "npc_factions.json", {})
+    trainers = {k: v for k, v in load_json(RESEARCH / "community_trainers.json").items() if isinstance(v, dict)}
+    set_likely_factions({**vendors, **trainers}, names)
 
     if out.exists():
         shutil.rmtree(out)
@@ -1349,7 +1374,6 @@ def main():
     vendors_index(site, vendors, names, factions)
     for npc_id, v in vendors.items():
         vendor_page(site, npc_id, v, names, factions)
-    trainers = {k: v for k, v in load_json(RESEARCH / "community_trainers.json").items() if isinstance(v, dict)}
     rd = RecipeData(names, trainers, vendors, items_sold)
     for item_id, sellers in items_sold.items():
         item_page(site, item_id, sellers, names, factions, rd)
