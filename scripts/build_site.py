@@ -168,6 +168,18 @@ def set_likely_factions(npcs, names):
             LIKELY[str(npc_id)] = side
 
 
+FACTION_KEY = ('<p class="faction-key muted small"><strong>Faction:</strong> Alliance or Horde = only that faction&rsquo;s '
+               'characters have opened it so far; Both factions = neutral. <strong>*</strong> = likely, from where it '
+               'stands (a capital city or starting zone), not yet confirmed in game. '
+               '<a href="$ROOT$about/#factions">More</a></p>')
+LIKELY_NOTE = ('<p class="faction-key muted small"><strong>*</strong> Likely, from where it stands (a capital city or '
+               'starting zone); not yet confirmed in game. <a href="$ROOT$about/#factions">About faction tags</a></p>')
+
+
+def is_likely(npc_id, factions):
+    return str(npc_id) not in factions and str(npc_id) in LIKELY
+
+
 def faction_html(npc_id, factions):
     f = factions.get(str(npc_id))
     if not f and str(npc_id) in LIKELY:
@@ -259,7 +271,7 @@ def vendor_page(site, npc_id, v, names, factions):
       <p class="where">{where}</p>
     </div>
     <div class="merchant-tags">{faction}</div>
-  </header>
+  </header>{likely}
   <ul class="wares">{rows}</ul>
   <footer class="merchant-foot">
     <span>{count} items</span>
@@ -269,6 +281,7 @@ def vendor_page(site, npc_id, v, names, factions):
   </footer>
 </section>
 """.format(name=esc(name), where=where_html(name, v.get("loc"), names), faction=faction_html(npc_id, factions),
+           likely=('<div class="panel-pad">%s</div>' % LIKELY_NOTE) if is_likely(npc_id, factions) else "",
            rows="".join(rows), count=len(items), seen=esc(date_text(v.get("seenAt"))),
            conf=int(v.get("confirmations") or 0), wdb=WARCRAFTDB, id=esc(npc_id))
     site.write("vendor/%s/index.html" % npc_id, "%s - Vendor" % name, body,
@@ -287,12 +300,13 @@ def vendors_index(site, vendors, names, factions):
     body = """
 <h1>Vendors</h1>
 <p class="lead">{n} vendors scanned in game by Tradebook players. Type to filter.</p>
+{key}
 <input class="filter" type="search" placeholder="Vendor or zone" aria-label="Filter vendors" data-filter="#vendor-table">
 <table class="list" id="vendor-table">
   <thead><tr><th>Vendor</th><th>Zone</th><th>Faction</th><th class="num">Items</th></tr></thead>
   <tbody>{rows}</tbody>
 </table>
-""".format(n=len(vendors), rows="".join(rows))
+""".format(n=len(vendors), rows="".join(rows), key=FACTION_KEY)
     site.write("vendors/index.html", "Vendors", body, "Every vendor in Tradebook's community data.")
 
 
@@ -328,8 +342,10 @@ def item_page(site, item_id, sellers, names, factions, rd=None):
 <p class="lead">{facts} &middot; <a href="{wdb}/item/{id}" rel="noopener">Details on warcraftdb</a></p></div></div>
 <h2>Sold by {n} vendor{s}</h2>
 <ul class="sellers">{rows}</ul>
+{likely}
 {crafting}
 """.format(crafting=item_crafting(rd, item_id) if rd else "",
+           likely=LIKELY_NOTE if any(is_likely(n, factions) for n, _, _ in sellers) else "",
            name=esc(iname), q=quality, facts=" &middot; ".join(facts), wdb=WARCRAFTDB, id=item_id,
            icon=icon_html(names, item_id, 56),
            n=len(sellers), s="" if len(sellers) == 1 else "s", rows="".join(rows))
@@ -746,7 +762,7 @@ def trainer_page(site, npc_id, t, names, factions, rd=None):
       <p class="where"><span class="tag neutral">{prof}</span> {where}</p>
     </div>
     <div class="merchant-tags">{faction}</div>
-  </header>
+  </header>{likely}
   <div class="panel-pad">
     <p class="rule">{rule}</p>
     {ranks}
@@ -763,6 +779,7 @@ def trainer_page(site, npc_id, t, names, factions, rd=None):
 </section>
 """.format(prof=esc(prof), name=esc(name), where=where_html(name, t.get("loc"), names),
            faction=faction_html(npc_id, factions), rule=rule,
+           likely=('<div class="panel-pad">%s</div>' % LIKELY_NOTE) if is_likely(npc_id, factions) else "",
            ranks=('<h2 class="sub">Ranks</h2><table class="list"><thead><tr><th>Rank</th><th class="num">Skill</th>'
                   '<th class="num">Level</th><th class="num">Cost</th></tr></thead><tbody>%s</tbody></table>' % rank_rows)
            if rank_rows else "",
@@ -802,9 +819,10 @@ def trainers_index(site, trainers, names, factions):
 <p class="lead">{n} profession trainers read in game by Tradebook players. "Up to" is the highest rank a trainer
 teaches; crafting trainers only train you from that rank's skill.</p>
 <p class="jump">{jump}</p>
+{key}
 <input class="filter" type="search" placeholder="Trainer, zone or profession" aria-label="Filter trainers" data-filter=".list">
 {sections}
-""".format(n=len(trainers), jump=jump, sections="".join(sections))
+""".format(n=len(trainers), jump=jump, sections="".join(sections), key=FACTION_KEY)
     site.write("trainers/index.html", "Trainers", body, "Every profession trainer in Tradebook's community data.")
 
 
@@ -1289,6 +1307,17 @@ exactly the data of the current release.</p>
   <li>Never shared: your character names, levels, professions, bags or anything else about you. Players are
   only told apart by a short code (a hash), which never leaves the game.</li>
   <li>Sharing can be turned off in Tradebook's options.</li>
+</ul>
+
+<h2 id="factions">Faction tags</h2>
+<ul>
+  <li><strong>Alliance</strong> or <strong>Horde</strong>: only that faction's characters have opened this NPC so
+  far. You can only talk to NPCs that are friendly to you.</li>
+  <li><strong>Both factions</strong>: characters of both factions have opened it, so it's neutral.</li>
+  <li><strong>Alliance*</strong> or <strong>Horde*</strong>: likely, from where the NPC stands (a capital city or a
+  starting zone), but not yet confirmed in game. The * goes away once a player confirms it.</li>
+  <li><strong>Faction not recorded</strong>: nobody has recorded it yet. Tags fill in as players of both factions visit
+  the same NPCs.</li>
 </ul>
 
 <h2>This website</h2>
