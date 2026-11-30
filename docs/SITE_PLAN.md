@@ -4,7 +4,10 @@ Status: **phase 1 live at https://tradebook.cc** (2026-11-30): home, vendors, ve
 item pages, search, About, 404, the build script and the Website workflow (publishes on every
 v* tag; hand runs publish a preview, or live with "Publish live"). Cloudflare Pages project
 `tradebook` (tradebook-4wn.pages.dev), custom domains tradebook.cc and www.tradebook.cc.
-Next: phase 2.
+Phase 2 built 2026-11-30 (preview first): trainer list and pages (ranks, recipes taught, the
+skill a crafting trainer trains from), Disenchanting, Help fill the gaps, the growth chart on
+the home page (vendors and trainers per release; colours validated with the dataviz checks),
+trainers in search. Layout follows the 2026-11-29 mockup in Decoupled Lane colours.
 
 A static website at **tradebook.cc** that shows Tradebook's community data (vendors, trainers,
 recipes, disenchanting) so players can search it outside the game, plus stats on how the data

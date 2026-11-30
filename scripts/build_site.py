@@ -286,13 +286,17 @@ def item_page(site, item_id, sellers, names, factions):
                "Where to buy %s in WoW Forever: vendors, prices and locations." % iname)
 
 
-def search_index(out, vendors, items_sold, names):
+def search_index(out, vendors, items_sold, names, trainers=None):
     """data/search-index.js: window.TB_INDEX = [[kind, id, name, detail, quality], ...]. A script
     (not JSON) so search also works with the site opened from disk."""
     rows = []
     for npc_id, v in vendors.items():
         loc = v.get("loc") or {}
         rows.append(["v", int(npc_id), v.get("name") or "", names.zone(loc.get("m")) if loc else "", -1])
+    for npc_id, t in (trainers or {}).items():
+        loc = t.get("loc") or {}
+        rows.append(["t", int(npc_id), t.get("name") or "", "%s trainer%s" % (
+            PROFESSIONS.get(t.get("skill"), ""), (" · " + names.zone(loc.get("m"))) if loc else ""), -1])
     for item_id, sellers in items_sold.items():
         iname, quality, _ = names.item(item_id)
         rows.append(["i", item_id, iname, "%d vendor%s" % (len(sellers), "" if len(sellers) == 1 else "s"), quality])
@@ -306,8 +310,8 @@ def search_index(out, vendors, items_sold, names):
 def search_page(site):
     body = """
 <h1>Search</h1>
-<p class="lead">Vendors and everything they sell. Type an item or vendor name.</p>
-<input id="search-box" class="filter" type="search" placeholder="e.g. Thorium Widget, Sovik, Simple Flour"
+<p class="lead">Vendors, trainers and everything vendors sell. Type a name.</p>
+<input id="search-box" class="filter" type="search" placeholder="e.g. Thorium Widget, Sovik, Roxxik"
   aria-label="Search" autofocus>
 <p id="search-count" class="muted"></p>
 <ul id="search-results" class="results"></ul>
@@ -390,6 +394,99 @@ FEATURES = [
 ]
 
 
+GROWTH_COLORS = {"vendors": "#CF7E3C", "trainers": "#2FAE93"}  # validated (dataviz) on the dark surface
+
+
+def release_history(vendor_count, trainer_count, version, date):
+    """[(date, version, vendors, trainers)], one point per day (the day's last release), from the
+    counts each release's CHANGELOG section names ("759 vendors", "202 trainers") and the tag
+    dates. A count a release doesn't name was unchanged (carried forward). Ends with today's data."""
+    text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    counts = {}
+    for sec in re.split(r"^## ", text, flags=re.M)[1:]:
+        v = sec.split("\n", 1)[0].strip()
+        vm = re.search(r"(\d[\d,]*) vendors", sec)
+        tm = re.search(r"(\d[\d,]*) trainers", sec)
+        counts[v] = (int(vm.group(1).replace(",", "")) if vm else None,
+                     int(tm.group(1).replace(",", "")) if tm else None)
+    try:
+        refs = subprocess.run(["git", "for-each-ref", "refs/tags", "--sort=creatordate",
+                               "--format=%(refname:short) %(creatordate:short)"], cwd=ROOT, capture_output=True,
+                              text=True, timeout=30).stdout.split("\n")
+    except (OSError, subprocess.SubprocessError):
+        refs = []
+    points, last_v, last_t = {}, None, None
+    for line in refs:
+        if " " not in line:
+            continue
+        tag, day = line.split(" ", 1)
+        cv, ct = counts.get(tag, (None, None))
+        last_v = cv if cv is not None else last_v
+        last_t = ct if ct is not None else last_t
+        if last_v is not None and last_t is not None and (cv is not None or ct is not None):
+            points[day] = (day, tag, last_v, last_t)
+    points[date] = (date, version, vendor_count, trainer_count)
+    return [points[d] for d in sorted(points)]
+
+
+def growth_chart(history):
+    """An SVG line chart (vendors and trainers over time, one y axis), a legend, direct end
+    labels, a hover/keyboard crosshair (static/site.js, [data-chart]) and a table view."""
+    if len(history) < 2:
+        return ""
+    W, H, L, R, T, B = 1000, 300, 48, 120, 16, 34
+    days = [datetime.date.fromisoformat(p[0]) for p in history]
+    d0, d1 = days[0], days[-1]
+    span = max((d1 - d0).days, 1)
+    top = max(max(p[2], p[3]) for p in history)
+    step = 200 if top > 600 else 100
+    ymax = ((top // step) + 1) * step
+
+    def x(d):
+        return L + (W - L - R) * (d - d0).days / span
+
+    def y(v):
+        return T + (H - T - B) * (1 - v / ymax)
+
+    grid = "".join('<line class="grid" x1="%d" x2="%d" y1="%.1f" y2="%.1f"/><text class="axis" x="%d" y="%.1f" '
+                   'text-anchor="end">%d</text>' % (L, W - R, y(v), y(v), L - 8, y(v) + 4, v)
+                   for v in range(0, ymax + 1, step))
+    ticks = sorted({0, len(days) // 2, len(days) - 1})
+    xlabels = "".join('<text class="axis" x="%.1f" y="%d" text-anchor="middle">%s</text>' % (
+        x(days[i]), H - 10, days[i].strftime("%b %d")) for i in ticks)
+    lines, dots, labels = [], [], []
+    for key, idx, name in (("vendors", 2, "Vendors"), ("trainers", 3, "Trainers")):
+        pts = " ".join("%.1f,%.1f" % (x(days[i]), y(p[idx])) for i, p in enumerate(history))
+        lines.append('<polyline class="series" points="%s" stroke="%s"/>' % (pts, GROWTH_COLORS[key]))
+        dots.append("".join('<circle cx="%.1f" cy="%.1f" r="4" fill="%s" class="dot"/>' % (
+            x(days[i]), y(p[idx]), GROWTH_COLORS[key]) for i, p in enumerate(history)))
+        last = history[-1]
+        labels.append('<text class="end-label" x="%.1f" y="%.1f">%s %s</text>' % (
+            x(days[-1]) + 10, y(last[idx]) + 4, name, "{:,}".format(last[idx])))
+    data = json.dumps([{"x": round(x(days[i]), 1), "date": days[i].strftime("%b %d, %Y"), "version": p[1],
+                        "vendors": p[2], "trainers": p[3]} for i, p in enumerate(history)])
+    rows = "".join("<tr><td>%s</td><td>%s</td><td class=\"num\">%s</td><td class=\"num\">%s</td></tr>" % (
+        esc(datetime.date.fromisoformat(p[0]).strftime("%b %d, %Y")), esc(p[1]), "{:,}".format(p[2]), "{:,}".format(p[3]))
+        for p in reversed(history))
+    return """
+<div class="chart" data-chart='{data}' data-top="{t}" data-bottom="{b}">
+  <div class="legend"><span><i style="background:{cv}"></i>Vendors</span><span><i style="background:{ct}"></i>Trainers</span></div>
+  <div class="chart-plot">
+    <svg viewBox="0 0 {W} {H}" role="img" aria-label="Vendors and trainers in Tradebook's data at each release" tabindex="0">
+      {grid}{xlabels}{lines}{dots}{labels}
+      <line class="crosshair" x1="0" x2="0" y1="{t}" y2="{b}" hidden/>
+    </svg>
+    <div class="chart-tip" hidden></div>
+  </div>
+  <details class="chart-table"><summary>Show as a table</summary>
+    <table class="list"><thead><tr><th>Date</th><th>Release</th><th class="num">Vendors</th><th class="num">Trainers</th></tr></thead>
+    <tbody>{rows}</tbody></table>
+  </details>
+</div>
+""".format(data=esc(data), t=T, b=H - B, cv=GROWTH_COLORS["vendors"], ct=GROWTH_COLORS["trainers"], W=W, H=H,
+           grid=grid, xlabels=xlabels, lines="".join(lines), dots="".join(dots), labels="".join(labels), rows=rows)
+
+
 def home(site, vendors, items_sold):
     cards = "".join('<div class="card">%s<h3>%s</h3><p>%s</p></div>' % (ICONS[i], esc(t), esc(d))
                     for i, t, d in FEATURES)
@@ -452,14 +549,22 @@ def home(site, vendors, items_sold):
     <div><strong>{released}</strong><span>last data release</span></div>
   </div>
 </section>
-<section class="band" id="features">
+<section class="band">
+  <div class="band-inner">
+    <h2>Growing with every release</h2>
+    <p class="lead">Vendors and trainers in Tradebook's data, release by release. All scanned in game by players.</p>
+    {growth}
+    <p class="small"><a href="$ROOT$gaps/">See what nobody has scanned yet</a> &middot; <a href="$ROOT$disenchanting/">Disenchanting results</a></p>
+  </div>
+</section>
+<section class="band alt" id="features">
   <div class="band-inner">
     <h2>What it does</h2>
     <p class="lead">Built to feel like part of the game, with the details the default window never had.</p>
     <div class="cards">{cards}</div>
   </div>
 </section>
-<section class="band alt">
+<section class="band">
   <div class="band-inner center">
     <h2>How the data stays fresh</h2>
     <div class="steps">
@@ -475,7 +580,8 @@ def home(site, vendors, items_sold):
 </section>
 {whatsnew}
 """.format(cf=CURSEFORGE, recipes=recipe_count(), v=len(vendors), items=len(items_sold), released=esc(released),
-           cards=cards, whatsnew=whatsnew)
+           cards=cards, whatsnew=whatsnew,
+           growth=growth_chart(release_history(len(vendors), trainer_counts()[0], site.version, site.date)))
     site.write("index.html", "Tradebook - Profession companion for WoW Forever", body,
                "Tradebook: a profession companion for WoW Forever, with a vendor and trainer database built by its players.",
                wide=True)
@@ -496,6 +602,239 @@ def changelog_page(site):
 <div class="changelog">{parts}</div>
 """.format(parts="".join(parts))
     site.write("changelog/index.html", "Changelog", body, "Every Tradebook release and what changed.")
+
+
+PROFESSIONS = {171: "Alchemy", 164: "Blacksmithing", 185: "Cooking", 333: "Enchanting", 202: "Engineering",
+               129: "First Aid", 356: "Fishing", 182: "Herbalism", 165: "Leatherworking", 186: "Mining",
+               393: "Skinning", 197: "Tailoring"}
+# Crafting trainers come in tiers (Core/Trainers.lua, Trainers.TIERED): a trainer that teaches a
+# higher rank only trains you once your skill reaches that rank's requirement.
+TIERED = {164, 165, 171, 197, 202, 333}
+RANKS = ["Apprentice", "Journeyman", "Expert", "Artisan", "Master"]
+RANK_SKILL = {"Apprentice": 0, "Journeyman": 50, "Expert": 125, "Artisan": 200}
+
+
+def parse_service(line):
+    """One service: 'name|subText|type|level|skill req|cost|prof' (the addon's form) or the same
+    fields as a list (community_trainers.json) -> dict (type is the scanner's own state, unused)."""
+    f = list(line) if isinstance(line, (list, tuple)) else line.split("|")
+    f = [str(x) for x in f] + [""] * 7
+    skill = re.search(r"(\d+)\s*$", f[4] or "")
+    rank = next((r for r in RANKS if (f[0] or "").startswith(r + " ")), None)
+    return {"name": f[0], "sub": f[1], "level": int(f[3]) if f[3].strip().isdigit() else 0,
+            "skill": int(skill.group(1)) if skill else 0, "cost": int(f[5]) if f[5].strip().isdigit() else None,
+            "rank": rank}
+
+
+def trainer_info(t):
+    """(services, rank-ups, highest rank, skill it trains from or None when it trains anyone)."""
+    raw = t.get("services") or []
+    services = [parse_service(s) for s in (raw.values() if isinstance(raw, dict) else raw)]
+    ranks = [s for s in services if s["rank"]]
+    highest = max((s["rank"] for s in ranks), key=RANKS.index, default=None)
+    trains_from = None
+    if t.get("skill") in TIERED and highest and highest != "Apprentice":
+        hs = next(s for s in ranks if s["rank"] == highest)
+        trains_from = hs["skill"] or RANK_SKILL.get(highest)
+    return services, ranks, highest, trains_from
+
+
+def trainer_page(site, npc_id, t, names, factions):
+    name = t.get("name") or "NPC %s" % npc_id
+    prof = PROFESSIONS.get(t.get("skill"), "Profession")
+    services, ranks, highest, trains_from = trainer_info(t)
+    recipes = sorted((s for s in services if not s["rank"]), key=lambda s: (s["skill"], s["name"]))
+    if trains_from:
+        rule = ("Trains you once your %s is at least <strong>%d</strong>: a trainer who teaches %s only trains "
+                "players who could learn it. Below that, look for an Apprentice trainer." % (esc(prof), trains_from, esc(highest)))
+    else:
+        rule = "Trains anyone, from the first rank."
+    rank_rows = "".join('<tr><td>%s</td><td class="num">%s</td><td class="num">%s</td><td class="num">%s</td></tr>' % (
+        esc(s["name"]), s["skill"] or "&ndash;", s["level"] or "&ndash;", money_html(s["cost"]) if s["cost"] else "&ndash;")
+        for s in sorted(ranks, key=lambda s: RANKS.index(s["rank"])))
+    recipe_rows = "".join('<tr data-search="%s"><td>%s%s</td><td class="num">%s</td><td class="num">%s</td></tr>' % (
+        esc(s["name"].lower()), esc(s["name"]), (' <span class="muted">(%s)</span>' % esc(s["sub"])) if s["sub"] else "",
+        s["skill"] or "&ndash;", money_html(s["cost"]) if s["cost"] else '<span class="muted">free</span>')
+        for s in recipes)
+    body = """
+<nav class="crumbs"><a href="$ROOT$trainers/">Trainers</a> &rsaquo; {prof} &rsaquo; {name}</nav>
+<section class="merchant">
+  <header class="merchant-head">
+    <div>
+      <h1>{name}</h1>
+      <p class="where"><span class="tag neutral">{prof}</span> {where}</p>
+    </div>
+    <div class="merchant-tags">{faction}</div>
+  </header>
+  <div class="panel-pad">
+    <p class="rule">{rule}</p>
+    {ranks}
+    <h2 class="sub">Recipes taught <span class="muted small">({n})</span></h2>
+    {filter}
+    <table class="list" id="recipes"><thead><tr><th>Recipe</th><th class="num">Skill</th><th class="num">Cost</th></tr></thead>
+    <tbody>{recipes}</tbody></table>
+  </div>
+  <footer class="merchant-foot">
+    <span>Last seen {seen}</span>
+    <span>Confirmed {conf} times</span>
+    <a href="{wdb}/npc/{id}" rel="noopener">Map and details on warcraftdb</a>
+  </footer>
+</section>
+""".format(prof=esc(prof), name=esc(name), where=where_html(name, t.get("loc"), names),
+           faction=faction_html(npc_id, factions), rule=rule,
+           ranks=('<h2 class="sub">Ranks</h2><table class="list"><thead><tr><th>Rank</th><th class="num">Skill</th>'
+                  '<th class="num">Level</th><th class="num">Cost</th></tr></thead><tbody>%s</tbody></table>' % rank_rows)
+           if rank_rows else "",
+           n=len(recipes), recipes=recipe_rows or '<tr><td colspan="3" class="muted">No recipes, only ranks.</td></tr>',
+           filter=('<input class="filter" type="search" placeholder="Filter recipes" aria-label="Filter recipes" '
+                   'data-filter="#recipes">') if len(recipes) > 12 else "",
+           seen=esc(date_text(t.get("seenAt"))), conf=int(t.get("confirmations") or 0), wdb=WARCRAFTDB, id=esc(npc_id))
+    site.write("trainer/%s/index.html" % npc_id, "%s - %s trainer" % (name, prof), body,
+               "What %s teaches in WoW Forever: %s ranks and recipes, costs and skill needed." % (name, prof))
+
+
+def trainers_index(site, trainers, names, factions):
+    by_prof = {}
+    for npc_id, t in trainers.items():
+        by_prof.setdefault(t.get("skill"), []).append((npc_id, t))
+    sections = []
+    for skill in sorted(by_prof, key=lambda s: PROFESSIONS.get(s, "~")):
+        rows = []
+        for npc_id, t in sorted(by_prof[skill], key=lambda kv: (kv[1].get("name") or "").lower()):
+            _, _, highest, trains_from = trainer_info(t)
+            loc = t.get("loc") or {}
+            zone = names.zone(loc.get("m")) if loc else ""
+            rows.append('<tr data-search="%s"><td><a href="$ROOT$trainer/%s/">%s</a></td><td>%s</td><td>%s</td>'
+                        '<td>%s</td><td>%s</td></tr>' % (
+                            esc(("%s %s %s" % (t.get("name") or "", zone, PROFESSIONS.get(skill, ""))).lower()),
+                            esc(npc_id), esc(t.get("name") or npc_id), esc(zone), esc(highest or ""),
+                            ("from %d" % trains_from) if trains_from else '<span class="muted">anyone</span>',
+                            faction_html(npc_id, factions)))
+        sections.append('<h2 class="sub" id="p%s">%s <span class="muted small">(%d)</span></h2>'
+                        '<table class="list"><thead><tr><th>Trainer</th><th>Zone</th><th>Up to</th><th>Trains</th>'
+                        '<th>Faction</th></tr></thead><tbody>%s</tbody></table>' % (
+                            skill, esc(PROFESSIONS.get(skill, "Other")), len(by_prof[skill]), "".join(rows)))
+    jump = " &middot; ".join('<a href="#p%s">%s</a>' % (s, esc(PROFESSIONS.get(s, "Other")))
+                             for s in sorted(by_prof, key=lambda s: PROFESSIONS.get(s, "~")))
+    body = """
+<h1>Trainers</h1>
+<p class="lead">{n} profession trainers read in game by Tradebook players. "Up to" is the highest rank a trainer
+teaches; crafting trainers only train you from that rank's skill.</p>
+<p class="jump">{jump}</p>
+<input class="filter" type="search" placeholder="Trainer, zone or profession" aria-label="Filter trainers" data-filter=".list">
+{sections}
+""".format(n=len(trainers), jump=jump, sections="".join(sections))
+    site.write("trainers/index.html", "Trainers", body, "Every profession trainer in Tradebook's community data.")
+
+
+def lua_table_rows(path, pattern):
+    return re.findall(pattern, (ROOT / "Tradebook" / "Data" / path).read_text(encoding="utf-8"), re.M)
+
+
+def disenchant_page(site, names):
+    bands = {}
+    for cls, q, lo, hi, _sub, _skill, band in lua_table_rows(
+            "DisenchantBands.lua", r"^\{(\d+),(\d+),(\d+),(\d+),(-?\d+),(\d+),(\d+)\},"):
+        bands.setdefault(int(band), []).append((int(cls), int(q), int(lo), int(hi)))
+    text = (ROOT / "Tradebook" / "Data" / "CommunityDisenchants.lua").read_text(encoding="utf-8")
+    results = []
+    for band, n, players, mats in re.findall(r"^\[(\d+)\]=\{n=(\d+),players=(\d+),mats=\{(.*)\}\},$", text, re.M):
+        mat_rows = []
+        for item_id, t, q, lo, hi in re.findall(r"\[(\d+)\]=\{t=(\d+),q=(\d+),lo=(\d+),hi=(\d+)\}", mats):
+            mat_rows.append((int(t), int(item_id), int(lo), int(hi)))
+        results.append((int(band), int(n), int(players), sorted(mat_rows, reverse=True)))
+    kinds = {2: "Weapons", 4: "Armor"}
+    quality_word = {2: "Uncommon", 3: "Rare", 4: "Epic"}
+
+    def describe(band):
+        """(title, quality, lowest item level) of a band, from DisenchantBands.lua."""
+        rows = bands.get(band) or []
+        if not rows:
+            return "Band %d" % band, 2, 999
+        parts = sorted({"%s %s" % (quality_word.get(q, "?"), kinds.get(c, "items").lower()) for c, q, _, _ in rows})
+        lo, hi = min(r[2] for r in rows), max(r[3] for r in rows)
+        levels = ("item level %d+" % lo) if hi >= 99 else ("item level %d&ndash;%d" % (lo, hi))
+        return "%s, %s" % (" and ".join(parts), levels), min(r[1] for r in rows), lo
+
+    cards = []
+    for band, n, players, mats in sorted(results, key=lambda r: describe(r[0])[1:]):
+        title, quality, _ = describe(band)
+        lines = "".join('<li><span class="q%d">%s</span> <span class="muted">%d%% &middot; %s each</span></li>' % (
+            names.item(i)[1], esc(names.item(i)[0]), round(100 * t / n), ("%d" % lo) if lo == hi else "%d&ndash;%d" % (lo, hi))
+            for t, i, lo, hi in mats)
+        cards.append('<div class="de-card"><h3 class="q%d">%s</h3><ul>%s</ul><p class="muted small">%d disenchant%s by %d player%s</p></div>'
+                     % (quality, title, lines, n, "" if n == 1 else "s", players, "" if players == 1 else "s"))
+    body = """
+<h1>Disenchanting</h1>
+<p class="lead">What items disenchant into in WoW Forever, from real disenchants recorded by Tradebook players.
+A band is listed once two or more players have reported it. Percentages are how often each material came up.</p>
+<div class="de-grid">{cards}</div>
+<p class="muted small">Tradebook shows this in item tooltips too, with the item's disenchant value.</p>
+""".format(cards="".join(cards))
+    site.write("disenchanting/index.html", "Disenchanting", body,
+               "What items disenchant into in WoW Forever, from Tradebook players' real disenchants.")
+
+
+def gaps_page(site, vendors, trainers, names, factions):
+    scanned_v = {int(k) for k in vendors}
+    scanned_t = {int(k) for k in trainers}
+    # Confirmed recipe vendors nobody has scanned yet.
+    rv = load_json(RESEARCH / "recipe_vendors.json")
+    missing = {}
+    for r in rv.get("recipes", []):
+        for v in r.get("vendors") or []:
+            npc = v.get("npc")
+            if npc and v.get("confirmed") and npc not in scanned_v:
+                m = missing.setdefault(npc, {"name": v.get("name"), "zone": v.get("zone"), "faction": v.get("faction"),
+                                             "recipes": 0})
+                m["recipes"] += 1
+    vrows = "".join('<tr><td>%s</td><td>%s</td><td>%s</td><td class="num">%d</td></tr>' % (
+        esc(m["name"] or npc), esc(m["zone"] or ""), esc(m["faction"] or ""), m["recipes"])
+        for npc, m in sorted(missing.items(), key=lambda kv: (kv[1]["zone"] or "", kv[1]["name"] or "")))
+    # Researched rank trainers (Data/RankTrainers.lua) nobody has read yet.
+    rt = []
+    text = (ROOT / "Tradebook" / "Data" / "RankTrainers.lua").read_text(encoding="utf-8")
+    for skill, block in re.findall(r"\[(\d+)\] = \{ -- \w[\w ]*\n(.*?)\n    \},", text, re.S):
+        for tid, tname in re.findall(r'T\((\d+|nil), "([^"]+)"\)', block):
+            if tid != "nil" and int(tid) not in scanned_t:
+                rt.append((PROFESSIONS.get(int(skill), "?"), tname))
+    trows = "".join("<tr><td>%s</td><td>%s</td></tr>" % (esc(n), esc(p)) for p, n in sorted(set(rt)))
+    # Scans per zone.
+    per_zone = {}
+    for v in vendors.values():
+        m = (v.get("loc") or {}).get("m")
+        if m:
+            per_zone[m] = per_zone.get(m, [0, 0])
+            per_zone[m][0] += 1
+    for t in trainers.values():
+        m = (t.get("loc") or {}).get("m")
+        if m:
+            per_zone[m] = per_zone.get(m, [0, 0])
+            per_zone[m][1] += 1
+    zrows = "".join('<tr><td>%s</td><td class="num">%d</td><td class="num">%d</td></tr>' % (
+        esc(names.zone(m)), c[0], c[1]) for m, c in sorted(per_zone.items(), key=lambda kv: (sum(kv[1]), names.zone(kv[0]))))
+    no_faction = sum(1 for k in list(vendors) + list(trainers) if str(k) not in factions)
+    body = """
+<h1>Help fill the gaps</h1>
+<p class="lead">Tradebook's data comes from players opening vendors and trainers in game. Here is what nobody
+has scanned yet. Install Tradebook, visit one, and it's shared automatically.</p>
+<div class="gap-stats stats">
+  <div><strong>{nv}</strong><span>recipe vendors not scanned</span></div>
+  <div><strong>{nt}</strong><span>rank trainers not read</span></div>
+  <div><strong>{nf}</strong><span>NPCs without a faction yet</span></div>
+  <div><strong>{nz}</strong><span>zones with scans</span></div>
+</div>
+<h2 class="sub">Recipe vendors nobody has scanned</h2>
+<p class="muted small">Confirmed recipe vendors (Forever's data and web sources agree) that aren't in the community data yet.</p>
+<table class="list"><thead><tr><th>Vendor</th><th>Zone</th><th>Faction</th><th class="num">Recipes</th></tr></thead><tbody>{vrows}</tbody></table>
+<h2 class="sub">Rank trainers nobody has read</h2>
+<table class="list"><thead><tr><th>Trainer</th><th>Profession</th></tr></thead><tbody>{trows}</tbody></table>
+<h2 class="sub">Scans per zone</h2>
+<p class="muted small">Fewest first. Faction tags fill in as players of both factions open the same NPCs.</p>
+<table class="list"><thead><tr><th>Zone</th><th class="num">Vendors</th><th class="num">Trainers</th></tr></thead><tbody>{zrows}</tbody></table>
+""".format(nv=len(missing), nt=len(set(rt)), nf=no_faction, nz=len(per_zone), vrows=vrows or '<tr><td colspan="4">None: all scanned.</td></tr>',
+           trows=trows or '<tr><td colspan="2">None: all read.</td></tr>', zrows=zrows)
+    site.write("gaps/index.html", "Help fill the gaps", body, "What Tradebook players haven't scanned yet.")
 
 
 def about_page(site):
@@ -594,12 +933,18 @@ def main():
     about_page(site)
     changelog_page(site)
     search_page(site)
-    search_index(out, vendors, items_sold, names)
     vendors_index(site, vendors, names, factions)
     for npc_id, v in vendors.items():
         vendor_page(site, npc_id, v, names, factions)
     for item_id, sellers in items_sold.items():
         item_page(site, item_id, sellers, names, factions)
+    trainers = {k: v for k, v in load_json(RESEARCH / "community_trainers.json").items() if isinstance(v, dict)}
+    trainers_index(site, trainers, names, factions)
+    for npc_id, t in trainers.items():
+        trainer_page(site, npc_id, t, names, factions)
+    disenchant_page(site, names)
+    search_index(out, vendors, items_sold, names, trainers)
+    gaps_page(site, vendors, trainers, names, factions)
     total = check_output(out)
     print("site: %d pages, %.1f MB, release %s (%s) -> %s" % (site.pages, total / 1048576, site.version, site.date, out))
 

@@ -43,11 +43,11 @@
         (hits.length > LIMIT ? " (first " + LIMIT + " shown)" : "");
       list.innerHTML = hits.slice(0, LIMIT).map(function (h) {
         var r = h[1];
-        var item = r[0] === "i";
-        var href = root + (item ? "item/" : "vendor/") + r[1] + "/";
-        var cls = item ? "q" + r[4] : "";
+        var kind = { i: ["item/", "Item"], v: ["vendor/", "Vendor"], t: ["trainer/", "Trainer"] }[r[0]] || ["vendor/", ""];
+        var href = root + kind[0] + r[1] + "/";
+        var cls = r[0] === "i" ? "q" + r[4] : "";
         return '<li><a class="' + cls + '" href="' + href + '">' + esc(r[2]) + '</a> <span class="muted">' +
-          (item ? "Item" : "Vendor") + (r[3] ? " &middot; " + esc(r[3]) : "") + "</span></li>";
+          kind[1] + (r[3] ? " &middot; " + esc(r[3]) : "") + "</span></li>";
       }).join("");
     };
     var q = new URLSearchParams(window.location.search).get("q");
@@ -55,6 +55,68 @@
     box.addEventListener("input", run);
     if (window.TB_INDEX) run(); else window.addEventListener("load", run);
   }
+
+  // Line charts ([data-chart]: points { x (SVG units), date, version, vendors, trainers }): a
+  // crosshair that snaps to the nearest release and one tooltip with both series, on hover and
+  // on keyboard focus (left/right arrows). Every value is also in the chart's table view.
+  document.querySelectorAll("[data-chart]").forEach(function (chart) {
+    var points = JSON.parse(chart.getAttribute("data-chart"));
+    var svg = chart.querySelector("svg");
+    var line = chart.querySelector(".crosshair");
+    var tip = chart.querySelector(".chart-tip");
+    var plot = chart.querySelector(".chart-plot");
+    var keys = [["vendors", "Vendors", "#CF7E3C"], ["trainers", "Trainers", "#2FAE93"]];
+    var current = points.length - 1;
+    function show(i) {
+      current = i;
+      var p = points[i];
+      line.setAttribute("x1", p.x);
+      line.setAttribute("x2", p.x);
+      line.removeAttribute("hidden");
+      tip.textContent = "";
+      var head = document.createElement("div");
+      head.className = "tip-head";
+      head.textContent = p.date + " · " + p.version;
+      tip.appendChild(head);
+      keys.forEach(function (k) {
+        var row = document.createElement("div");
+        row.className = "tip-row";
+        var key = document.createElement("i");
+        key.style.background = k[2];
+        var value = document.createElement("strong");
+        value.textContent = p[k[0]].toLocaleString();
+        var label = document.createElement("span");
+        label.textContent = " " + k[1];
+        row.appendChild(key);
+        row.appendChild(value);
+        row.appendChild(label);
+        tip.appendChild(row);
+      });
+      tip.hidden = false;
+      var scale = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+      var left = p.x * scale;
+      var width = tip.offsetWidth;
+      tip.style.left = Math.max(0, Math.min(left - width / 2, plot.clientWidth - width)) + "px";
+    }
+    function hide() {
+      line.setAttribute("hidden", "");
+      tip.hidden = true;
+    }
+    svg.addEventListener("pointermove", function (e) {
+      var box = svg.getBoundingClientRect();
+      var x = (e.clientX - box.left) * svg.viewBox.baseVal.width / box.width;
+      var best = 0;
+      points.forEach(function (p, i) { if (Math.abs(p.x - x) < Math.abs(points[best].x - x)) best = i; });
+      show(best);
+    });
+    svg.addEventListener("pointerleave", hide);
+    svg.addEventListener("focus", function () { show(current); });
+    svg.addEventListener("blur", hide);
+    svg.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowLeft" && current > 0) { show(current - 1); e.preventDefault(); }
+      if (e.key === "ArrowRight" && current < points.length - 1) { show(current + 1); e.preventDefault(); }
+    });
+  });
 
   // <button class="copy" data-copy="...">: copy the text, say so for a moment.
   document.querySelectorAll("button.copy").forEach(function (button) {
