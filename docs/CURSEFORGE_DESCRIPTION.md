@@ -31,7 +31,7 @@ The profession companion for **World of Warcraft: Forever**. A better Profession
 ### Vendors tab: a community vendor database
 - Search **any item** and see the **nearest vendors** that sell it, their price (gold, Merchant's Favor or other currency), zone and distance. Items no vendor sells show their **auction price** (with Auctionator and Questie). Filter like the auction house: **level range**, **rarity**, **usable by this character**, item type, zone and more.
 - **Vendor > Auction** (with Auctionator): items listed at the auction house for less than a vendor pays for them, biggest profit first. It checks every item Tradebook and Questie know, not just what vendors sell.
-- Ships with **759 vendors and 202 trainers** scanned in game, from Orgrimmar to Teldrassil, and grows with every update.
+- Ships with **759 vendors and 202 trainers** scanned in game, from Orgrimmar to Teldrassil, and grows with every update. Search it all outside the game at **[tradebook.cc](https://tradebook.cc)**.
 - **Built by players**: every vendor and trainer you open is scanned and **shared in game** with other Tradebook users while you play. Log in later and the players online **catch you up** on what was shared in the last week. It runs on a hidden channel (nothing in your chat) and pauses in combat and dungeons. Only NPC data is shared (plus whether an Alliance or Horde character opened the NPC, so neutral vendors can be told apart), never your names or anything else about your characters, and you can turn it off in the settings.
 
 ### A better Professions window
@@ -71,4 +71,4 @@ Tradebook works on its own. These add more when installed:
 - **WoW Forever only.**
 - Recipe sources are checked against Forever's own game data, QuestieDB (read while you play, nothing copied) and Forever websites. Anything only one source names is marked "(unconfirmed)".
 - Commands: `/tb` opens Tradebook, `/tb help` lists the rest. `/tb share` sends your scans through the [Vendor data form](https://github.com/TankerALane/Tradebook/issues/new?template=vendor-data.yml) if you'd like to help that way too.
-- Free and open source (MIT): https://github.com/TankerALane/Tradebook. Bug reports welcome on GitHub.
+- Website: https://tradebook.cc. Free and open source (MIT): https://github.com/TankerALane/Tradebook. Bug reports welcome on GitHub.

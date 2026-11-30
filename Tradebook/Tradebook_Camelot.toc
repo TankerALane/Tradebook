@@ -8,7 +8,7 @@
 ## OptionalDeps: FellowshipLedger, QuestieDB, Questie, Auctionator, TomTom
 ## X-Curse-Project-ID: 1803120
 ## X-License: MIT
-## X-Website: https://github.com/TankerALane/Tradebook
+## X-Website: https://tradebook.cc
 
 # Libraries (pulled by .pkgmeta externals for releases)
 Libs\LibStub\LibStub.lua

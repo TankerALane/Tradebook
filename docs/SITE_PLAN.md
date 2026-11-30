@@ -1,8 +1,10 @@
 # Tradebook website: plan
 
-Status: **phase 1 built** (2026-11-30): home, vendors, vendor pages, item pages, search, About,
-the build script and the Website workflow. Not published yet: waits for the Cloudflare setup
-in section 11.
+Status: **phase 1 live at https://tradebook.cc** (2026-11-30): home, vendors, vendor pages,
+item pages, search, About, 404, the build script and the Website workflow (publishes on every
+v* tag; hand runs publish a preview, or live with "Publish live"). Cloudflare Pages project
+`tradebook` (tradebook-4wn.pages.dev), custom domains tradebook.cc and www.tradebook.cc.
+Next: phase 2.
 
 A static website at **tradebook.cc** that shows Tradebook's community data (vendors, trainers,
 recipes, disenchanting) so players can search it outside the game, plus stats on how the data

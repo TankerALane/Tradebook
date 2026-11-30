@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- **Tradebook website: [tradebook.cc](https://tradebook.cc)**. Search every vendor and item in Tradebook's community data outside the game, with prices, limited stock, locations and `/way` buttons. It updates with every release. The addon's website link points there now.
+
 ## v1.13.0
 
 ### Added
