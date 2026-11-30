@@ -143,11 +143,13 @@ class Site:
         self.version, self.date = release_info()
         self.pages = 0
 
-    def write(self, rel, title, body, description=""):
+    def write(self, rel, title, body, description="", root=None):
         """Write one page at rel (e.g. 'vendor/3413/index.html'); links are relative so the
-        site also works opened from disk."""
+        site also works opened from disk (root: override, e.g. "/" for the 404 page, which the
+        server shows at any address)."""
         depth = rel.count("/")
-        root = "../" * depth if depth else "./"
+        if root is None:
+            root = "../" * depth if depth else "./"
         body = body.replace("$ROOT$", root)
         page = self.base.substitute(title=esc(title), description=esc(description), root=root, body=body,
                                     version=esc(self.version), date=esc(self.date))
@@ -470,6 +472,12 @@ def main():
     site = Site(out)
     items_sold = sold_by(vendors)
     home(site, vendors, items_sold)
+    site.write("404.html", "Not found", """
+<h1>Not found</h1>
+<p class="lead">There's no page at this address. It may be an NPC or item Tradebook hasn't seen yet.</p>
+<p class="actions"><a class="button" href="$ROOT$search/">Search vendors and items</a>
+<a class="button ghost" href="$ROOT$">Home</a></p>
+""", root="/")
     about_page(site)
     search_page(site)
     search_index(out, vendors, items_sold, names)
