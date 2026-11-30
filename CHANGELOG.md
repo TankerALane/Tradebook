@@ -5,6 +5,10 @@
 ### Added
 - **Tradebook website: [tradebook.cc](https://tradebook.cc)**. Search every vendor and item in Tradebook's community data outside the game, with prices, limited stock, locations and `/way` buttons. It updates with every release. The addon's website link points there now.
 
+### Data
+- New vendors: Neal Allen, Jennabink Powerseam, Drac Roughcut, Kurll, Haljan Oakheart, Uma Bartulm, Innkeeper Janene, Dulciea Frostmoon, Gruul Darkblade, Leonard Porter, Lard, Targot Jinglepocket, Jenna, Fritz Fizzle and Kor'gar. 774 vendors, 10,710 items.
+- New trainers: Uthan Stillwater and Katoom the Angler (Fishing) and Melbin Powderfuse (Engineering). 205 trainers, 3,685 services.
+
 ## v1.13.0
 
 ### Added

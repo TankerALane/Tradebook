@@ -1,0 +1,21 @@
+{
+ "2388": {"side": "Horde", "name": "Innkeeper Shay", "kind": "vendor", "H": true, "npc": "Horde"},
+ "2390": {"side": "Horde", "name": "Aranae Venomblood", "kind": "trainer", "H": true, "npc": "Horde"},
+ "2394": {"side": "Horde", "name": "Mallen Swain", "kind": "vendor", "H": true, "npc": "Horde"},
+ "2401": {"side": "Horde", "name": "Kayren Soothallow", "kind": "vendor", "H": true, "npc": "Horde"},
+ "2820": {"side": "Horde", "name": "Graud", "kind": "vendor", "H": true, "npc": "Horde"},
+ "251905": {"side": "Alliance", "name": "Zerril Softbreeze", "kind": "trainer", "A": true, "npc": "none"},
+ "251913": {"side": "Alliance", "name": "Aedi Thriceforged", "kind": "vendor", "A": true, "npc": "none"},
+ "251991": {"side": "Alliance", "name": "Taleen Shimmerthread", "kind": "vendor", "A": true, "npc": "none"},
+ "251993": {"side": "Alliance", "name": "Indari Sunseam", "kind": "vendor", "A": true, "npc": "none"},
+ "254081": {"side": "Alliance", "name": "Naeluna Swiftmend", "kind": "trainer", "A": true, "npc": "none"},
+ "254089": {"side": "Alliance", "name": "Coriella Calmbreeze", "kind": "vendor", "A": true, "npc": "none"},
+ "254358": {"side": "Alliance", "name": "Veena Vericloud", "kind": "vendor", "A": true, "npc": "none"},
+ "254360": {"side": "Alliance", "name": "Belandiel Farflight", "kind": "vendor", "A": true, "npc": "none"},
+ "257019": {"side": "Alliance", "name": "Nyassa Swiftdraught", "kind": "trainer", "A": true, "npc": "none"},
+ "257020": {"side": "Alliance", "name": "Nasalanna Windsinger", "kind": "vendor", "A": true, "npc": "none"},
+ "257021": {"side": "Alliance", "name": "Halassa Fernbreeze", "kind": "trainer", "A": true, "npc": "none"},
+ "257022": {"side": "Alliance", "name": "Messana Crestwind", "kind": "vendor", "A": true, "npc": "none"},
+ "257024": {"side": "Alliance", "name": "Mendalass Tattermend", "kind": "trainer", "A": true, "npc": "none"},
+ "257421": {"side": "Alliance", "name": "Tephri Thriceforged", "kind": "vendor", "A": true, "npc": "none"}
+}
