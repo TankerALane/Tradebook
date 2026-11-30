@@ -26,7 +26,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 RESEARCH = ROOT / "docs" / "research"
 SITE = ROOT / "site"
-SIZE_BUDGET = 40 * 1024 * 1024  # bytes; a much bigger site means a bad data export
+SIZE_BUDGET = 60 * 1024 * 1024  # bytes; a much bigger site means a bad data export
 
 QUALITY_NAMES = ["Poor", "Common", "Uncommon", "Rare", "Epic", "Legendary", "Artifact", "Heirloom"]
 WARCRAFTDB = "https://forever.warcraftdb.com/data"
@@ -283,7 +283,7 @@ def sold_by(vendors):
     return out
 
 
-def item_page(site, item_id, sellers, names, factions):
+def item_page(site, item_id, sellers, names, factions, rd=None):
     iname, quality, level = names.item(item_id)
     rows = []
     for npc_id, v, it in sorted(sellers, key=lambda s: ((s[2].get("p") or 0), (s[1].get("name") or ""))):
@@ -306,14 +306,16 @@ def item_page(site, item_id, sellers, names, factions):
 <p class="lead">{facts} &middot; <a href="{wdb}/item/{id}" rel="noopener">Details on warcraftdb</a></p></div></div>
 <h2>Sold by {n} vendor{s}</h2>
 <ul class="sellers">{rows}</ul>
-""".format(name=esc(iname), q=quality, facts=" &middot; ".join(facts), wdb=WARCRAFTDB, id=item_id,
+{crafting}
+""".format(crafting=item_crafting(rd, item_id) if rd else "",
+           name=esc(iname), q=quality, facts=" &middot; ".join(facts), wdb=WARCRAFTDB, id=item_id,
            icon=icon_html(names, item_id, 56),
            n=len(sellers), s="" if len(sellers) == 1 else "s", rows="".join(rows))
     site.write("item/%d/index.html" % item_id, "%s - Where to buy" % iname, body,
                "Where to buy %s in WoW Forever: vendors, prices and locations." % iname)
 
 
-def search_index(out, vendors, items_sold, names, trainers=None):
+def search_index(out, vendors, items_sold, names, trainers=None, rd=None):
     """data/search-index.js: window.TB_INDEX = [[kind, id, name, detail, quality], ...]. A script
     (not JSON) so search also works with the site opened from disk."""
     rows = []
@@ -328,11 +330,31 @@ def search_index(out, vendors, items_sold, names, trainers=None):
         iname, quality, _ = names.item(item_id)
         rows.append(["i", item_id, iname, "%d vendor%s" % (len(sellers), "" if len(sellers) == 1 else "s"), quality,
                      names.icon(item_id) if SHOW_ICONS else ""])
+    for rid, r in (rd.recipes.items() if rd else []):
+        sk = rd.skill_line(rid)
+        if sk in PROFESSIONS:
+            q = names.item(r[1])[1] if r[1] else 1
+            rows.append(["r", rid, r[0], "%s recipe" % PROFESSIONS[sk], q,
+                         names.icon(r[1]) if (SHOW_ICONS and r[1]) else ""])
     rows.sort(key=lambda r: (r[2].lower(), r[0]))
     path = out / "data" / "search-index.js"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("window.TB_INDEX=" + json.dumps(rows, ensure_ascii=False, separators=(",", ":")) + ";\n",
                     encoding="utf-8", newline="\n")
+
+
+def item_crafting(rd, item_id):
+    """'Made by' and 'Used in' recipe lists for an item page."""
+    out = []
+    for title, ids in (("Made by", rd.made_by.get(item_id, [])), ("Used in", rd.used_in.get(item_id, []))):
+        ids = [r for r in ids if rd.skill_line(r) in PROFESSIONS]
+        if ids:
+            out.append('<h2 class="sub">%s %d recipe%s</h2><ul class="recipe-links">%s</ul>' % (
+                title, len(ids), "" if len(ids) == 1 else "s", "".join(
+                    '<li><a href="$ROOT$recipe/%d/">%s</a> <span class="muted">%s</span></li>' % (
+                        r, esc(rd.recipes[r][0]), esc(PROFESSIONS[rd.skill_line(r)]))
+                    for r in sorted(ids, key=lambda r: rd.recipes[r][0])[:60])))
+    return "".join(out)
 
 
 def search_page(site):
@@ -387,9 +409,9 @@ def disenchant_count():
 
 
 def recipe_count():
-    """Recipes Tradebook knows skill-up colours for (Data/SkillLevels.lua, Forever's own data)."""
-    text = (ROOT / "Tradebook" / "Data" / "SkillLevels.lua").read_text(encoding="utf-8")
-    return len(re.findall(r"^\[\d+\]=\{", text, re.M))
+    """Recipes the site lists (named, not hidden: the same set as the Recipes pages)."""
+    recipes = load_json(RESEARCH / "site_game_data.json").get("recipes", {})
+    return sum(1 for v in recipes.values() if v and v[0] and not (len(v) > 7 and v[7]))
 
 
 # Line icons for the feature cards (simple shapes drawn here, no icon library or game art).
@@ -667,7 +689,7 @@ def trainer_info(t):
     return services, ranks, highest, trains_from
 
 
-def trainer_page(site, npc_id, t, names, factions):
+def trainer_page(site, npc_id, t, names, factions, rd=None):
     name = t.get("name") or "NPC %s" % npc_id
     prof = PROFESSIONS.get(t.get("skill"), "Profession")
     services, ranks, highest, trains_from = trainer_info(t)
@@ -680,8 +702,17 @@ def trainer_page(site, npc_id, t, names, factions):
     rank_rows = "".join('<tr><td>%s</td><td class="num">%s</td><td class="num">%s</td><td class="num">%s</td></tr>' % (
         esc(s["name"]), s["skill"] or "&ndash;", s["level"] or "&ndash;", money_html(s["cost"]) if s["cost"] else "&ndash;")
         for s in sorted(ranks, key=lambda s: RANKS.index(s["rank"])))
+    link_of = {}
+    if rd:
+        for rid, r in rd.recipes.items():
+            if rd.skill_line(rid) == t.get("skill"):
+                link_of.setdefault(r[0], rid)
+
+    def recipe_name(n):
+        rid = link_of.get(n)
+        return '<a href="$ROOT$recipe/%d/">%s</a>' % (rid, esc(n)) if rid else esc(n)
     recipe_rows = "".join('<tr data-search="%s"><td>%s%s</td><td class="num">%s</td><td class="num">%s</td></tr>' % (
-        esc(s["name"].lower()), esc(s["name"]), (' <span class="muted">(%s)</span>' % esc(s["sub"])) if s["sub"] else "",
+        esc(s["name"].lower()), recipe_name(s["name"]), (' <span class="muted">(%s)</span>' % esc(s["sub"])) if s["sub"] else "",
         s["skill"] or "&ndash;", money_html(s["cost"]) if s["cost"] else '<span class="muted">free</span>')
         for s in recipes)
     body = """
@@ -865,6 +896,305 @@ has scanned yet. Install Tradebook, visit one, and it's shared automatically.</p
     site.write("gaps/index.html", "Help fill the gaps", body, "What Tradebook players haven't scanned yet.")
 
 
+def lua_tables(path):
+    """{ name: value } for every `ns.<name> = <table>` in one of the addon's generated data files
+    (simple Lua literals only: tables, numbers, strings, booleans, nil; comments skipped)."""
+    text = (ROOT / "Tradebook" / "Data" / path).read_text(encoding="utf-8")
+    tokens = re.findall(r'--[^\n]*|"(?:\\.|[^"\\])*"|-?\d+(?:\.\d+)?|[A-Za-z_]\w*|[{}\[\]=,;.]', text)
+    tokens = [t for t in tokens if not t.startswith("--")]
+    pos = 0
+
+    def value():
+        nonlocal pos
+        t = tokens[pos]
+        pos += 1
+        if t == "{":
+            out, n, keyed = {}, 1, False
+            while tokens[pos] != "}":
+                if tokens[pos] == "[":
+                    pos += 1
+                    k = value()
+                    pos += 2  # "]" "="
+                    out[k] = value()
+                    keyed = True
+                elif re.match(r"[A-Za-z_]\w*$", tokens[pos]) and tokens[pos + 1] == "=":
+                    k = tokens[pos]
+                    pos += 2
+                    out[k] = value()
+                    keyed = True
+                else:
+                    out[n] = value()
+                    n += 1
+                if tokens[pos] in (",", ";"):
+                    pos += 1
+            pos += 1
+            return out if keyed else [out[i] for i in range(1, n)]
+        if t.startswith('"'):
+            return re.sub(r'\\(.)', r'\1', t[1:-1])
+        if t == "true":
+            return True
+        if t in ("false", "nil"):
+            return False if t == "false" else None
+        return float(t) if "." in t else int(t)
+
+    found = {}
+    while pos < len(tokens):
+        if tokens[pos] == "ns" and tokens[pos + 1] == "." and tokens[pos + 3] == "=" and tokens[pos + 4] == "{":
+            name = tokens[pos + 2]
+            pos += 4
+            found[name] = value()
+        else:
+            pos += 1
+    return found
+
+
+PROF_SLUG = {k: v.lower().replace(" ", "-") for k, v in PROFESSIONS.items()}
+DIFF_NAMES = ["orange", "yellow", "green", "grey"]
+
+
+class RecipeData:
+    """Everything the recipe pages need, from the release's data files."""
+
+    def __init__(self, names, trainers, vendors, items_sold):
+        game = load_json(RESEARCH / "site_game_data.json")
+        # Recipes with a name, except hidden ones (no category, or Season of Discovery: hidden in
+        # Tradebook too).
+        self.recipes = {int(k): v for k, v in game.get("recipes", {}).items()
+                        if v and v[0] and not (len(v) > 7 and v[7])}
+        levels = lua_tables("SkillLevels.lua").get("RecipeLevels", {})
+        self.levels = {int(k): v for k, v in levels.items()}  # id -> [skill, yellow, green, grey]
+        src = lua_tables("SourceData.lua")
+        self.sources = src.get("SourceData", {})
+        self.npc_names = src.get("SourceNames", {})
+        self.required = src.get("RecipeRequired", {})
+        rv = lua_tables("RecipeVendors.lua")
+        self.vendor_data = rv.get("RecipeVendors", {})
+        self.drops = rv.get("RecipeDrops", {})  # { n = {{npc, chance x100, drops, loots, confirmed}}, w = {min, max, n} }
+        recipe_items = lua_tables("RecipeItems.lua").get("RecipeItems", {})
+        self.recipe_item = {}
+        for item_id, rid in recipe_items.items():
+            self.recipe_item.setdefault(rid, item_id)
+        self.names, self.vendors, self.items_sold = names, vendors, items_sold
+        # Trainers read in game that teach each recipe (matched by profession + name, like
+        # Core/Trainers.lua ForRecipe): { recipeID: [(npcID, skill, cost)] }.
+        by_name = {}
+        for rid, r in self.recipes.items():
+            lv = self.levels.get(rid)
+            if lv:
+                by_name.setdefault((lv[0], r[0]), []).append(rid)
+        self.taught = {}
+        for npc, t in trainers.items():
+            services, _, _, _ = trainer_info(t)
+            for s in services:
+                if s["rank"]:
+                    continue
+                for rid in by_name.get((t.get("skill"), s["name"]), []):
+                    self.taught.setdefault(rid, []).append((npc, s["skill"], s["cost"]))
+        self.trainers = trainers
+        # Which recipes make / use an item (for the item pages).
+        self.made_by, self.used_in = {}, {}
+        for rid, r in self.recipes.items():
+            if r[1]:
+                self.made_by.setdefault(r[1], []).append(rid)
+            for i in range(0, len(r[4]), 2):
+                self.used_in.setdefault(r[4][i], []).append(rid)
+
+    def skill_line(self, rid):
+        lv = self.levels.get(rid)
+        return lv[0] if lv else None
+
+    def required_skill(self, rid):
+        """(skill, confirmed): a trainer read in game first, then the checked vendor data, then
+        the classic data (unconfirmed when marked borrowed)."""
+        seen = [s for _, s, _ in self.taught.get(rid, []) if s]
+        if seen:
+            return max(seen), True
+        vd = self.vendor_data.get(rid) or {}
+        if vd.get("k"):
+            return vd["k"], True
+        req = self.required.get(rid)
+        if req:
+            return req[0], not (len(req) > 1 and req[1])
+        return None, False
+
+    def npc_name(self, npc):
+        v = self.vendors.get(str(npc)) or self.trainers.get(str(npc))
+        return (v or {}).get("name") or self.npc_names.get(npc) or "NPC %d" % npc
+
+    def kinds(self, rid):
+        s = self.sources.get(rid) or {}
+        vd = self.vendor_data.get(rid) or {}
+        out = []
+        if s.get("a") == 1:
+            out.append("auto")
+        if self.taught.get(rid) or s.get("t"):
+            out.append("trainer")
+        if vd.get("v") or vd.get("u"):
+            out.append("vendor")
+        if vd.get("d") or self.drops.get(rid) or s.get("d"):
+            out.append("drop")
+        if vd.get("q") or s.get("q"):
+            out.append("quest")
+        return out
+
+
+KIND_TEXT = {"auto": "Known at start", "trainer": "Trainer", "vendor": "Vendor", "drop": "Drop",
+             "quest": "Quest"}
+
+
+def item_link(names, item_id, items_sold, size=18):
+    """An item name (quality colour, icon) linking to its page when one exists, else to warcraftdb."""
+    iname, quality, _ = names.item(item_id)
+    href = "$ROOT$item/%d/" % item_id if item_id in items_sold else "%s/item/%d" % (WARCRAFTDB, item_id)
+    rel = "" if item_id in items_sold else ' rel="noopener"'
+    return '%s<a class="q%d" href="%s"%s>%s</a>' % (icon_html(names, item_id, size), quality, href, rel, esc(iname))
+
+
+def colors_html(rd, rid):
+    lv = rd.levels.get(rid)
+    if not lv:
+        return ""
+    req, _ = rd.required_skill(rid)
+    parts = [("d0", req), ("d1", lv[1]), ("d2", lv[2]), ("d3", lv[3])]
+    return '<span class="skillups">%s</span>' % "".join(
+        ('<span class="%s" title="%s from %d">%d</span>' % (c, DIFF_NAMES[i], v, v)) if v else
+        '<span class="%s" title="skill to learn unknown">?</span>' % c for i, (c, v) in enumerate(parts))
+
+
+def recipe_page(site, rd, rid):
+    r = rd.recipes[rid]
+    name, made, lo, hi, reag = r[:5]
+    skill = rd.skill_line(rid)
+    prof = PROFESSIONS.get(skill, "Profession")
+    names = rd.names
+    req, req_ok = rd.required_skill(rid)
+    lv = rd.levels.get(rid)
+    head_icon = icon_html(names, made, 56) if made else ""
+    makes = ""
+    if made:
+        count = ("%d" % lo) if lo == hi else "%d&ndash;%d" % (lo, hi)
+        makes = '<p class="makes">Makes %s &times; %s</p>' % (count, item_link(names, made, rd.items_sold, 18))
+    reagent_rows = "".join('<li>%s <span class="muted">&times; %d</span></li>' % (
+        item_link(names, reag[i], rd.items_sold, 18), reag[i + 1]) for i in range(0, len(reag), 2))
+    # How to learn it.
+    learn = []
+    s = rd.sources.get(rid) or {}
+    vd = rd.vendor_data.get(rid) or {}
+    if s.get("a") == 1:
+        learn.append("<li>Learned automatically with the profession.</li>")
+    taught = sorted(rd.taught.get(rid, []), key=lambda t: rd.npc_name(t[0]))
+    if taught:
+        cost = next((c for _, _, c in taught if c), None)
+        learn.append('<li><strong>Trainers</strong>%s: %s</li>' % (
+            (" (%s)" % money_html(cost)) if cost else "",
+            ", ".join('<a href="$ROOT$trainer/%s/">%s</a>' % (esc(n), esc(rd.npc_name(n))) for n, _, _ in taught[:12])
+            + (" and %d more" % (len(taught) - 12) if len(taught) > 12 else "")))
+    elif s.get("t"):
+        learn.append('<li><strong>Trainers</strong> <span class="muted">(classic data, not yet seen in Forever)</span>: %s</li>'
+                     % ", ".join(esc(rd.npc_name(n)) for n in s["t"][:8]))
+    recipe_item = rd.recipe_item.get(rid)
+    for key, label in (("v", "Vendors"), ("u", "Vendors (one source, unconfirmed)")):
+        ids = vd.get(key) or []
+        if ids:
+            links = ", ".join(('<a href="$ROOT$vendor/%d/">%s</a>' % (n, esc(rd.npc_name(n)))) if str(n) in rd.vendors
+                              else esc(rd.npc_name(n)) for n in ids[:12])
+            extra = ""
+            if vd.get("fv"):
+                extra = ' <span class="muted">(%d Merchant&rsquo;s Favor)</span>' % vd["fv"]
+            item_txt = (" sell " + item_link(names, recipe_item, rd.items_sold, 18)) if recipe_item else ""
+            learn.append("<li><strong>%s</strong>%s%s: %s</li>" % (label, item_txt, extra, links))
+    dr = rd.drops.get(rid) or {}
+    if dr.get("n"):
+        learn.append("<li><strong>Drops</strong> from: %s</li>" % ", ".join(
+            '%s <span class="muted">%s%%%s</span>' % (esc(rd.npc_name(d[0])), ("%.2f" % (d[1] / 100)).rstrip("0").rstrip("."),
+                                                     "" if len(d) > 4 and d[4] else ", unconfirmed")
+            for d in dr["n"][:5]))
+    elif dr.get("w"):
+        w = dr["w"]
+        learn.append("<li><strong>World drop</strong> from mobs level %d&ndash;%d.</li>" % (w[0], w[1]))
+    elif vd.get("d") or s.get("d"):
+        ids = vd.get("d") or s.get("d")
+        learn.append('<li><strong>Drops</strong> from: %s%s</li>' % (", ".join(esc(rd.npc_name(n)) for n in ids[:8]),
+                                                                       " and more" if len(ids) > 8 else ""))
+    if vd.get("q") or s.get("q"):
+        learn.append("<li><strong>Quest reward</strong>.</li>")
+    req_text = ("%d" % req) if req else "unknown"
+    if req and not req_ok:
+        req_text += ' <span class="muted">(classic data, unconfirmed)</span>'
+    color_row = ""
+    if lv:
+        color_row = """<tr><th>Skill-ups</th><td>{c} <span class="muted small">orange until {y}, yellow until {g},
+        green until {grey}, grey after</span></td></tr>""".format(c=colors_html(rd, rid), y=lv[1], g=lv[2], grey=lv[3])
+    body = """
+<nav class="crumbs"><a href="$ROOT$recipes/">Recipes</a> &rsaquo; <a href="$ROOT$recipes/{slug}/">{prof}</a> &rsaquo; {name}</nav>
+<div class="item-head">{icon}<div><h1>{name}</h1><p class="lead">{prof} recipe</p></div></div>
+<div class="recipe-grid">
+  <section class="card">
+    <table class="facts"><tbody>
+      <tr><th>Skill to learn</th><td>{req}</td></tr>
+      {colors}
+    </tbody></table>
+    {makes}
+    <h3 class="serif">Reagents</h3>
+    <ul class="reagents">{reagents}</ul>
+  </section>
+  <section class="card">
+    <h3 class="serif">How to learn it</h3>
+    <ul class="learn">{learn}</ul>
+  </section>
+</div>
+""".format(slug=PROF_SLUG.get(skill, "other"), prof=esc(prof), name=esc(name), icon=head_icon, req=req_text,
+           colors=color_row, makes=makes, reagents=reagent_rows or '<li class="muted">None</li>',
+           learn="".join(learn) or '<li class="muted">No source known yet.</li>')
+    site.write("recipe/%d/index.html" % rid, "%s - %s recipe" % (name, prof), body,
+               "%s (%s) in WoW Forever: reagents, skill-ups and where to learn it." % (name, prof))
+
+
+def recipes_pages(site, rd):
+    by_prof = {}
+    for rid in rd.recipes:
+        sk = rd.skill_line(rid)
+        if sk in PROFESSIONS:
+            by_prof.setdefault(sk, []).append(rid)
+    cards = []
+    for sk in sorted(by_prof, key=lambda s: PROFESSIONS[s]):
+        rows = []
+        for rid in sorted(by_prof[sk], key=lambda r: (rd.required_skill(r)[0] or rd.levels.get(r, [0, 0])[1],
+                                                      rd.recipes[r][0])):
+            name, made = rd.recipes[rid][0], rd.recipes[rid][1]
+            quality = rd.names.item(made)[1] if made else 1
+            req, _ = rd.required_skill(rid)
+            kinds = " ".join('<span class="tag kind">%s</span>' % KIND_TEXT[k] for k in rd.kinds(rid))
+            rows.append('<tr data-search="%s"><td>%s<a class="q%d" href="$ROOT$recipe/%d/">%s</a></td>'
+                        '<td class="num">%s</td><td>%s</td><td>%s</td></tr>' % (
+                            esc(name.lower()), icon_html(rd.names, made, 18) if made else "", quality, rid, esc(name),
+                            req if req else "&ndash;", colors_html(rd, rid), kinds))
+        prof = PROFESSIONS[sk]
+        body = """
+<nav class="crumbs"><a href="$ROOT$recipes/">Recipes</a> &rsaquo; {prof}</nav>
+<h1>{prof}</h1>
+<p class="lead">{n} {prof} recipes in WoW Forever, by the skill needed to learn them. The colours are the
+skill where each recipe turns yellow, green and grey.</p>
+<input class="filter" type="search" placeholder="Filter {prof} recipes" aria-label="Filter recipes" data-filter="#recipes">
+<table class="list" id="recipes"><thead><tr><th>Recipe</th><th class="num">Learn</th><th>Skill-ups</th><th>Learned from</th></tr></thead>
+<tbody>{rows}</tbody></table>
+""".format(prof=esc(prof), n=len(by_prof[sk]), rows="".join(rows))
+        site.write("recipes/%s/index.html" % PROF_SLUG[sk], "%s recipes" % prof, body,
+                   "Every %s recipe in WoW Forever: skill needed, skill-ups and where to learn it." % prof)
+        cards.append('<a class="card prof-card" href="$ROOT$recipes/%s/"><h3>%s</h3><p>%d recipes</p></a>' % (
+            PROF_SLUG[sk], esc(prof), len(by_prof[sk])))
+    body = """
+<h1>Recipes</h1>
+<p class="lead">Every profession recipe in WoW Forever, with reagents, skill-ups and where to learn it. Names,
+crafted items and reagents come from Forever's own game data.</p>
+<div class="cards">{cards}</div>
+""".format(cards="".join(cards))
+    site.write("recipes/index.html", "Recipes", body, "Every profession recipe in WoW Forever.")
+    for rid in rd.recipes:
+        if rd.skill_line(rid) in PROFESSIONS:
+            recipe_page(site, rd, rid)
+
+
 def about_page(site):
     body = """
 <h1>About Tradebook</h1>
@@ -967,14 +1297,16 @@ def main():
     vendors_index(site, vendors, names, factions)
     for npc_id, v in vendors.items():
         vendor_page(site, npc_id, v, names, factions)
-    for item_id, sellers in items_sold.items():
-        item_page(site, item_id, sellers, names, factions)
     trainers = {k: v for k, v in load_json(RESEARCH / "community_trainers.json").items() if isinstance(v, dict)}
+    rd = RecipeData(names, trainers, vendors, items_sold)
+    for item_id, sellers in items_sold.items():
+        item_page(site, item_id, sellers, names, factions, rd)
     trainers_index(site, trainers, names, factions)
     for npc_id, t in trainers.items():
-        trainer_page(site, npc_id, t, names, factions)
+        trainer_page(site, npc_id, t, names, factions, rd)
+    recipes_pages(site, rd)
     disenchant_page(site, names)
-    search_index(out, vendors, items_sold, names, trainers)
+    search_index(out, vendors, items_sold, names, trainers, rd)
     gaps_page(site, vendors, trainers, names, factions)
     total = check_output(out)
     print("site: %d pages, %.1f MB, release %s (%s) -> %s" % (site.pages, total / 1048576, site.version, site.date, out))

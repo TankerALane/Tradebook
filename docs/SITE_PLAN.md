@@ -8,6 +8,14 @@ Phase 2 built 2026-11-30 (preview first): trainer list and pages (ranks, recipes
 skill a crafting trainer trains from), Disenchanting, Help fill the gaps, the growth chart on
 the home page (vendors and trainers per release; colours validated with the dataviz checks),
 trainers in search. Layout follows the 2026-11-29 mockup in Decoupled Lane colours.
+Phase 3 built 2026-11-30 (preview first): Recipes (a list per profession, a page per recipe).
+Names, crafted item and count, reagents and category come from Forever's own tables
+(SpellName, SpellEffect, SpellReagents, SkillLineAbility, TradeSkillCategory via wago.tools),
+checked against 2,494 recipes read in game: all matched. Recipes with no category or under
+"SEASON OF DISCOVERY" are hidden, as in the addon (2,203 shown). Skill to learn and sources
+follow the addon's order: trainers read in game, the checked recipe-vendor data, drops
+(RecipeDrops), quests, then classic data marked unconfirmed. build_site.py reads the addon's
+generated Lua data files directly (lua_tables). Item pages list "Made by" / "Used in".
 
 A static website at **tradebook.cc** that shows Tradebook's community data (vendors, trainers,
 recipes, disenchanting) so players can search it outside the game, plus stats on how the data

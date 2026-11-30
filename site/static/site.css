@@ -269,3 +269,27 @@ h2.sub { font-size: 1.25rem; margin-top: 1.4em; }
 .item-head { display: flex; gap: 16px; align-items: center; margin-bottom: 8px; }
 .item-head h1 { margin: 0; }
 .item-head .lead { margin: .2em 0 0; }
+
+/* Recipe pages */
+.skillups { display: inline-flex; gap: 6px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.recipe-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+.recipe-grid .card h3 { margin: 18px 0 8px; font-size: 1.05rem; color: var(--copper); }
+.recipe-grid .card h3:first-child { margin-top: 0; }
+.facts { border-collapse: collapse; width: 100%; }
+.facts th { text-align: left; color: var(--muted); font-weight: 600; font-size: .88rem; padding: 6px 12px 6px 0; vertical-align: top; width: 9em; }
+.facts td { padding: 6px 0; }
+.makes { margin: 12px 0 0; }
+.reagents, .learn, .recipe-links { list-style: none; margin: 0; padding: 0; }
+.reagents li, .recipe-links li { padding: 5px 0; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.learn li { padding: 6px 0; border-bottom: 1px solid var(--panel-edge); }
+.learn li:last-child { border-bottom: 0; }
+.prof-card { color: var(--text); }
+.prof-card:hover { text-decoration: none; border-color: var(--copper); }
+.prof-card h3 { margin: 0 0 4px; font-family: var(--serif); font-variant: small-caps; color: var(--copper); font-size: 1.2rem; }
+.prof-card p { margin: 0; }
+.tag.kind { color: var(--muted); border-color: var(--panel-edge); font-weight: 600; margin: 1px 2px; }
+.list td .icon { margin-right: 6px; }
+@media (max-width: 640px) {
+  .recipe-grid { grid-template-columns: 1fr; }
+  #recipes td:nth-child(3), #recipes th:nth-child(3) { display: none; }
+}

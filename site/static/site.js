@@ -43,9 +43,9 @@
         (hits.length > LIMIT ? " (first " + LIMIT + " shown)" : "");
       list.innerHTML = hits.slice(0, LIMIT).map(function (h) {
         var r = h[1];
-        var kind = { i: ["item/", "Item"], v: ["vendor/", "Vendor"], t: ["trainer/", "Trainer"] }[r[0]] || ["vendor/", ""];
+        var kind = { i: ["item/", "Item"], v: ["vendor/", "Vendor"], t: ["trainer/", "Trainer"], r: ["recipe/", "Recipe"] }[r[0]] || ["vendor/", ""];
         var href = root + kind[0] + r[1] + "/";
-        var cls = r[0] === "i" ? "q" + r[4] : "";
+        var cls = (r[0] === "i" || r[0] === "r") ? "q" + r[4] : "";
         var icon = r[5] ? '<img class="icon i18 q' + r[4] + '-edge" src="https://render.worldofwarcraft.com/us/icons/18/' +
           encodeURIComponent(r[5]) + '.jpg" width="18" height="18" alt="" loading="lazy">' : "";
         return '<li>' + icon + '<a class="' + cls + '" href="' + href + '">' + esc(r[2]) + '</a> <span class="muted">' +
