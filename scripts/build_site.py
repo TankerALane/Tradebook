@@ -31,6 +31,15 @@ SIZE_BUDGET = 40 * 1024 * 1024  # bytes; a much bigger site means a bad data exp
 QUALITY_NAMES = ["Poor", "Common", "Uncommon", "Rare", "Epic", "Legendary", "Artifact", "Heirloom"]
 WARCRAFTDB = "https://forever.warcraftdb.com/data"
 
+# Item icons: loaded straight from Blizzard's own icon server (the one its game data API uses),
+# never copied onto this site. Blizzard's Legal FAQ allows its images on web pages "within certain
+# limits" (non-commercial, unmodified, copyright notice kept, revocable). SHOW_ICONS = False takes
+# every icon off the site in one place, if Blizzard ever asks. Items whose icon Blizzard's server
+# doesn't have yet (new Forever icons) show the game's question-mark icon.
+SHOW_ICONS = True
+ICON_URL = "https://render.worldofwarcraft.com/us/icons/%d/%s.jpg"
+ICON_UNKNOWN = "inv_misc_questionmark"
+
 
 def load_json(path, default=None):
     if not path.exists():
@@ -75,8 +84,23 @@ class Names:
             return "Item %d" % item_id, 1, 0
         return row[0], row[1], row[2] if len(row) > 2 else 0
 
+    def icon(self, item_id):
+        """The item's icon name, or the question mark when its icon isn't known."""
+        row = self.items.get(item_id)
+        return (row[3] if row and len(row) > 3 and row[3] else ICON_UNKNOWN)
+
     def zone(self, map_id):
         return self.maps.get(map_id) or ("Map %d" % map_id if map_id else "Unknown zone")
+
+
+def icon_html(names, item_id, size=36):
+    """An item's icon (unmodified, from Blizzard's server), or '' with icons turned off."""
+    if not SHOW_ICONS:
+        return ""
+    _, quality, _ = names.item(item_id)
+    src = ICON_URL % (56 if size > 36 else 36 if size > 18 else 18, names.icon(item_id))
+    return '<img class="icon i%d q%d-edge" src="%s" width="%d" height="%d" alt="" loading="lazy" decoding="async">' % (
+        size, quality, src, size, size)
 
 
 def money_html(copper):
@@ -198,10 +222,12 @@ def vendor_page(site, npc_id, v, names, factions):
         level_text = '<span class="muted">Requires level %d</span>' % level if level and level > 1 else ""
         rows.append(
             '<li class="ware">'
+            '<span class="ware-icon">%s</span>'
             '<a class="ware-name q%d" href="$ROOT$item/%d/">%s</a>'
             '<span class="ware-cost">%s</span>'
             '<span class="ware-meta">%s %s</span>'
-            '</li>' % (quality, item_id, esc(iname), item_cost_html(it, names), limited_tag(it), level_text))
+            '</li>' % (icon_html(names, item_id, 36), quality, item_id, esc(iname), item_cost_html(it, names),
+                       limited_tag(it), level_text))
     body = """
 <nav class="crumbs"><a href="$ROOT$vendors/">Vendors</a> &rsaquo; {name}</nav>
 <section class="merchant">
@@ -276,11 +302,12 @@ def item_page(site, item_id, sellers, names, factions):
         facts.append("Requires level %d" % level)
     body = """
 <nav class="crumbs"><a href="$ROOT$search/">Search</a> &rsaquo; {name}</nav>
-<h1 class="q{q}">{name}</h1>
-<p class="lead">{facts} &middot; <a href="{wdb}/item/{id}" rel="noopener">Details on warcraftdb</a></p>
+<div class="item-head">{icon}<div><h1 class="q{q}">{name}</h1>
+<p class="lead">{facts} &middot; <a href="{wdb}/item/{id}" rel="noopener">Details on warcraftdb</a></p></div></div>
 <h2>Sold by {n} vendor{s}</h2>
 <ul class="sellers">{rows}</ul>
 """.format(name=esc(iname), q=quality, facts=" &middot; ".join(facts), wdb=WARCRAFTDB, id=item_id,
+           icon=icon_html(names, item_id, 56),
            n=len(sellers), s="" if len(sellers) == 1 else "s", rows="".join(rows))
     site.write("item/%d/index.html" % item_id, "%s - Where to buy" % iname, body,
                "Where to buy %s in WoW Forever: vendors, prices and locations." % iname)
@@ -299,7 +326,8 @@ def search_index(out, vendors, items_sold, names, trainers=None):
             PROFESSIONS.get(t.get("skill"), ""), (" · " + names.zone(loc.get("m"))) if loc else ""), -1])
     for item_id, sellers in items_sold.items():
         iname, quality, _ = names.item(item_id)
-        rows.append(["i", item_id, iname, "%d vendor%s" % (len(sellers), "" if len(sellers) == 1 else "s"), quality])
+        rows.append(["i", item_id, iname, "%d vendor%s" % (len(sellers), "" if len(sellers) == 1 else "s"), quality,
+                     names.icon(item_id) if SHOW_ICONS else ""])
     rows.sort(key=lambda r: (r[2].lower(), r[0]))
     path = out / "data" / "search-index.js"
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -759,8 +787,8 @@ def disenchant_page(site, names):
     cards = []
     for band, n, players, mats in sorted(results, key=lambda r: describe(r[0])[1:]):
         title, quality, _ = describe(band)
-        lines = "".join('<li><span class="q%d">%s</span> <span class="muted">%d%% &middot; %s each</span></li>' % (
-            names.item(i)[1], esc(names.item(i)[0]), round(100 * t / n), ("%d" % lo) if lo == hi else "%d&ndash;%d" % (lo, hi))
+        lines = "".join('<li>%s<span class="q%d">%s</span> <span class="muted">%d%% &middot; %s each</span></li>' % (
+            icon_html(names, i, 18), names.item(i)[1], esc(names.item(i)[0]), round(100 * t / n), ("%d" % lo) if lo == hi else "%d&ndash;%d" % (lo, hi))
             for t, i, lo, hi in mats)
         cards.append('<div class="de-card"><h3 class="q%d">%s</h3><ul>%s</ul><p class="muted small">%d disenchant%s by %d player%s</p></div>'
                      % (quality, title, lines, n, "" if n == 1 else "s", players, "" if players == 1 else "s"))
@@ -859,7 +887,10 @@ exactly the data of the current release.</p>
 </ul>
 
 <h2>This website</h2>
-<p>No accounts, no forms and no cookies. It is rebuilt with every Tradebook release.</p>
+<p>No accounts, no forms and no cookies. It is rebuilt with every Tradebook release. Item icons are shown
+unmodified and loaded directly from Blizzard's own icon server, so your browser fetches them from Blizzard;
+everything else (pages, fonts, search) comes from this site. Icons for brand-new WoW Forever items appear
+once Blizzard's server has them; until then they show the game's question mark.</p>
 
 <h2>Help fill the gaps</h2>
 <p>Install Tradebook and play: every vendor and trainer you open helps. Faction tags fill in as players of

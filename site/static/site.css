@@ -257,3 +257,15 @@ h2.sub { font-size: 1.25rem; margin-top: 1.4em; }
   .pwin-body { grid-template-columns: 1fr; }
   .pwin-list { border-right: 0; border-bottom: 1px solid var(--panel-edge); }
 }
+
+/* Item icons (Blizzard's icon server, shown unmodified; a thin quality-coloured frame around them) */
+.icon { border-radius: 4px; border: 1px solid #3a4a5a; background: #000; vertical-align: middle; flex: none; }
+.icon.i18 { margin-right: 6px; }
+.q0-edge { border-color: #5a5a5a; } .q1-edge { border-color: #8a8a8a; } .q2-edge { border-color: #1eff00; }
+.q3-edge { border-color: #3c9dff; } .q4-edge { border-color: #a335ee; } .q5-edge { border-color: #ff8000; }
+.ware { grid-template-columns: auto 1fr auto; grid-template-areas: "icon name cost" "icon meta meta"; align-items: center; }
+.ware-icon { grid-area: icon; display: flex; margin-right: 8px; }
+.ware-icon:empty { display: none; }
+.item-head { display: flex; gap: 16px; align-items: center; margin-bottom: 8px; }
+.item-head h1 { margin: 0; }
+.item-head .lead { margin: .2em 0 0; }

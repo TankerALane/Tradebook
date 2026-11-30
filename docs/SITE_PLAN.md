@@ -150,7 +150,12 @@ docs/research/items.json
 - The Tradebook icon (flame and book, `Tradebook/Media/icon.png`) is the site logo and favicon.
   Footer: Decoupled Lane Studio icon + "Tradebook by Decoupled Lane Studio", linking to
   decoupledlane.com.
-- No Blizzard map images, item icons or textures. Locations are zone + coordinates with a
+- Item icons (decided 2026-11-30): loaded unmodified from Blizzard's own icon server
+  (render.worldofwarcraft.com), never copied onto the site. Blizzard's Legal FAQ allows its images
+  on web pages "within certain limits" (non-commercial, unmodified, copyright notice kept,
+  revocable); the footer carries Blizzard's copyright line. `SHOW_ICONS` in build_site.py turns
+  them all off. New Forever icons not on Blizzard's server yet show the question mark.
+- Otherwise no Blizzard map images or textures. Locations are zone + coordinates with a
   "Copy /way" button; an NPC can link to its forever.warcraftdb.com page for a map.
 - Dark theme by default, readable on phones (tables turn into cards on narrow screens).
 - The addon's own look does not change.
