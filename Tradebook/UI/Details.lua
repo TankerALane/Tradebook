@@ -192,6 +192,30 @@ function Details.Create(parent)
     self.sub:SetPoint("TOPLEFT", self.title, "BOTTOMLEFT", 0, -4)
     self.sub:SetPoint("RIGHT", f, "RIGHT", -96, 0)
 
+    -- Required tools under "Makes N", like the default window: "Requires: Anvil, Forge", each
+    -- red when you're not near one (re-read every 0.75 s while the profession is open). Click
+    -- a red station for a waypoint to the nearest one (Questie).
+    local tools = CreateFrame("Frame", nil, f)
+    tools:SetPoint("TOPLEFT", self.sub, "BOTTOMLEFT", 0, -2)
+    tools:SetPoint("RIGHT", f, "RIGHT", -96, 0)
+    tools:SetHeight(14)
+    tools:SetHyperlinksEnabled(true)
+    tools.text = W.Text(tools, "GameFontHighlightSmall")
+    tools.text:SetAllPoints()
+    tools.text:SetWordWrap(false)
+    tools:SetScript("OnHyperlinkClick", function(_, link) self:ToolClick(link) end)
+    tools:SetScript("OnHyperlinkEnter", function(frame, link) self:ToolTooltip(frame, link) end)
+    tools:SetScript("OnHyperlinkLeave", GameTooltip_Hide)
+    local since = 0
+    tools:SetScript("OnUpdate", function(_, elapsed)
+        since = since + elapsed
+        if since < 0.75 then return end
+        since = 0
+        self:RefreshTools()
+    end)
+    tools:Hide()
+    self.tools = tools
+
     self.favBtn = CreateFrame("Button", nil, f)
     self.favBtn:SetSize(22, 22)
     self.favBtn:SetPoint("TOPRIGHT", -2, -2)
@@ -569,10 +593,109 @@ function Pane:RefreshReagents()
     self:Refresh()
 end
 
+---------------------------------------------------------------------------
+-- Required tools (Anvil, Forge, Blacksmith Hammer...)
+---------------------------------------------------------------------------
+
+local SPELL_FOCUS = Enum and Enum.RecipeRequirementType and Enum.RecipeRequirementType.SpellFocus or 0
+
+-- The recipe's requirements now: list of { name, type, met } while its profession is open
+-- (yours), else the names last seen (met = nil: unknown), else nil.
+local function readTools(pane, id, r)
+    local open = pane.charKey == ns.charKey and ns.Scanner.OpenProfession()
+    if open and open.professionID == r.s then
+        local list = Compat.Call("C_TradeSkillUI.GetRecipeRequirements", id)
+        if type(list) == "table" then
+            local out = {}
+            for _, req in ipairs(list) do
+                local name, met = req.name, req.met
+                if type(name) == "string" and not Compat.IsSecret(name) then
+                    if Compat.IsSecret(met) then met = nil end
+                    out[#out + 1] = { name = name, type = req.type, met = met }
+                end
+            end
+            -- Remember the names, so the line also shows with the profession closed.
+            local same = r.rq and #r.rq == #out
+            for i, req in ipairs(out) do
+                if not same or r.rq[i].n ~= req.name then same = false end
+            end
+            if not same then
+                local rq = {}
+                for i, req in ipairs(out) do rq[i] = { n = req.name, t = req.type } end
+                r.rq = #rq > 0 and rq or nil
+            end
+            return out
+        end
+    end
+    if not r.rq then return nil end
+    local out = {}
+    for i, req in ipairs(r.rq) do out[i] = { name = req.n, type = req.t } end
+    return out
+end
+
+function Pane:RefreshTools()
+    local id = self.recipeID
+    local r = id and ns.db.recipes[id]
+    local reqs = r and readTools(self, id, r)
+    self.toolReqs = reqs
+    if not reqs or #reqs == 0 then
+        self.tools:Hide()
+        return
+    end
+    local parts = {}
+    for i, req in ipairs(reqs) do
+        local link = "|Htbtool:" .. i .. "|h" .. req.name .. "|h"
+        if req.met == false then
+            link = W.ColorText(RED_FONT_COLOR or W.RED, link) -- the default window's red
+        elseif req.met == nil then
+            link = W.ColorText(W.GREY, link)
+        end
+        parts[#parts + 1] = link
+    end
+    local text = (PROFESSIONS_REQUIRED_TOOLS or L.REQUIRES):format(table.concat(parts, ", "))
+    if self.tools.text:GetText() ~= text then self.tools.text:SetText(text) end
+    self.tools:Show()
+end
+
+local function toolAt(pane, link)
+    local i = tonumber((link or ""):match("^tbtool:(%d+)"))
+    return i and pane.toolReqs and pane.toolReqs[i]
+end
+
+function Pane:ToolTooltip(frame, link)
+    local req = toolAt(self, link)
+    if not req then return end
+    GameTooltip:SetOwner(frame, "ANCHOR_TOP")
+    GameTooltip:AddLine(req.name, 1, 1, 1)
+    local station = req.type == SPELL_FOCUS
+    GameTooltip:AddLine(station and (PROFESSIONS_REQUIREMENT_TABLE or L.TOOL_STATION)
+        or (PROFESSIONS_REQUIREMENT_TOOL or L.TOOL_ITEM), nil, nil, nil, true)
+    if req.met == false then GameTooltip:AddLine(L.TOOL_NOT_IN_RANGE, 1, 0.3, 0.3, true) end
+    if station and req.met ~= true then GameTooltip:AddLine(L.TOOL_CLICK_WAYPOINT, 0, 1, 0, true) end
+    GameTooltip:Show()
+end
+
+-- A station you're not at: waypoint to the nearest one QuestieDB knows.
+function Pane:ToolClick(link)
+    local req = toolAt(self, link)
+    if not req or req.met == true or req.type ~= SPELL_FOCUS then return end
+    if not ns.Questie.Available() then
+        ns.Print(L.RANKUP_NEED_QUESTIE)
+        return
+    end
+    local e = ns.Questie.NearestObject(req.name)
+    if e then
+        ns.Waypoints.Set(e.areaID, e.x, e.y, req.name)
+    else
+        ns.Print(L.TOOL_NONE:format(req.name))
+    end
+end
+
 function Pane:Refresh()
     local id = self.recipeID
     local r = id and ns.db.recipes[id]
     self:Begin()
+    self:RefreshTools()
     if not r then
         self.output:Hide()
         self.title:SetText("")

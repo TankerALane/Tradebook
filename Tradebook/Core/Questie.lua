@@ -147,6 +147,23 @@ function Questie.WhereToGet(itemID)
     return data
 end
 
+-- The nearest world object named exactly `name` ("Anvil", "Forge": the name the game gives a
+-- recipe's required tool), as { name, areaID, x, y, distance } or nil when QuestieDB has none.
+-- The first call builds QuestieDB's object name index (one pass).
+function Questie.NearestObject(name)
+    if not Questie.Available() or not (lib.Object and lib.Object.IdsByName) or type(name) ~= "string" then
+        return nil
+    end
+    local ok, ids = pcall(lib.Object.IdsByName, name)
+    if not ok or type(ids) ~= "table" then return nil end
+    local entries = {}
+    for _, id in ipairs(ids) do
+        local e = objectEntry(id)
+        if e then entries[#entries + 1] = e end
+    end
+    return Locations.Nearest(entries, playerPosition(), toWorld, 1)[1]
+end
+
 -- A quest's name from QuestieDB, or nil.
 function Questie.QuestName(id)
     if not Questie.Available() or not lib.Quest then return nil end

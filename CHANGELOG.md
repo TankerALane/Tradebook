@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Added
+- **Required tools in recipe details**, under "Makes 1" like the default window: "Requires: Anvil, Forge" (or a tool such as Blacksmith Hammer). Each one is white when you're in range and red when you're not, checked every 0.75 s while the profession is open; with the profession closed the names show in grey. Click a red Anvil, Forge or other crafting station for a waypoint to the nearest one (needs Questie).
+
 ### Fixed
 - **Trainers you can't train with yet are no longer suggested.** Crafting trainers (Alchemy, Blacksmithing, Enchanting, Engineering, Leatherworking, Tailoring) only train you once your skill reaches the highest rank they teach: Apprentice trainers (Thund) train anyone, Journeyman trainers (Nogg) from 50, Expert trainers (Roxxik) from 125, Artisan trainers from 200. Learning a profession, the rank-up window, "where to learn recipes now" and a recipe's "Learn from" list now leave out trainers that won't train you. Gathering, Cooking, First Aid and Fishing trainers train anyone.
 
