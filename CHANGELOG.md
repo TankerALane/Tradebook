@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- **Vendors and trainers remember which factions have opened them** (Alliance, Horde, or both: a neutral NPC), and in-game sharing passes this along with the rest of the NPC data. Older versions of Tradebook simply skip it. It will show on the upcoming Tradebook website.
+
 ## v1.12.0
 
 ### Added

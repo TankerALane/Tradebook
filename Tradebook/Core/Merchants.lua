@@ -11,7 +11,8 @@
 --       reputation discount; not for recipes bought with Merchant's Favor or other tokens),
 --     items = { [itemID] = { n = name, p = gold price, s = stock (-1 unlimited),
 --       c = "currency:3402:60;item:1234:2" token / currency cost } } (everything it sells, last visit),
---     loc = { m = uiMapID, x, y (0-100), z = zone name, c = continent, wx, wy (world yards) } }
+--     loc = { m = uiMapID, x, y (0-100), z = zone name, c = continent, wx, wy (world yards) },
+--     sides = "A" | "H" | "AH": which factions' characters opened it (both = a neutral NPC) }
 -- Every vendor you open is saved, so the search can find any item a scanned vendor sells.
 -- A limited recipe that's sold out may be missing from the window until it restocks, so a
 -- missing recipe never removes a vendor: it's shown as "not in stock when you visited".
@@ -128,6 +129,8 @@ local function read()
     local entry = Merchants.Merge(ns.db.vendors[id], Compat.Call("UnitName", "npc"), seen, GetServerTime(), prices)
     entry.items = items
     entry.loc = here() or entry.loc
+    -- Which factions have opened it ("A", "H", "AH" = neutral; Share.AddSide).
+    entry.sides = ns.Share.AddSide(entry.sides, Compat.Call("UnitFactionGroup", "player"))
     ns.db.vendors[id] = entry
     index = nil
     if ns.Net then ns.Net.Scanned("vendor", id) end

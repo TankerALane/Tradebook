@@ -147,9 +147,11 @@ After `/reload` in game (SavedVariables are written then):
    highest rank taught vs Data/RankTrainers.lua, recipes taught (trainer newly known for a recipe)
    and the skill needed vs the classic data. Record vendor findings in
    `docs/research/seen_in_game.json`, then `python -I scripts/build_recipe_vendors.py`.
-4. `luajit scripts/research/export_factions.lua <SavedVariables/TradebookDev.lua>`: which
-   factions opened each vendor/trainer window (Tradebook Dev, since 2026-11-30) into
-   `docs/research/npc_factions.json` for the website. Opened from both sides = neutral.
+4. `luajit scripts/research/export_factions.lua <SavedVariables/TradebookDev.lua> <SavedVariables/Tradebook.lua>`:
+   which factions opened each vendor/trainer window into `docs/research/npc_factions.json` for
+   the website. Opened from both sides = neutral. Sources: Tradebook Dev's notes and your own
+   scans (as they are), and other players' shared scans (F lines, Tradebook after v1.12.0;
+   a faction counts once 2+ players report it).
 
 Trainer data in the addon (Core/Trainers.lua, Data/CommunityTrainers.lua): trainers read in game
 (yours or shared) list the recipes they teach under "Learn from" (trainers nobody has seen teaching it say "Trainer, unconfirmed"),

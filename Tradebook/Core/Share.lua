@@ -15,6 +15,8 @@
 --   D~<bandID>~<casts>~<itemID>:<times>:<total>:<min>:<max>;...   what your disenchants of one
 --                           Forever disenchant band gave (Core/Disenchant.lua). Older copies
 --                           of Tradebook skip these lines.
+--   F~<V|T>~<npcID>~<A|H|AH>  which factions' characters opened that vendor (V) / trainer (T):
+--                           both = a neutral NPC (Share.AddSide). Older copies skip these too.
 -- "~" and line breaks are removed from names.
 -- NPCs that still match what Tradebook already ships (Data/CommunityVendors.lua /
 -- CommunityTrainers.lua) are sent as one C / CT line ("confirmed again") instead of in full.
@@ -83,6 +85,27 @@ function Share.TrainerMatches(t, c)
     return true
 end
 
+-- Sides: which factions have opened an NPC's window, as a code: "A" (Alliance), "H" (Horde) or
+-- "AH" (both: the NPC is neutral; a window only opens for an NPC that's friendly to you).
+-- Saved on scans (vendor/trainer entry .sides) and shared as F lines:
+--   F~<V|T>~<npcID>~<code>   (V vendor, T trainer; older copies of Tradebook skip these lines)
+
+-- PURE. The sides code with `faction` ("Alliance"/"Horde") added, or the old code unchanged.
+function Share.AddSide(code, faction)
+    local a = (code or ""):find("A", 1, true) or faction == "Alliance"
+    local h = (code or ""):find("H", 1, true) or faction == "Horde"
+    if a and h then return "AH" end
+    if a then return "A" end
+    if h then return "H" end
+    return nil
+end
+
+-- PURE. A checked sides code ("A", "H", "AH"), or nil.
+function Share.CleanSides(code)
+    if code == "A" or code == "H" or code == "AH" then return code end
+    return nil
+end
+
 -- PURE. The share text for saved vendors and trainers. Only vendors seen with items and
 -- trainers with services are included. opts (optional):
 --   community, communityTrainers   what Tradebook ships: matching NPCs become C / CT lines
@@ -120,7 +143,15 @@ function Share.Encode(vendors, build, version, trainers, opts)
         if c[1] == "C" then nv = nv + 1 else nt = nt + 1 end
     end
     local out = { table.concat({ "TBV1", clean(build), clean(version), nv, nt }, "~") }
-    for _, c in ipairs(confirm) do out[#out + 1] = table.concat(c, "~") end
+    -- Which factions opened the NPC (also for confirmations).
+    local function addSide(kind, npc, e)
+        local code = e and Share.CleanSides(e.sides)
+        if code then out[#out + 1] = table.concat({ "F", kind, npc, code }, "~") end
+    end
+    for _, c in ipairs(confirm) do
+        out[#out + 1] = table.concat(c, "~")
+        if c[1] == "C" then addSide("V", c[2], (vendors or {})[c[2]]) else addSide("T", c[2], (trainers or {})[c[2]]) end
+    end
     for _, line in ipairs(Share.DisenchantLines(opts.disenchants)) do out[#out + 1] = line end
     for _, npc in ipairs(ids) do
         local e = vendors[npc]
@@ -133,6 +164,7 @@ function Share.Encode(vendors, build, version, trainers, opts)
             local it = e.items[itemID]
             out[#out + 1] = table.concat({ "I", itemID, it.p or "", it.s or -1, clean(it.c or "") }, "~")
         end
+        addSide("V", npc, e)
     end
     for _, npc in ipairs(tids) do
         local t = trainers[npc]
@@ -144,6 +176,7 @@ function Share.Encode(vendors, build, version, trainers, opts)
             for field in (line .. "|"):gmatch("([^|]*)|") do f[#f + 1] = clean(field) end
             out[#out + 1] = "S~" .. table.concat(f, "~")
         end
+        addSide("T", npc, t)
     end
     return table.concat(out, "\n"), nv, nt, { vendors = #ids, trainers = #tids, confirmed = #confirm }
 end
@@ -172,14 +205,16 @@ function Share.DisenchantLines(records)
     return out
 end
 
--- PURE. Parse share text back: vendors { [npcID] = { name, loc = { m, x, y }, seenAt, items } },
--- trainers { [npcID] = { name, skill, loc, seenAt, services } }, confirmations and disenchant
--- records { [bandID] = { n, mats } } (unchecked: see Net.CleanDisenchant), or nil plus an error.
+-- PURE. Parse share text back: vendors { [npcID] = { name, loc = { m, x, y }, seenAt, items,
+-- sides } }, trainers { [npcID] = { name, skill, loc, seenAt, services, sides } },
+-- confirmations { { kind, npc, seenAt, sides } } and disenchant records { [bandID] = { n, mats } }
+-- (unchecked: see Net.CleanDisenchant), or nil plus an error. sides: from F lines (unchecked).
 function Share.Decode(text)
     local vendors, current = {}, nil
     local trainers, trainer = {}, nil
     local confirmed = {}
     local disenchants = {}
+    local sides = { V = {}, T = {} }
     local header = false
     for line in (text or ""):gmatch("[^\r\n]+") do
         local f = {}
@@ -214,9 +249,20 @@ function Share.Decode(text)
             end
             disenchants[tonumber(f[2])] = rec
             current, trainer = nil, nil
+        elseif f[1] == "F" and sides[f[2]] and tonumber(f[3]) then
+            sides[f[2]][tonumber(f[3])] = f[4]
         end
     end
     if not header then return nil, "missing TBV1 header" end
+    for npc, code in pairs(sides.V) do
+        if vendors[npc] then vendors[npc].sides = code end
+    end
+    for npc, code in pairs(sides.T) do
+        if trainers[npc] then trainers[npc].sides = code end
+    end
+    for _, c in ipairs(confirmed) do
+        c.sides = sides[c.kind == "vendor" and "V" or "T"][c.npc]
+    end
     return vendors, trainers, confirmed, disenchants
 end
 

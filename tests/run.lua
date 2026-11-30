@@ -2136,6 +2136,50 @@ test("profession spell icons: the profession, then tracking", function()
     eq(#T.SpellsFor(197, knows({})), 0, "not learned")
 end)
 
+test("sides: which factions opened an NPC travel with shared scans", function()
+    local S, N = ns.Share, ns.Net
+    eq(S.AddSide(nil, "Horde"), "H")
+    eq(S.AddSide("H", "Alliance"), "AH")
+    eq(S.AddSide("AH", "Horde"), "AH")
+    eq(S.AddSide("A", nil), "A", "no faction: unchanged")
+    eq(S.AddSide(nil, nil), nil)
+    eq(S.CleanSides("AH"), "AH")
+    eq(S.CleanSides("X"), nil)
+    eq(S.CleanSides(5), nil)
+
+    local vendors = { [3413] = { name = "Sovik", seenAt = 100, sides = "H", items = { [10647] = { p = 2000, s = -1 } } } }
+    local trainers = { [3412] = { name = "Nogg", skill = 202, seenAt = 100, sides = "AH",
+        services = { "Copper Tube||used|0|Engineering 50|150|" } } }
+    local text = S.Encode(vendors, "1.60.1", "v1", trainers)
+    assert(text:find("\nF~V~3413~H", 1, true), "vendor F line")
+    assert(text:find("\nF~T~3412~AH", 1, true), "trainer F line")
+    local v, t = S.Decode(text)
+    eq(v[3413].sides, "H")
+    eq(t[3412].sides, "AH")
+    eq(v[3413].items[10647].p, 2000, "items still read")
+
+    -- Confirmations ("still matches") carry it too.
+    local community = { [3413] = { items = { [10647] = { p = 2000, s = -1 } } } }
+    text = S.Encode(vendors, "1.60.1", "v1", nil, { community = community })
+    assert(text:find("\nC~3413~100\nF~V~3413~H", 1, true), "F line after the C line")
+    local _, _, confirmed = S.Decode(text)
+    eq(confirmed[1].sides, "H")
+
+    -- Older text without F lines still reads; scans without sides keep their old fingerprint.
+    local old = S.Encode({ [3413] = { name = "Sovik", seenAt = 100, items = vendors[3413].items } }, "1.60.1", "v1")
+    eq(S.Decode(old)[3413].sides, nil)
+    local plain = N.Fingerprint("vendor", { name = "Sovik", items = vendors[3413].items })
+    eq(N.Fingerprint("vendor", vendors[3413]), plain .. ":H", "sides change the fingerprint")
+    eq(N.Fingerprint("vendor", vendors[3413], community[3413]), "C:H", "a confirmation with sides")
+
+    -- Heard: kept on reports (checked) and on confirmations, per player.
+    eq(N.CleanVendor({ name = "Sovik", items = { [1] = { p = 1 } }, sides = "AH" }, 1000).sides, "AH")
+    eq(N.CleanVendor({ name = "Sovik", items = { [1] = { p = 1 } }, sides = "ZZ" }, 1000).sides, nil, "bad code dropped")
+    local heard = {}
+    N.Accept(heard, text, "aaaa1111", 1000)
+    eq(heard.confirmSides.vendor[3413].aaaa1111, "H")
+end)
+
 test("tbdev sides: a window opened from both factions means a neutral NPC", function()
     SlashCmdList = SlashCmdList or {}
     assert(loadfile("dev/TradebookDev/Dev.lua"))()

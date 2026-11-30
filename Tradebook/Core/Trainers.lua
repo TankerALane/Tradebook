@@ -98,6 +98,9 @@ local function read()
     reading = false
     entry.loc = ns.Merchants and ns.Merchants.Here() or nil
     ns.db.trainers = ns.db.trainers or {}
+    -- Which factions have opened it, kept across reads ("A", "H", "AH" = neutral; Share.AddSide).
+    local old = ns.db.trainers[id]
+    entry.sides = ns.Share.AddSide(old and old.sides, Compat.Call("UnitFactionGroup", "player"))
     ns.db.trainers[id] = entry
     Trainers.Invalidate()
     if ns.Net then ns.Net.Scanned("trainer", id) end

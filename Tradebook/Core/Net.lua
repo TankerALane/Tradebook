@@ -28,7 +28,9 @@
 -- they show as unconfirmed until two players have sent the same data directly.
 --
 -- Only NPC data is sent, in the /tb share text format (Core/Share.lua): NPC IDs, names, where
--- they stand, what they sell or teach and for how much. Nothing about the player's characters.
+-- they stand, what they sell or teach and for how much, and whether an Alliance or Horde
+-- character opened it (F lines: tells neutral NPCs apart). Nothing else about the player's
+-- characters: no names, levels or professions.
 -- Other players are kept apart only by a short hash of their name (to count how many players
 -- agree), never by name, and the hashes are never exported.
 --
@@ -108,8 +110,17 @@ end
 
 -- PURE. What a scan says, without what changes on every visit (the date, where you stood,
 -- limited stock counts): the same fingerprint means nothing new to send. A vendor or trainer
--- that matches the community data is just a confirmation.
+-- that matches the community data is just a confirmation. Which factions opened it (sides) is
+-- part of it, so opening an NPC from the other faction sends it again (once); scans without
+-- sides keep the fingerprint they had before sides existed.
 function Net.Fingerprint(kind, e, community)
+    local code = ns.Share.CleanSides(e.sides)
+    if code then
+        local plain = {}
+        for k, v in pairs(e) do plain[k] = v end
+        plain.sides = nil
+        return Net.Fingerprint(kind, plain, community) .. ":" .. code
+    end
     if kind == "vendor" then
         if ns.Share.VendorMatches(e, community) then return "C" end
         local ids = {}
@@ -314,7 +325,8 @@ function Net.CleanVendor(e, now)
         items[itemID] = { p = it.p, s = tonumber(it.s) or -1, c = it.c }
     end
     if n == 0 then return nil end
-    return { name = e.name, loc = e.loc, seenAt = okTime(e.seenAt, now), items = items }
+    return { name = e.name, loc = e.loc, seenAt = okTime(e.seenAt, now), items = items,
+        sides = ns.Share.CleanSides(e.sides) }
 end
 
 -- PURE. A checked copy of a trainer heard from another player, or nil.
@@ -328,7 +340,8 @@ function Net.CleanTrainer(t, now)
         if #services > 300 then return nil end
     end
     if #services == 0 then return nil end
-    return { name = t.name, skill = t.skill, loc = t.loc, seenAt = okTime(t.seenAt, now), services = services }
+    return { name = t.name, skill = t.skill, loc = t.loc, seenAt = okTime(t.seenAt, now), services = services,
+        sides = ns.Share.CleanSides(t.sides) }
 end
 
 local function count(t)
@@ -487,6 +500,14 @@ function Net.Accept(heard, text, who, now, indirect)
             list[c.npc] = list[c.npc] or {}
             local seen = okTime(c.seenAt, now)
             if not list[c.npc][who] or seen > list[c.npc][who] then list[c.npc][who] = seen end
+            -- Which factions opened it, per player (heard.confirmSides[kind][npc][who] = code).
+            local code = ns.Share.CleanSides(c.sides)
+            if code then
+                heard.confirmSides = heard.confirmSides or { vendor = {}, trainer = {} }
+                local sl = heard.confirmSides[c.kind]
+                sl[c.npc] = sl[c.npc] or {}
+                sl[c.npc][who] = code
+            end
             kept = kept + 1
             info.confirms = info.confirms + 1
             info.confirmed[#info.confirmed + 1] = { kind = c.kind, npc = c.npc }
