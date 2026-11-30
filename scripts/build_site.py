@@ -143,7 +143,7 @@ class Site:
         self.version, self.date = release_info()
         self.pages = 0
 
-    def write(self, rel, title, body, description="", root=None):
+    def write(self, rel, title, body, description="", root=None, wide=False):
         """Write one page at rel (e.g. 'vendor/3413/index.html'); links are relative so the
         site also works opened from disk (root: override, e.g. "/" for the 404 page, which the
         server shows at any address)."""
@@ -152,6 +152,7 @@ class Site:
             root = "../" * depth if depth else "./"
         body = body.replace("$ROOT$", root)
         page = self.base.substitute(title=esc(title), description=esc(description), root=root, body=body,
+                                    mainclass="wide" if wide else "",
                                     version=esc(self.version), date=esc(self.date))
         path = self.out / rel
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -353,36 +354,148 @@ def disenchant_count():
     return sum(int(n) for n in re.findall(r"^\[\d+\]=\{n=(\d+)", text, re.M))
 
 
+def recipe_count():
+    """Recipes Tradebook knows skill-up colours for (Data/SkillLevels.lua, Forever's own data)."""
+    text = (ROOT / "Tradebook" / "Data" / "SkillLevels.lua").read_text(encoding="utf-8")
+    return len(re.findall(r"^\[\d+\]=\{", text, re.M))
+
+
+# Line icons for the feature cards (simple shapes drawn here, no icon library or game art).
+ICONS = {
+    "window": '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg>',
+    "alts": '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.6 3-5.5 6-5.5s5.4 1.9 6 5.5"/>'
+            '<circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.3.3 3.9 2 4.4 4.9"/></svg>',
+    "map": '<svg viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/>'
+           '<circle cx="12" cy="10" r="2.4"/></svg>',
+    "share": '<svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="18" cy="18" r="2.6"/>'
+             '<path d="M8.4 10.8l7.2-3.6M8.4 13.2l7.2 3.6"/></svg>',
+    "tree": '<svg viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2"/><circle cx="6" cy="19.5" r="2"/><circle cx="18" cy="19.5" r="2"/>'
+            '<path d="M12 6.5v5M12 11.5c-4 0-6 2-6 6M12 11.5c4 0 6 2 6 6"/></svg>',
+    "level": '<svg viewBox="0 0 24 24"><path d="M4 18l5-5 4 4 7-8"/><path d="M15 9h5v5"/></svg>',
+}
+
+FEATURES = [
+    ("window", "A better Professions window",
+     "Replaces the default window, with search, filters, Craft All and skill-up ranges. Switch back any time."),
+    ("alts", "Every alt in one place",
+     "Every character's professions, recipes, bags and bank, and a \"who can craft it?\" search across them."),
+    ("map", "Where to get every recipe",
+     "Trainers, vendors, mob drops and quests, checked for Forever, with waypoints to the nearest one."),
+    ("share", "Shared with other players",
+     "Vendor and trainer scans pass quietly between Tradebook players in game, on a hidden channel."),
+    ("tree", "Reagent trees",
+     "What each recipe needs, which of your characters have it, and the nearest vendor selling the rest."),
+    ("level", "Level up faster",
+     "A leveling plan to your skill cap, shopping lists, and the nearest trainer for your next rank."),
+]
+
+
 def home(site, vendors, items_sold):
-    item_rows = sum(len(v.get("items") or {}) for v in vendors.values())
-    trainers, services = trainer_counts()
+    cards = "".join('<div class="card">%s<h3>%s</h3><p>%s</p></div>' % (ICONS[i], esc(t), esc(d))
+                    for i, t, d in FEATURES)
     new = changelog_section(site.version)
-    whatsnew = ('<section class="whatsnew"><h2>New in %s</h2>%s</section>' % (esc(site.version), new)) if new else ""
+    whatsnew = ""
+    if new:
+        whatsnew = """
+<section class="band">
+  <div class="band-inner">
+    <h2>New in {v}</h2>
+    <div class="whatsnew">{new}</div>
+    <p class="small"><a href="$ROOT$changelog/">Full changelog</a></p>
+  </div>
+</section>""".format(v=esc(site.version), new=new)
+    try:
+        released = datetime.date.fromisoformat(site.date).strftime("%b %d, %Y")
+    except ValueError:
+        released = site.date
     body = """
-<section class="hero">
-  <img src="$ROOT$static/tradebook-icon.png" alt="" width="96" height="96">
-  <div>
-    <h1>Tradebook</h1>
-    <p class="lead">A profession companion for WoW Forever: a better Professions window, every character's
-    recipes, leveling plans, and a vendor and trainer database built by its players.</p>
-    <p class="actions"><a class="button" href="{cf}" rel="noopener">Download on CurseForge</a>
-       <a class="button ghost" href="$ROOT$search/">Search vendors and items</a></p>
+<section class="band">
+  <div class="band-inner hero">
+    <div>
+      <p class="eyebrow">Profession companion for WoW Forever</p>
+      <h1>Every recipe, every alt, one book.</h1>
+      <p class="lead">Tradebook replaces the default Professions window with a better one, tracks every
+      character's crafts, shows where to get every recipe, and shares vendor and trainer data with the
+      whole community.</p>
+      <p class="actions"><a class="button" href="{cf}" rel="noopener">Download on CurseForge</a>
+        <a class="button ghost" href="$ROOT$search/">Search vendors and items</a></p>
+      <p class="credit">Free and open source (MIT) &middot; by Decoupled Lane Studio</p>
+    </div>
+    <div class="pwin" aria-hidden="true">
+      <div class="pwin-head"><b>Alchemy</b><span>Skill 245 / 300</span></div>
+      <div class="pwin-body">
+        <ul class="pwin-list">
+          <li class="on d0">Major Healing Potion</li>
+          <li class="d0">Flask of the Titans</li>
+          <li class="d1">Greater Fire Protection</li>
+          <li class="d2">Elixir of the Mongoose</li>
+          <li class="d3">Swiftness Potion</li>
+        </ul>
+        <div class="pwin-detail">
+          <div class="title">Major Healing Potion</div>
+          <div class="label">Reagents</div>
+          <div class="reagent"><span>Golden Sansam</span><span class="ok">2 / 2</span></div>
+          <div class="reagent"><span>Mountain Silversage</span><span class="no">0 / 1</span></div>
+          <div class="reagent"><span>Crystal Vial</span><span class="ok">5 / 1</span></div>
+          <div class="pwin-create">Craft</div>
+        </div>
+      </div>
+      <div class="pwin-tabs"><span class="on">Alch</span><span>Smith</span><span>Tailor</span><span>Ench</span><span>Cook</span><span>Camp</span></div>
+    </div>
   </div>
 </section>
-<section class="stats">
-  <div><strong>{v:,}</strong><span>vendors</span></div>
-  <div><strong>{distinct:,}</strong><span>different items for sale</span></div>
-  <div><strong>{t:,}</strong><span>trainers</span></div>
-  <div><strong>{s:,}</strong><span>trainer services</span></div>
-  <div><strong>{d:,}</strong><span>disenchants recorded</span></div>
+<section class="band alt">
+  <div class="band-inner stats-inner stats">
+    <div><strong>{recipes:,}</strong><span>recipes tracked</span></div>
+    <div><strong>{v:,}</strong><span>vendors scanned</span></div>
+    <div><strong>{items:,}</strong><span>items for sale</span></div>
+    <div><strong>{released}</strong><span>last data release</span></div>
+  </div>
 </section>
-<p class="muted small">{rows:,} vendor listings in all, every one scanned in game by Tradebook players and
-confirmed by at least two of them or by the maintainer. <a href="$ROOT$about/">How it works</a></p>
+<section class="band" id="features">
+  <div class="band-inner">
+    <h2>What it does</h2>
+    <p class="lead">Built to feel like part of the game, with the details the default window never had.</p>
+    <div class="cards">{cards}</div>
+  </div>
+</section>
+<section class="band alt">
+  <div class="band-inner center">
+    <h2>How the data stays fresh</h2>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><h3>You play</h3>
+        <p>Open a vendor or a trainer and Tradebook records what it sells or teaches.</p></div>
+      <div class="step"><div class="step-num">2</div><h3>Shared in game</h3>
+        <p>Your scans pass quietly to other Tradebook players. Only NPC data, never your characters.</p></div>
+      <div class="step"><div class="step-num">3</div><h3>Everyone benefits</h3>
+        <p>What two or more players agree on ships in the next release, and on this site.</p></div>
+    </div>
+    <p class="small"><a href="$ROOT$about/">What is shared, and what isn't</a></p>
+  </div>
+</section>
 {whatsnew}
-""".format(cf=CURSEFORGE, v=len(vendors), distinct=len(items_sold), t=trainers, s=services, d=disenchant_count(),
-           rows=item_rows, whatsnew=whatsnew)
+""".format(cf=CURSEFORGE, recipes=recipe_count(), v=len(vendors), items=len(items_sold), released=esc(released),
+           cards=cards, whatsnew=whatsnew)
     site.write("index.html", "Tradebook - Profession companion for WoW Forever", body,
-               "Tradebook: a profession companion for WoW Forever, with a vendor and trainer database built by its players.")
+               "Tradebook: a profession companion for WoW Forever, with a vendor and trainer database built by its players.",
+               wide=True)
+
+
+def changelog_page(site):
+    """Every release in CHANGELOG.md, newest first."""
+    text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    versions = re.findall(r"^## (v\d[^\s]*)", text, re.M)
+    parts = []
+    for v in versions:
+        html_part = changelog_section(v)
+        if html_part:
+            parts.append('<section id="%s"><h2>%s</h2>%s</section>' % (esc(v), esc(v), html_part))
+    body = """
+<h1>Changelog</h1>
+<p class="lead">Every Tradebook release. New data ships with each one.</p>
+<div class="changelog">{parts}</div>
+""".format(parts="".join(parts))
+    site.write("changelog/index.html", "Changelog", body, "Every Tradebook release and what changed.")
 
 
 def about_page(site):
@@ -479,6 +592,7 @@ def main():
 <a class="button ghost" href="$ROOT$">Home</a></p>
 """, root="/")
     about_page(site)
+    changelog_page(site)
     search_page(site)
     search_index(out, vendors, items_sold, names)
     vendors_index(site, vendors, names, factions)

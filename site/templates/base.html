@@ -6,27 +6,36 @@
 <title>$title</title>
 <meta name="description" content="$description">
 <link rel="icon" href="${root}static/tradebook-icon.png">
+<link rel="preload" href="${root}static/fonts/cinzel-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${root}static/site.css">
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="${root}"><img src="${root}static/tradebook-icon.png" alt="" width="32" height="32"><span>Tradebook</span></a>
-  <nav class="main-nav">
-    <a href="${root}vendors/">Vendors</a>
-    <a href="${root}search/">Search</a>
-    <a href="${root}about/">About</a>
-    <form class="top-search" action="${root}search/index.html" method="get" role="search">
-      <input type="search" name="q" placeholder="Search items or vendors" aria-label="Search items or vendors">
-    </form>
-  </nav>
+  <div class="top-inner">
+    <a class="brand" href="${root}"><img src="${root}static/tradebook-icon.png" alt="" width="30" height="30"><span>Tradebook</span></a>
+    <nav class="main-nav" aria-label="Main">
+      <a href="${root}#features">Features</a>
+      <a href="${root}vendors/">Vendors</a>
+      <a href="${root}search/">Search</a>
+      <a href="${root}changelog/">Changelog</a>
+    </nav>
+    <a class="button small top-cta" href="https://www.curseforge.com/projects/1803120" rel="noopener">Download</a>
+  </div>
 </header>
-<main>
+<main class="$mainclass">
 $body
 </main>
 <footer class="bottom">
-  <p class="data-note">Data from Tradebook $version, released $date.</p>
-  <p class="studio"><img src="${root}static/dls-icon.svg" alt="" width="20" height="20">Tradebook by <a href="https://decoupledlane.com">Decoupled Lane Studio</a> &middot; <a href="mailto:support@decoupledlane.com">support@decoupledlane.com</a></p>
-  <p class="legal">Tradebook is a fan-made addon, not affiliated with or endorsed by Blizzard Entertainment. World of Warcraft is a trademark of Blizzard Entertainment.</p>
+  <div class="bottom-inner">
+    <p class="studio"><img src="${root}static/dls-icon.svg" alt="" width="20" height="20">Tradebook &middot; a <a href="https://decoupledlane.com">Decoupled Lane Studio</a> project &middot; MIT license</p>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="https://github.com/TankerALane/Tradebook" rel="noopener">GitHub</a>
+      <a href="https://www.curseforge.com/projects/1803120" rel="noopener">CurseForge</a>
+      <a href="${root}about/">About &amp; privacy</a>
+      <a href="mailto:support@decoupledlane.com">support@decoupledlane.com</a>
+    </nav>
+  </div>
+  <p class="data-note">Data from Tradebook $version, released $date. Tradebook is a fan-made addon, not affiliated with or endorsed by Blizzard Entertainment. World of Warcraft is a trademark of Blizzard Entertainment.</p>
 </footer>
 <script src="${root}static/site.js" defer></script>
 </body>
