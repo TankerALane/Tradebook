@@ -293,3 +293,18 @@ h2.sub { font-size: 1.25rem; margin-top: 1.4em; }
   .recipe-grid { grid-template-columns: 1fr; }
   #recipes td:nth-child(3), #recipes th:nth-child(3) { display: none; }
 }
+
+/* Recipe lists: Learn and Skill-ups centred, kept apart; the colour key above the table */
+.list .center { text-align: center; }
+#recipes .col-learn { width: 5.5em; padding-right: 18px; }
+#recipes .col-skill { width: 13em; padding-left: 18px; border-left: 1px solid var(--panel-edge); }
+#recipes .skillups { gap: 10px; }
+.skill-key { background: var(--panel-2); border: 1px solid var(--panel-edge); border-radius: 10px; padding: 12px 16px;
+  margin: 0 0 16px; font-size: .92rem; color: var(--muted); }
+.skill-key p { margin: 0 0 6px; }
+.skill-key strong { color: var(--text); }
+.skill-key ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 18px; }
+.skill-key li { display: flex; align-items: center; gap: 8px; }
+.skill-key .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.dot.d0 { background: var(--d0); } .dot.d1 { background: var(--d1); } .dot.d2 { background: var(--d2); } .dot.d3 { background: var(--d3); }
+@media (max-width: 640px) { .skill-key ul { grid-template-columns: 1fr; } }

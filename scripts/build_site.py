@@ -1166,17 +1166,28 @@ def recipes_pages(site, rd):
             req, _ = rd.required_skill(rid)
             kinds = " ".join('<span class="tag kind">%s</span>' % KIND_TEXT[k] for k in rd.kinds(rid))
             rows.append('<tr data-search="%s"><td>%s<a class="q%d" href="$ROOT$recipe/%d/">%s</a></td>'
-                        '<td class="num">%s</td><td>%s</td><td>%s</td></tr>' % (
+                        '<td class="center col-learn">%s</td><td class="center col-skill">%s</td><td>%s</td></tr>' % (
                             esc(name.lower()), icon_html(rd.names, made, 18) if made else "", quality, rid, esc(name),
                             req if req else "&ndash;", colors_html(rd, rid), kinds))
         prof = PROFESSIONS[sk]
         body = """
 <nav class="crumbs"><a href="$ROOT$recipes/">Recipes</a> &rsaquo; {prof}</nav>
 <h1>{prof}</h1>
-<p class="lead">{n} {prof} recipes in WoW Forever, by the skill needed to learn them. The colours are the
-skill where each recipe turns yellow, green and grey.</p>
+<p class="lead">{n} {prof} recipes in WoW Forever, sorted by the skill needed to learn them.</p>
+<div class="skill-key">
+  <p><strong>Learn</strong> is the {prof} skill you need to learn the recipe.
+  <strong>Skill-ups</strong> are the four skill levels where the recipe changes colour, like in the game's
+  Professions window. Crafting it raises your skill:</p>
+  <ul>
+    <li><span class="dot d0"></span><span class="d0">Orange</span> from the first number: every craft gives a skill-up.</li>
+    <li><span class="dot d1"></span><span class="d1">Yellow</span> from the second: usually a skill-up.</li>
+    <li><span class="dot d2"></span><span class="d2">Green</span> from the third: sometimes a skill-up.</li>
+    <li><span class="dot d3"></span><span class="d3">Grey</span> from the fourth: no more skill-ups.</li>
+  </ul>
+</div>
 <input class="filter" type="search" placeholder="Filter {prof} recipes" aria-label="Filter recipes" data-filter="#recipes">
-<table class="list" id="recipes"><thead><tr><th>Recipe</th><th class="num">Learn</th><th>Skill-ups</th><th>Learned from</th></tr></thead>
+<table class="list" id="recipes"><thead><tr><th>Recipe</th><th class="center col-learn">Learn</th>
+<th class="center col-skill" title="Orange, yellow, green and grey: the skill where the recipe turns each colour">Skill-ups</th><th>Learned from</th></tr></thead>
 <tbody>{rows}</tbody></table>
 """.format(prof=esc(prof), n=len(by_prof[sk]), rows="".join(rows))
         site.write("recipes/%s/index.html" % PROF_SLUG[sk], "%s recipes" % prof, body,
