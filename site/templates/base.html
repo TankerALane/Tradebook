@@ -11,7 +11,14 @@
 <body>
 <header class="top">
   <a class="brand" href="${root}"><img src="${root}static/tradebook-icon.png" alt="" width="32" height="32"><span>Tradebook</span></a>
-  <nav class="main-nav"><a href="${root}vendors/">Vendors</a></nav>
+  <nav class="main-nav">
+    <a href="${root}vendors/">Vendors</a>
+    <a href="${root}search/">Search</a>
+    <a href="${root}about/">About</a>
+    <form class="top-search" action="${root}search/index.html" method="get" role="search">
+      <input type="search" name="q" placeholder="Search items or vendors" aria-label="Search items or vendors">
+    </form>
+  </nav>
 </header>
 <main>
 $body

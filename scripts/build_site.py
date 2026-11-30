@@ -148,6 +148,7 @@ class Site:
         site also works opened from disk."""
         depth = rel.count("/")
         root = "../" * depth if depth else "./"
+        body = body.replace("$ROOT$", root)
         page = self.base.substitute(title=esc(title), description=esc(description), root=root, body=body,
                                     version=esc(self.version), date=esc(self.date))
         path = self.out / rel
@@ -156,41 +157,55 @@ class Site:
         self.pages += 1
 
 
+
+
+CURSEFORGE = "https://www.curseforge.com/projects/1803120"
+
+
+def where_html(name, loc, names):
+    """Zone and coordinates with a Copy /way button, or ''."""
+    if not loc or loc.get("x") is None:
+        return ""
+    way = way_text(name, loc, names)
+    return ('%s <span class="muted">%.1f, %.1f</span> '
+            '<button class="copy" data-copy="%s" title="Copy a TomTom waypoint command">Copy /way</button>'
+            % (esc(names.zone(loc.get("m"))), loc["x"], loc["y"], esc(way)))
+
+
+def item_cost_html(it, names):
+    price = money_html(it.get("p")) if it.get("p") else ""
+    token = cost_html(it.get("c"), names)
+    return " + ".join(x for x in (price, token) if x) or '<span class="muted">free</span>'
+
+
+def limited_tag(it):
+    stock = it.get("s")
+    if stock is not None and stock >= 0:
+        return '<span class="tag limited" title="Limited supply: %d in stock when last seen">Limited</span>' % stock
+    return ""
+
+
 def vendor_page(site, npc_id, v, names, factions):
     name = v.get("name") or "NPC %s" % npc_id
-    loc = v.get("loc") or {}
     rows = []
     items = v.get("items") or {}
     for item_id, it in sorted(items.items(), key=lambda kv: names.item(int(kv[0]))[0].lower()):
         item_id = int(item_id)
         iname, quality, level = names.item(item_id)
-        price = money_html(it.get("p")) if it.get("p") else ""
-        token = cost_html(it.get("c"), names)
-        cost = " + ".join(x for x in (price, token) if x) or '<span class="muted">free</span>'
-        stock = it.get("s")
-        stock_tag = ""
-        if stock is not None and stock >= 0:
-            stock_tag = '<span class="tag limited" title="Limited supply: %d in stock when last seen">Limited</span>' % stock
         level_text = '<span class="muted">Requires level %d</span>' % level if level and level > 1 else ""
         rows.append(
             '<li class="ware">'
-            '<a class="ware-name q%d" href="%s/item/%d" rel="noopener">%s</a>'
+            '<a class="ware-name q%d" href="$ROOT$item/%d/">%s</a>'
             '<span class="ware-cost">%s</span>'
             '<span class="ware-meta">%s %s</span>'
-            '</li>' % (quality, WARCRAFTDB, item_id, esc(iname), cost, stock_tag, level_text))
-    way = way_text(name, loc, names)
-    where = ""
-    if loc.get("x") is not None:
-        where = '%s <span class="muted">%.1f, %.1f</span>' % (esc(names.zone(loc.get("m"))), loc["x"], loc["y"])
-    copy = ('<button class="copy" data-copy="%s" title="Copy a TomTom waypoint command">Copy /way</button>' % esc(way)
-            if way else "")
+            '</li>' % (quality, item_id, esc(iname), item_cost_html(it, names), limited_tag(it), level_text))
     body = """
-<nav class="crumbs"><a href="{root}vendors/">Vendors</a> &rsaquo; {name}</nav>
+<nav class="crumbs"><a href="$ROOT$vendors/">Vendors</a> &rsaquo; {name}</nav>
 <section class="merchant">
   <header class="merchant-head">
     <div>
       <h1>{name}</h1>
-      <p class="where">{where} {copy}</p>
+      <p class="where">{where}</p>
     </div>
     <div class="merchant-tags">{faction}</div>
   </header>
@@ -202,12 +217,10 @@ def vendor_page(site, npc_id, v, names, factions):
     <a href="{wdb}/npc/{id}" rel="noopener">Map and details on warcraftdb</a>
   </footer>
 </section>
-""".format(root="$ROOT$", name=esc(name), where=where, copy=copy, faction=faction_html(npc_id, factions),
+""".format(name=esc(name), where=where_html(name, v.get("loc"), names), faction=faction_html(npc_id, factions),
            rows="".join(rows), count=len(items), seen=esc(date_text(v.get("seenAt"))),
            conf=int(v.get("confirmations") or 0), wdb=WARCRAFTDB, id=esc(npc_id))
-    rel = "vendor/%s/index.html" % npc_id
-    root = "../" * rel.count("/")
-    site.write(rel, "%s - Vendor" % name, body.replace("$ROOT$", root),
+    site.write("vendor/%s/index.html" % npc_id, "%s - Vendor" % name, body,
                "What %s sells in WoW Forever, from Tradebook's community data." % name)
 
 
@@ -215,39 +228,201 @@ def vendors_index(site, vendors, names, factions):
     rows = []
     for npc_id, v in sorted(vendors.items(), key=lambda kv: (kv[1].get("name") or "").lower()):
         loc = v.get("loc") or {}
-        f = factions.get(str(npc_id), {}).get("side", "")
-        rows.append('<tr data-search="%s" data-faction="%s"><td><a href="../vendor/%s/">%s</a></td><td>%s</td><td class="num">%d</td></tr>' % (
-            esc(((v.get("name") or "") + " " + names.zone(loc.get("m"))).lower()), esc(f), esc(npc_id),
-            esc(v.get("name") or npc_id), esc(names.zone(loc.get("m")) if loc else ""), len(v.get("items") or {})))
+        zone = names.zone(loc.get("m")) if loc else ""
+        rows.append('<tr data-search="%s"><td><a href="$ROOT$vendor/%s/">%s</a></td><td>%s</td><td>%s</td>'
+                    '<td class="num">%d</td></tr>' % (
+                        esc(((v.get("name") or "") + " " + zone).lower()), esc(npc_id), esc(v.get("name") or npc_id),
+                        esc(zone), faction_html(npc_id, factions), len(v.get("items") or {})))
     body = """
 <h1>Vendors</h1>
 <p class="lead">{n} vendors scanned in game by Tradebook players. Type to filter.</p>
 <input class="filter" type="search" placeholder="Vendor or zone" aria-label="Filter vendors" data-filter="#vendor-table">
 <table class="list" id="vendor-table">
-  <thead><tr><th>Vendor</th><th>Zone</th><th class="num">Items</th></tr></thead>
+  <thead><tr><th>Vendor</th><th>Zone</th><th>Faction</th><th class="num">Items</th></tr></thead>
   <tbody>{rows}</tbody>
 </table>
 """.format(n=len(vendors), rows="".join(rows))
     site.write("vendors/index.html", "Vendors", body, "Every vendor in Tradebook's community data.")
 
 
-def home(site, vendors):
-    items = sum(len(v.get("items") or {}) for v in vendors.values())
+def sold_by(vendors):
+    """{ itemID: [(npcID, vendor, item entry)] }."""
+    out = {}
+    for npc_id, v in vendors.items():
+        for item_id, it in (v.get("items") or {}).items():
+            out.setdefault(int(item_id), []).append((npc_id, v, it))
+    return out
+
+
+def item_page(site, item_id, sellers, names, factions):
+    iname, quality, level = names.item(item_id)
+    rows = []
+    for npc_id, v, it in sorted(sellers, key=lambda s: ((s[2].get("p") or 0), (s[1].get("name") or ""))):
+        vname = v.get("name") or "NPC %s" % npc_id
+        where = where_html(vname, v.get("loc"), names) or '<span class="muted">Location not recorded</span>'
+        rows.append(
+            '<li class="seller">'
+            '<div class="seller-head"><a href="$ROOT$vendor/%s/">%s</a> %s</div>'
+            '<div class="seller-cost">%s %s</div>'
+            '<div class="seller-where">%s</div>'
+            '<div class="muted small">Last seen %s</div>'
+            '</li>' % (esc(npc_id), esc(vname), faction_html(npc_id, factions), item_cost_html(it, names),
+                       limited_tag(it), where, esc(date_text(it.get("seenAt") or v.get("seenAt")))))
+    facts = ['<span class="q%d">%s</span>' % (quality, esc(QUALITY_NAMES[quality] if quality < len(QUALITY_NAMES) else ""))]
+    if level and level > 1:
+        facts.append("Requires level %d" % level)
+    body = """
+<nav class="crumbs"><a href="$ROOT$search/">Search</a> &rsaquo; {name}</nav>
+<h1 class="q{q}">{name}</h1>
+<p class="lead">{facts} &middot; <a href="{wdb}/item/{id}" rel="noopener">Details on warcraftdb</a></p>
+<h2>Sold by {n} vendor{s}</h2>
+<ul class="sellers">{rows}</ul>
+""".format(name=esc(iname), q=quality, facts=" &middot; ".join(facts), wdb=WARCRAFTDB, id=item_id,
+           n=len(sellers), s="" if len(sellers) == 1 else "s", rows="".join(rows))
+    site.write("item/%d/index.html" % item_id, "%s - Where to buy" % iname, body,
+               "Where to buy %s in WoW Forever: vendors, prices and locations." % iname)
+
+
+def search_index(out, vendors, items_sold, names):
+    """data/search-index.js: window.TB_INDEX = [[kind, id, name, detail, quality], ...]. A script
+    (not JSON) so search also works with the site opened from disk."""
+    rows = []
+    for npc_id, v in vendors.items():
+        loc = v.get("loc") or {}
+        rows.append(["v", int(npc_id), v.get("name") or "", names.zone(loc.get("m")) if loc else "", -1])
+    for item_id, sellers in items_sold.items():
+        iname, quality, _ = names.item(item_id)
+        rows.append(["i", item_id, iname, "%d vendor%s" % (len(sellers), "" if len(sellers) == 1 else "s"), quality])
+    rows.sort(key=lambda r: (r[2].lower(), r[0]))
+    path = out / "data" / "search-index.js"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("window.TB_INDEX=" + json.dumps(rows, ensure_ascii=False, separators=(",", ":")) + ";\n",
+                    encoding="utf-8", newline="\n")
+
+
+def search_page(site):
+    body = """
+<h1>Search</h1>
+<p class="lead">Vendors and everything they sell. Type an item or vendor name.</p>
+<input id="search-box" class="filter" type="search" placeholder="e.g. Thorium Widget, Sovik, Simple Flour"
+  aria-label="Search" autofocus>
+<p id="search-count" class="muted"></p>
+<ul id="search-results" class="results"></ul>
+<noscript><p>Search needs JavaScript. You can still browse the <a href="$ROOT$vendors/">vendor list</a>.</p></noscript>
+<script src="$ROOT$data/search-index.js" defer></script>
+"""
+    site.write("search/index.html", "Search", body, "Search Tradebook's community vendor data.")
+
+
+def changelog_section(version):
+    """The CHANGELOG section of `version` as simple HTML (### headings, - bullets, **bold**, `code`)."""
+    text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    m = re.search(r"^## %s\s*$(.*?)(?=^## )" % re.escape(version), text, re.M | re.S)
+    if not m:
+        return ""
+    out, in_list = [], False
+    for line in m.group(1).strip().splitlines():
+        h = esc(line.strip())
+        h = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", h)
+        h = re.sub(r"`(.+?)`", r"<code>\1</code>", h)
+        if h.startswith("### "):
+            if in_list:
+                out.append("</ul>")
+                in_list = False
+            out.append("<h3>%s</h3>" % h[4:])
+        elif h.startswith("- "):
+            if not in_list:
+                out.append("<ul>")
+                in_list = True
+            out.append("<li>%s</li>" % h[2:])
+    if in_list:
+        out.append("</ul>")
+    return "\n".join(out)
+
+
+def trainer_counts():
+    t = load_json(RESEARCH / "community_trainers.json")
+    t = {k: v for k, v in t.items() if isinstance(v, dict)}
+    return len(t), sum(len(v.get("services") or []) for v in t.values())
+
+
+def disenchant_count():
+    text = (ROOT / "Tradebook" / "Data" / "CommunityDisenchants.lua").read_text(encoding="utf-8")
+    return sum(int(n) for n in re.findall(r"^\[\d+\]=\{n=(\d+)", text, re.M))
+
+
+def home(site, vendors, items_sold):
+    item_rows = sum(len(v.get("items") or {}) for v in vendors.values())
+    trainers, services = trainer_counts()
+    new = changelog_section(site.version)
+    whatsnew = ('<section class="whatsnew"><h2>New in %s</h2>%s</section>' % (esc(site.version), new)) if new else ""
     body = """
 <section class="hero">
-  <img src="./static/tradebook-icon.png" alt="" width="96" height="96">
+  <img src="$ROOT$static/tradebook-icon.png" alt="" width="96" height="96">
   <div>
     <h1>Tradebook</h1>
-    <p class="lead">A profession companion for WoW Forever. Search the vendors Tradebook players have scanned in game.</p>
+    <p class="lead">A profession companion for WoW Forever: a better Professions window, every character's
+    recipes, leveling plans, and a vendor and trainer database built by its players.</p>
+    <p class="actions"><a class="button" href="{cf}" rel="noopener">Download on CurseForge</a>
+       <a class="button ghost" href="$ROOT$search/">Search vendors and items</a></p>
   </div>
 </section>
 <section class="stats">
   <div><strong>{v:,}</strong><span>vendors</span></div>
-  <div><strong>{i:,}</strong><span>items for sale</span></div>
+  <div><strong>{distinct:,}</strong><span>different items for sale</span></div>
+  <div><strong>{t:,}</strong><span>trainers</span></div>
+  <div><strong>{s:,}</strong><span>trainer services</span></div>
+  <div><strong>{d:,}</strong><span>disenchants recorded</span></div>
 </section>
-<p><a class="button" href="./vendors/">Browse vendors</a></p>
-""".format(v=len(vendors), i=items)
-    site.write("index.html", "Tradebook", body, "Tradebook: a profession companion for WoW Forever.")
+<p class="muted small">{rows:,} vendor listings in all, every one scanned in game by Tradebook players and
+confirmed by at least two of them or by the maintainer. <a href="$ROOT$about/">How it works</a></p>
+{whatsnew}
+""".format(cf=CURSEFORGE, v=len(vendors), distinct=len(items_sold), t=trainers, s=services, d=disenchant_count(),
+           rows=item_rows, whatsnew=whatsnew)
+    site.write("index.html", "Tradebook - Profession companion for WoW Forever", body,
+               "Tradebook: a profession companion for WoW Forever, with a vendor and trainer database built by its players.")
+
+
+def about_page(site):
+    body = """
+<h1>About Tradebook</h1>
+<p class="lead">Tradebook is a free profession addon for WoW Forever, made by Decoupled Lane Studio.</p>
+
+<h2>Where this data comes from</h2>
+<p>Every vendor and trainer a Tradebook player opens in game is scanned: what it sells or teaches, the prices,
+and where it stands. Tradebook shares those scans with other Tradebook players on a hidden in-game channel.
+An NPC goes into Tradebook's database once <strong>two different players agree</strong> on it (or the
+maintainer has checked it in game), and each release brings the new data to everyone. This website shows
+exactly the data of the current release.</p>
+
+<h2>What is shared, and what isn't</h2>
+<ul>
+  <li>Shared: NPC IDs and names, where they stand, what they sell or teach and for how much, disenchanting
+  results, and whether an Alliance or Horde character opened the NPC (so neutral vendors can be told apart).</li>
+  <li>Never shared: your character names, levels, professions, bags or anything else about you. Players are
+  only told apart by a short code (a hash), which never leaves the game.</li>
+  <li>Sharing can be turned off in Tradebook's options.</li>
+</ul>
+
+<h2>This website</h2>
+<p>No accounts, no forms and no cookies. It is rebuilt with every Tradebook release.</p>
+
+<h2>Help fill the gaps</h2>
+<p>Install Tradebook and play: every vendor and trainer you open helps. Faction tags fill in as players of
+both factions open the same NPCs.</p>
+
+<h2>Credits</h2>
+<ul>
+  <li>Recipe source data adapted from LibProfessionDB (MIT license).</li>
+  <li>Item, zone and currency names from WoW Forever's own game data.</li>
+  <li>Maps and item details: links to <a href="https://forever.warcraftdb.com" rel="noopener">forever.warcraftdb.com</a>.</li>
+</ul>
+
+<h2>Contact</h2>
+<p>Questions, wrong data or ideas: <a href="mailto:support@decoupledlane.com">support@decoupledlane.com</a>,
+or open an issue on <a href="https://github.com/TankerALane/Tradebook" rel="noopener">GitHub</a>.</p>
+"""
+    site.write("about/index.html", "About", body, "How Tradebook's community data is collected and shared.")
 
 
 def private_words():
@@ -261,6 +436,8 @@ def private_words():
 def check_output(out):
     words = private_words()
     if not words:
+        if os.environ.get("GITHUB_ACTIONS"):
+            sys.exit("no private word list: add the TB_PRIVATE_WORDS secret (the site is never published unchecked)")
         print("warning: no private word list (TB_PRIVATE_WORDS or site/.private_words); privacy check skipped")
     total, bad = 0, []
     for path in out.rglob("*"):
@@ -291,10 +468,16 @@ def main():
     shutil.copytree(SITE / "static", out / "static")
     shutil.copyfile(ROOT / "Tradebook" / "Media" / "icon.png", out / "static" / "tradebook-icon.png")
     site = Site(out)
-    home(site, vendors)
+    items_sold = sold_by(vendors)
+    home(site, vendors, items_sold)
+    about_page(site)
+    search_page(site)
+    search_index(out, vendors, items_sold, names)
     vendors_index(site, vendors, names, factions)
     for npc_id, v in vendors.items():
         vendor_page(site, npc_id, v, names, factions)
+    for item_id, sellers in items_sold.items():
+        item_page(site, item_id, sellers, names, factions)
     total = check_output(out)
     print("site: %d pages, %.1f MB, release %s (%s) -> %s" % (site.pages, total / 1048576, site.version, site.date, out))
 

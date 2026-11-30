@@ -1,6 +1,8 @@
 # Tradebook website: plan
 
-Status: **plan, not started** (2026-11-30). Nothing here is built yet.
+Status: **phase 1 built** (2026-11-30): home, vendors, vendor pages, item pages, search, About,
+the build script and the Website workflow. Not published yet: waits for the Cloudflare setup
+in section 11.
 
 A static website at **tradebook.cc** that shows Tradebook's community data (vendors, trainers,
 recipes, disenchanting) so players can search it outside the game, plus stats on how the data
@@ -113,7 +115,10 @@ docs/research/items.json
 - Steps: check out the tag, set up Python, run `scripts/build_site.py`, run the tests for the
   build script, deploy `site/dist` to Cloudflare Pages with Cloudflare's official deploy action.
 - Repo secrets (referenced by name only, never written anywhere): `CLOUDFLARE_API_TOKEN` (a
-  token limited to editing Pages) and `CLOUDFLARE_ACCOUNT_ID`.
+  token limited to editing Pages), `CLOUDFLARE_ACCOUNT_ID` and `TB_PRIVATE_WORDS` (comma
+  separated words the site must never contain: character and account names, email). In
+  Actions the build fails without `TB_PRIVATE_WORDS`; locally it reads the git-ignored
+  `site/.private_words`.
 - The hand-run version can deploy a preview address instead of tradebook.cc, to check changes
   to the site itself before a release.
 
@@ -167,7 +172,8 @@ docs/research/items.json
 ## 11. Before the first build (for the maintainer)
 
 - Add tradebook.cc to a Cloudflare account and create the Pages project.
-- Create the Pages-only API token and add both repo secrets.
+- Create the Pages project named `tradebook` (Direct Upload) and attach tradebook.cc to it.
+- Create the Pages-only API token and add the three repo secrets (section 6).
 - Decide whether to show Cloudflare Web Analytics.
 - Pick 3-5 screenshots for the home page.
 
