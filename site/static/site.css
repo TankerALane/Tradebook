@@ -308,3 +308,7 @@ h2.sub { font-size: 1.25rem; margin-top: 1.4em; }
 .skill-key .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
 .dot.d0 { background: var(--d0); } .dot.d1 { background: var(--d1); } .dot.d2 { background: var(--d2); } .dot.d3 { background: var(--d3); }
 @media (max-width: 640px) { .skill-key ul { grid-template-columns: 1fr; } }
+/* Recipe lists: a line between every column */
+#recipes th + th, #recipes td + td { border-left: 1px solid var(--panel-edge); }
+#recipes th:first-child, #recipes td:first-child { padding-right: 14px; }
+#recipes td:last-child, #recipes th:last-child { padding-left: 14px; }

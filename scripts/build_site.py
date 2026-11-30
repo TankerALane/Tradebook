@@ -1179,10 +1179,10 @@ def recipes_pages(site, rd):
   <strong>Skill-ups</strong> are the four skill levels where the recipe changes colour, like in the game's
   Professions window. Crafting it raises your skill:</p>
   <ul>
-    <li><span class="dot d0"></span><span class="d0">Orange</span> from the first number: every craft gives a skill-up.</li>
-    <li><span class="dot d1"></span><span class="d1">Yellow</span> from the second: usually a skill-up.</li>
-    <li><span class="dot d2"></span><span class="d2">Green</span> from the third: sometimes a skill-up.</li>
-    <li><span class="dot d3"></span><span class="d3">Grey</span> from the fourth: no more skill-ups.</li>
+    <li><span class="dot d0"></span><span class="d0">Orange:</span> every craft gives a skill-up.</li>
+    <li><span class="dot d1"></span><span class="d1">Yellow:</span> usually a skill-up.</li>
+    <li><span class="dot d2"></span><span class="d2">Green:</span> sometimes a skill-up.</li>
+    <li><span class="dot d3"></span><span class="d3">Grey:</span> no more skill-ups.</li>
   </ul>
 </div>
 <input class="filter" type="search" placeholder="Filter {prof} recipes" aria-label="Filter recipes" data-filter="#recipes">
