@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- **Trainers you can't train with yet are no longer suggested.** Crafting trainers (Alchemy, Blacksmithing, Enchanting, Engineering, Leatherworking, Tailoring) only train you once your skill reaches the highest rank they teach: Apprentice trainers (Thund) train anyone, Journeyman trainers (Nogg) from 50, Expert trainers (Roxxik) from 125, Artisan trainers from 200. Learning a profession, the rank-up window, "where to learn recipes now" and a recipe's "Learn from" list now leave out trainers that won't train you. Gathering, Cooking, First Aid and Fishing trainers train anyone.
+
 ## v1.11.3
 
 ### Fixed

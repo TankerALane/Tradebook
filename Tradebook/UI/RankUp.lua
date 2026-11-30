@@ -65,7 +65,7 @@ end
 local function addRecipeTrainers(pane, skill, prof, faction, profName)
     if not (prof and prof.max) then return end
     pane:Add({ text = L.RANKUP_RECIPE_TRAINERS:format(profName), font = "GameFontNormal", color = W.GOLD })
-    local list = ns.Questie.RecipeTrainers(skill, prof.max, faction)
+    local list = ns.Questie.RecipeTrainers(skill, prof.max, faction, prof.rank)
     if #list == 0 then
         pane:Add({ indent = 1, text = ns.Questie.Available() and L.RANKUP_NO_TRAINERS or L.RANKUP_NEED_QUESTIE,
             color = W.GREY })

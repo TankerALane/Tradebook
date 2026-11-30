@@ -2136,5 +2136,20 @@ test("profession spell icons: the profession, then tracking", function()
     eq(#T.SpellsFor(197, knows({})), 0, "not learned")
 end)
 
+test("crafting trainers only train from their highest rank's skill", function()
+    local T = ns.Trainers
+    T.Invalidate()
+    eq(T.MinSkill(2857, 202), 0, "Thund (Apprentice only) trains anyone")
+    eq(T.MinSkill(3412, 202), 50, "Nogg (Journeyman) from 50")
+    eq(T.MinSkill(11017, 202), 125, "Roxxik (Expert) from 125")
+    eq(T.CanTrain(11017, 202, 63), false, "Roxxik won't train 63")
+    eq(T.CanTrain(3412, 202, 63), true, "Nogg trains 63")
+    eq(T.CanTrain(3412, 202, 30), false, "Nogg won't train 30")
+    eq(T.MinSkill(3357, 186), 0, "Makaru (Mining) trains anyone")
+    eq(T.MinSkill(11073, 333), 200, "Annora (Artisan, research list only) from 200")
+    eq(T.MinSkill(-1, 202), nil, "unknown trainer")
+    eq(T.CanTrain(-1, 202, 0), true, "unknown: not left out")
+end)
+
 print(string.format("%d passed, %d failed", passed, failed))
 if failed > 0 then os.exit(1) end

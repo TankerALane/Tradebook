@@ -340,6 +340,19 @@ function Questie.RecipeSources(recipeID)
     for _, npc in ipairs(type(s.t) == "table" and s.t or {}) do
         if not isSeen[npc] and not ns.Trainers.Lacks(npc, recipeID) then trainerIDs[#trainerIDs + 1] = npc end
     end
+    -- Left out too: trainers that won't train you even once you have the recipe's skill
+    -- (Roxxik teaches Copper Modulator, 65, but only trains from 125: Nogg does).
+    local r = ns.db and ns.db.recipes and ns.db.recipes[recipeID]
+    local lv = ns.RecipeLevels and ns.RecipeLevels[recipeID]
+    local skillLine = r and r.s or lv and lv[1]
+    if skillLine and ns.Trainers.TIERED[skillLine] then
+        local c = ns.Char and ns.Char(ns.charKey)
+        local p = c and c.professions and c.professions[skillLine]
+        local need = math.max(p and p.rank or 0, ns.Sources.Required(recipeID) or ns.Trainers.RecipeSkill(recipeID) or 0)
+        for i = #trainerIDs, 1, -1 do
+            if not ns.Trainers.CanTrain(trainerIDs[i], skillLine, need) then table.remove(trainerIDs, i) end
+        end
+    end
     if not (#trainerIDs > 0 or #confirmed > 0 or #unconfirmed > 0) then return nil end
     local faction = Compat.Call("UnitFactionGroup", "player")
     local all = nearestOf(trainerIDs, faction, "trainer")
@@ -439,12 +452,16 @@ end
 -- Nearest trainers (friendly to `faction`) that teach `rank` of a profession: up to LIMIT
 -- entries, nearest first. Each has confirmed = true when the trainer is known to teach it
 -- (researched list, or its window read in game); false for the fallback guess.
-function Questie.RankTrainers(skillLine, rank, faction)
+-- skill: the character's skill (default: what `rank` needs); trainers that won't train that
+-- skill yet are left out (Trainers.CanTrain: Roxxik teaches Journeyman only from 125).
+function Questie.RankTrainers(skillLine, rank, faction, skill)
     if not Questie.Available() then return {} end
     local listed, known = ns.RankTrainers.For(skillLine, rank)
+    skill = skill or (ns.Trainers.RankInfo(skillLine, rank) or {}).skill or ns.Trainers.RankSkill(rank) or 0
     local ids, sure, seen = {}, {}, {}
     local function add(id, certain)
         if seen[id] or ns.Trainers.Teaches(id, rank) == false then return end
+        if not ns.Trainers.CanTrain(id, skillLine, skill) then return end
         seen[id] = true
         ids[#ids + 1] = id
         sure[id] = certain
@@ -474,14 +491,15 @@ end
 
 -- Nearest trainers (friendly to `faction`) where a character with skill cap `cap` can learn
 -- new recipes: those teaching the rank of that cap or a higher one (an Expert trainer also
--- teaches Journeyman recipes). Up to LIMIT, nearest first, with confirmed as in RankTrainers.
-local RANK_ORDER = { "Journeyman", "Expert", "Artisan" }
-local CAP_RANK = { [75] = 1, [150] = 1, [225] = 2, [300] = 3 }
-function Questie.RecipeTrainers(skillLine, cap, faction)
+-- teaches Journeyman recipes) that train `skill` already (crafting trainers are tiered:
+-- Trainers.CanTrain). Up to LIMIT, nearest first, with confirmed as in RankTrainers.
+local RANK_ORDER = { "Apprentice", "Journeyman", "Expert", "Artisan" }
+local CAP_RANK = { [75] = 1, [150] = 2, [225] = 3, [300] = 4 }
+function Questie.RecipeTrainers(skillLine, cap, faction, skill)
     if not Questie.Available() then return {} end
     local all, seen = {}, {}
     for i = CAP_RANK[cap] or 1, #RANK_ORDER do
-        for _, e in ipairs(Questie.RankTrainers(skillLine, RANK_ORDER[i], faction)) do
+        for _, e in ipairs(Questie.RankTrainers(skillLine, RANK_ORDER[i], faction, skill or 0)) do
             local prev = seen[e.id]
             if not prev then
                 seen[e.id] = e
@@ -508,6 +526,8 @@ function Questie.LearnTrainers(skillLine, faction)
     local ids, sure, seen = {}, {}, {}
     local function add(id, certain)
         if not id or ns.Trainers.Teaches(id, "Apprentice") == false then return end
+        -- A new learner has skill 0: only trainers that train anyone (Thund, not Nogg).
+        if not ns.Trainers.CanTrain(id, skillLine, 0) then return end
         if not seen[id] then
             seen[id] = true
             ids[#ids + 1] = id

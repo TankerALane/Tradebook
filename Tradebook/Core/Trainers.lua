@@ -227,6 +227,58 @@ function Trainers.RankInfo(skillLine, rank)
     return nil
 end
 
+-- Crafting trainers come in tiers: Apprentice trainers (Thund) train anyone, but a trainer
+-- that also teaches a higher rank only trains you once your skill reaches that rank's
+-- requirement (Nogg, Journeyman: 50; Roxxik, Expert: 125). Reported in game 2026-11-29.
+-- Gathering and secondary trainers (Makaru teaches every Mining rank) train anyone.
+Trainers.TIERED = { [164] = true, [165] = true, [171] = true, [197] = true, [202] = true, [333] = true }
+local RANK_INDEX = { Apprentice = 1, Journeyman = 2, Expert = 3, Artisan = 4 }
+local RANK_SKILL = { Apprentice = 0, Journeyman = 50, Expert = 125, Artisan = 200 }
+
+-- The highest rank trainer `id` teaches in a profession: from its window read in game, else
+-- from Data/RankTrainers.lua (listed under its highest rank), else nil.
+local function highestRank(id, skillLine)
+    local best
+    local t = Trainers.Get(id)
+    if t and t.ranks and (not t.skill or t.skill == skillLine) then
+        for rank in pairs(t.ranks) do
+            if RANK_INDEX[rank] and (not best or RANK_INDEX[rank] > RANK_INDEX[best]) then best = rank end
+        end
+        if best then return best end
+    end
+    local c = ns.RankTrainers and ns.RankTrainers.crafting[skillLine]
+    for rank, list in pairs(c or {}) do
+        for _, e in ipairs(list) do
+            if e.id == id and RANK_INDEX[rank] and (not best or RANK_INDEX[rank] > RANK_INDEX[best]) then
+                best = rank
+            end
+        end
+    end
+    return best
+end
+
+-- The skill trainer `id` asks for before it trains you in `skillLine`: 0 for anyone, a number,
+-- or nil when unknown.
+function Trainers.MinSkill(id, skillLine)
+    if not Trainers.TIERED[skillLine] then return 0 end
+    local rank = highestRank(id, skillLine)
+    if not rank then return nil end
+    if rank == "Apprentice" then return 0 end
+    local info = Trainers.RankInfo(skillLine, rank)
+    return info and info.skill or RANK_SKILL[rank]
+end
+
+-- Will trainer `id` train someone with `skill` in `skillLine`? false only when known not to.
+function Trainers.CanTrain(id, skillLine, skill)
+    local need = Trainers.MinSkill(id, skillLine)
+    return not (need and (skill or 0) < need)
+end
+
+-- PURE. The skill needed to learn `rank` (fallback when no trainer window had it).
+function Trainers.RankSkill(rank)
+    return RANK_SKILL[rank]
+end
+
 function Trainers.Start()
     -- Trainers read by an earlier version: rebuild their ranks from the saved services.
     for _, t in pairs(ns.db.trainers or {}) do
