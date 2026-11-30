@@ -51,6 +51,7 @@ local function db()
             e.how, e.reason = nil, nil
         end
     end
+    d.sides = d.sides or {} -- [npcID] = which factions opened its window (see "Sides" below)
     if not d.factions then d.factions = Dev.DefaultFactions(UnitFactionGroup("player")) end
     return d
 end
@@ -387,6 +388,7 @@ end
 
 -- Talking to an NPC: GOSSIP_SHOW. Choosing "Let me browse your goods" closes the gossip and
 -- opens the vendor right after, so the check waits a moment after GOSSIP_CLOSED.
+local noteSide -- below (Sides)
 local talk
 local function onTalkEvent(_, event)
     if not ns then return end
@@ -394,6 +396,7 @@ local function onTalkEvent(_, event)
         local id = npcOf("npc")
         if id and not (talk and talk.npc == id) then talk = { npc = id, name = UnitName("npc") } end
     elseif event == "MERCHANT_SHOW" or event == "TRAINER_SHOW" then
+        noteSide(event == "MERCHANT_SHOW" and "vendor" or "trainer")
         local id = npcOf("npc")
         if talk and talk.npc == id then talk.opened = true end
         -- It does have a window after all: forget an automatic "not a vendor".
@@ -413,6 +416,65 @@ local function onTalkEvent(_, event)
                     t.name or ("NPC " .. t.npc)))
             end)
         end)
+    end
+end
+
+---------------------------------------------------------------------------
+-- Sides (TradebookDevDB.sides[npcID] = { name, kind = "vendor"|"trainer", A = time, H = time,
+-- npc = "Alliance"|"Horde"|"none" }): every vendor or trainer window you open is noted with
+-- your character's faction. A window only opens for an NPC that's friendly to you, so an NPC
+-- seen from both an Alliance and a Horde character is neutral; one seen from one side only is
+-- probably that side's (until the other side opens it). npc: what UnitFactionGroup("npc")
+-- said, as a second hint ("none": no faction group; not checked in Forever whether neutral
+-- NPCs really give none). The import exports these for the website
+-- (scripts/research/export_factions.lua -> docs/research/npc_factions.json). /tbdev sides
+-- shows the totals.
+---------------------------------------------------------------------------
+
+-- PURE. Note one window opened from `side` ("Alliance"/"Horde") in the sides table. Returns
+-- the entry, and true when this made the NPC seen from both sides.
+function Dev.NoteSide(list, npc, name, kind, side, npcGroup, now)
+    if not npc or (side ~= "Alliance" and side ~= "Horde") then return nil end
+    local e = list[npc] or {}
+    local before = Dev.SideOf(e)
+    e.name = name or e.name
+    e.kind = kind or e.kind
+    e[side == "Alliance" and "A" or "H"] = now
+    if npcGroup ~= nil then e.npc = npcGroup end
+    list[npc] = e
+    return e, before ~= nil and before ~= "Both" and Dev.SideOf(e) == "Both"
+end
+
+-- PURE. "Both" (neutral), "Alliance", "Horde", or nil when never opened.
+function Dev.SideOf(e)
+    if not e then return nil end
+    if e.A and e.H then return "Both" end
+    if e.A then return "Alliance" end
+    if e.H then return "Horde" end
+    return nil
+end
+
+-- PURE. Totals for /tbdev sides: { Both = n, Alliance = n, Horde = n, vendor = n, trainer = n }.
+function Dev.SideTotals(list)
+    local out = { Both = 0, Alliance = 0, Horde = 0, vendor = 0, trainer = 0 }
+    for _, e in pairs(list or {}) do
+        local s = Dev.SideOf(e)
+        if s then out[s] = out[s] + 1 end
+        if e.kind then out[e.kind] = (out[e.kind] or 0) + 1 end
+    end
+    return out
+end
+
+function noteSide(kind)
+    local id = npcOf("npc")
+    if not id then return end
+    local group = UnitFactionGroup("npc")
+    if issecretvalue and issecretvalue(group) then group = nil else group = group or "none" end
+    local name = UnitName("npc")
+    if issecretvalue and issecretvalue(name) then name = nil end
+    local e, nowBoth = Dev.NoteSide(db().sides, id, name, kind, UnitFactionGroup("player"), group, time())
+    if nowBoth then
+        say(("%s: opened from both sides now, so neutral."):format(e.name or ("NPC " .. id)))
     end
 end
 
@@ -1337,6 +1399,12 @@ SlashCmdList.TRADEBOOKDEV = function(msg)
     local lower = (msg or ""):lower()
     if lower:match("^%s*ratetest") then
         Dev.RateTest(lower:match("^%s*ratetest%s*(.-)%s*$"))
+        return
+    end
+    if lower:match("^%s*sides") then
+        local t = Dev.SideTotals(db().sides)
+        say(("NPC windows by faction: %d neutral (both sides), %d Alliance only, %d Horde only (%d vendors, %d trainers)."):format(
+            t.Both, t.Alliance, t.Horde, t.vendor, t.trainer))
         return
     end
     if lower:match("^%s*thanks") then

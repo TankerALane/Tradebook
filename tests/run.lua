@@ -2136,6 +2136,32 @@ test("profession spell icons: the profession, then tracking", function()
     eq(#T.SpellsFor(197, knows({})), 0, "not learned")
 end)
 
+test("tbdev sides: a window opened from both factions means a neutral NPC", function()
+    SlashCmdList = SlashCmdList or {}
+    assert(loadfile("dev/TradebookDev/Dev.lua"))()
+    local D = TradebookDev
+    local list = {}
+    local e, both = D.NoteSide(list, 3413, "Sovik", "vendor", "Horde", "Horde", 100)
+    eq(D.SideOf(e), "Horde")
+    eq(both, false)
+    e, both = D.NoteSide(list, 3413, "Sovik", "vendor", "Horde", nil, 200)
+    eq(both, false, "same side again")
+    eq(e.npc, "Horde", "earlier hint kept")
+    e = D.NoteSide(list, 2672, "Cowardly Crosby", "vendor", "Alliance", "none", 300)
+    eq(D.SideOf(e), "Alliance")
+    e, both = D.NoteSide(list, 2672, nil, nil, "Horde", "none", 400)
+    eq(D.SideOf(e), "Both")
+    eq(both, true, "just became neutral")
+    eq(e.name, "Cowardly Crosby", "name kept")
+    eq(D.NoteSide(list, 1, "x", "vendor", "Neutral", nil, 1), nil, "only Alliance/Horde characters")
+    eq(D.SideOf(nil), nil)
+    local t = D.SideTotals(list)
+    eq(t.Both, 1)
+    eq(t.Horde, 1)
+    eq(t.Alliance, 0)
+    eq(t.vendor, 2)
+end)
+
 test("crafting trainers only train from their highest rank's skill", function()
     local T = ns.Trainers
     T.Invalidate()

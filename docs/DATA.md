@@ -10,6 +10,7 @@ Tradebook ships generated data files. Never edit them by hand; re-run the script
 | `Tradebook/Data/DisenchantBands.lua` | Which items can be disenchanted (item class, quality, item level bands) | WoW Forever's own `ItemDisenchantLoot` table, via wago.tools | With the game data, every week |
 | `Tradebook/Data/Disenchant.lua` | What each band gives (materials, chances, counts) | **Classic table** (Warcraft Wiki "Disenchanting tables", CC BY-SA 4.0; green and purple rows match cmangos and vmangos exactly, blue 56+ disputed). Not in Forever's game data: decided by the server. `ns.DisenchantForeverSeen`: bands an outside source saw in Forever (Wowhead's Forever counts: green armor 5-15, 16-20, 26-30) | By hand. Shown as "classic, not yet confirmed" until 10 recorded disenchants of a band (`TradebookDB.disenchants`, `/tb de`); then "confirmed" if they fit the classic row (only its materials, counts in its ranges; classic chances kept), otherwise what was seen in game is shown |
 | `Tradebook/Data/CommunityDisenchants.lua` | What disenchants gave in WoW Forever, per band, from Tradebook players | The maintainer's SavedVariables (own disenchants + shared in game, bands 2+ players reported) | `luajit scripts/research/export_disenchants.lua <SV>` during "import npc data"; regenerated each time (totals are cumulative), never hand-edited |
+| `docs/research/npc_factions.json` | Which factions can use each vendor/trainer: "Both" (neutral), "Alliance" or "Horde" (only that side has opened it so far) | Tradebook Dev's notes (`TradebookDevDB.sides`): every window the maintainer opens, with the character's faction | `luajit scripts/research/export_factions.lua <TradebookDev.lua>` during "import npc data"; only ever added to. Used by the website (docs/SITE_PLAN.md), not by the addon |
 
 ## Skill-up thresholds (every Forever build)
 
@@ -146,6 +147,9 @@ After `/reload` in game (SavedVariables are written then):
    highest rank taught vs Data/RankTrainers.lua, recipes taught (trainer newly known for a recipe)
    and the skill needed vs the classic data. Record vendor findings in
    `docs/research/seen_in_game.json`, then `python -I scripts/build_recipe_vendors.py`.
+4. `luajit scripts/research/export_factions.lua <SavedVariables/TradebookDev.lua>`: which
+   factions opened each vendor/trainer window (Tradebook Dev, since 2026-11-30) into
+   `docs/research/npc_factions.json` for the website. Opened from both sides = neutral.
 
 Trainer data in the addon (Core/Trainers.lua, Data/CommunityTrainers.lua): trainers read in game
 (yours or shared) list the recipes they teach under "Learn from" (trainers nobody has seen teaching it say "Trainer, unconfirmed"),
