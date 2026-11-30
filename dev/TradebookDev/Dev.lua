@@ -395,6 +395,11 @@ local function onTalkEvent(_, event)
     if event == "GOSSIP_SHOW" then
         local id = npcOf("npc")
         if id and not (talk and talk.npc == id) then talk = { npc = id, name = UnitName("npc") } end
+        -- Talking to a known vendor or trainer is enough to note your faction: you can only talk
+        -- to NPCs friendly to you (trainers like Daryl Stack never open their window for
+        -- characters without the profession).
+        local kind = id and Dev.KnownKind(id)
+        if kind then noteSide(kind) end
     elseif event == "MERCHANT_SHOW" or event == "TRAINER_SHOW" then
         noteSide(event == "MERCHANT_SHOW" and "vendor" or "trainer")
         local id = npcOf("npc")
@@ -421,8 +426,9 @@ end
 
 ---------------------------------------------------------------------------
 -- Sides (TradebookDevDB.sides[npcID] = { name, kind = "vendor"|"trainer", A = time, H = time,
--- npc = "Alliance"|"Horde"|"none" }): every vendor or trainer window you open is noted with
--- your character's faction. A window only opens for an NPC that's friendly to you, so an NPC
+-- npc = "Alliance"|"Horde"|"none" }): every vendor or trainer window you open, and every known
+-- vendor or trainer you talk to (Dev.KnownKind; since 2026-11-30), is noted with your
+-- character's faction. You can only talk to an NPC that's friendly to you, so an NPC
 -- seen from both an Alliance and a Horde character is neutral; one seen from one side only is
 -- probably that side's (until the other side opens it). npc: what UnitFactionGroup("npc")
 -- said, as a second hint ("none": no faction group; not checked in Forever whether neutral
@@ -443,6 +449,17 @@ function Dev.NoteSide(list, npc, name, kind, side, npcGroup, now)
     if npcGroup ~= nil then e.npc = npcGroup end
     list[npc] = e
     return e, before ~= nil and before ~= "Both" and Dev.SideOf(e) == "Both"
+end
+
+-- "trainer" / "vendor" when Tradebook knows the NPC as one (community data, your scans or what
+-- other players shared), else nil.
+function Dev.KnownKind(id)
+    local function has(t) return t and t[id] ~= nil end
+    local heardT = ns.Net and ns.Net.HeardTrainers and ns.Net.HeardTrainers() or nil
+    local heardV = ns.Net and ns.Net.HeardVendors and ns.Net.HeardVendors() or nil
+    if has(ns.CommunityTrainers) or has(ns.db and ns.db.trainers) or has(heardT) then return "trainer" end
+    if has(ns.CommunityVendors) or has(ns.db and ns.db.vendors) or has(heardV) then return "vendor" end
+    return nil
 end
 
 -- PURE. "Both" (neutral), "Alliance", "Horde", or nil when never opened.
