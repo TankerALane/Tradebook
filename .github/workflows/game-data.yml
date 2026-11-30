@@ -56,4 +56,7 @@ jobs:
             Tradebook/Data/VendorPrices.lua
             Tradebook/Data/RecipeItems.lua
             Tradebook/Data/ItemPrices.lua
+            Tradebook/Data/SellPrices.lua
+            Tradebook/Data/DisenchantBands.lua
+            docs/research/site_game_data.json
           delete-branch: true

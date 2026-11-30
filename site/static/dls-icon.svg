@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1E2E"/><stop offset="1" stop-color="#081420"/></linearGradient></defs>
+<rect width="512" height="512" rx="112" fill="url(#g)"/>
+<g fill="#ffffff" opacity="0.06"><circle cx="64" cy="64" r="4"/><circle cx="64" cy="128" r="4"/><circle cx="64" cy="192" r="4"/><circle cx="64" cy="256" r="4"/><circle cx="64" cy="320" r="4"/><circle cx="64" cy="384" r="4"/><circle cx="64" cy="448" r="4"/><circle cx="128" cy="64" r="4"/><circle cx="128" cy="128" r="4"/><circle cx="128" cy="192" r="4"/><circle cx="128" cy="256" r="4"/><circle cx="128" cy="320" r="4"/><circle cx="128" cy="384" r="4"/><circle cx="128" cy="448" r="4"/><circle cx="192" cy="64" r="4"/><circle cx="192" cy="128" r="4"/><circle cx="192" cy="192" r="4"/><circle cx="192" cy="256" r="4"/><circle cx="192" cy="320" r="4"/><circle cx="192" cy="384" r="4"/><circle cx="192" cy="448" r="4"/><circle cx="256" cy="64" r="4"/><circle cx="256" cy="128" r="4"/><circle cx="256" cy="192" r="4"/><circle cx="256" cy="256" r="4"/><circle cx="256" cy="320" r="4"/><circle cx="256" cy="384" r="4"/><circle cx="256" cy="448" r="4"/><circle cx="320" cy="64" r="4"/><circle cx="320" cy="128" r="4"/><circle cx="320" cy="192" r="4"/><circle cx="320" cy="256" r="4"/><circle cx="320" cy="320" r="4"/><circle cx="320" cy="384" r="4"/><circle cx="320" cy="448" r="4"/><circle cx="384" cy="64" r="4"/><circle cx="384" cy="128" r="4"/><circle cx="384" cy="192" r="4"/><circle cx="384" cy="256" r="4"/><circle cx="384" cy="320" r="4"/><circle cx="384" cy="384" r="4"/><circle cx="384" cy="448" r="4"/><circle cx="448" cy="64" r="4"/><circle cx="448" cy="128" r="4"/><circle cx="448" cy="192" r="4"/><circle cx="448" cy="256" r="4"/><circle cx="448" cy="320" r="4"/><circle cx="448" cy="384" r="4"/><circle cx="448" cy="448" r="4"/></g>
+<g fill="none" stroke-width="26" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M104 192 H138 L202 256 H222" stroke="#E0904F"/>
+  <path d="M290 256 H310 L374 320 H408" stroke="#4CD3B6"/>
+</g>
+<rect x="216" y="160" width="28" height="192" rx="8" fill="#E0904F"/>
+<rect x="268" y="160" width="28" height="192" rx="8" fill="#4CD3B6"/>
+<circle cx="104" cy="192" r="36" fill="#E0904F"/><circle cx="104" cy="192" r="15" fill="#0E1E2E" />
+<circle cx="408" cy="320" r="36" fill="#4CD3B6"/><circle cx="408" cy="320" r="15" fill="#081420"/></svg>
