@@ -320,3 +320,5 @@ h2.sub { font-size: 1.25rem; margin-top: 1.4em; }
 .kind-filter button:hover { border-color: var(--teal); }
 .kind-filter button[aria-pressed="true"] { background: rgba(76, 211, 182, .16); border-color: var(--teal); color: var(--teal); }
 .kind-filter button:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+a.tag.kind { color: var(--teal); border-color: rgba(76, 211, 182, .45); }
+a.tag.kind:hover { text-decoration: none; background: rgba(76, 211, 182, .12); }

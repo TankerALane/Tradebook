@@ -16,6 +16,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.request
 from pathlib import Path
 
@@ -209,6 +210,28 @@ def write_site_game_data(build):
         cname, corder, hidden = category(sid)
         recipes[sid] = [spell_names.get(sid, ""), made[0], made[1], made[2], reagents.get(sid, []), cname, corder, hidden]
 
+    # Quests that reward recipes (Data/SourceData.lua and RecipeVendors.lua): [name, zone, level]
+    # from forever.warcraftdb.com, kept from the previous file so only new quests are asked for.
+    quest_ids = set()
+    for f in ("SourceData.lua", "RecipeVendors.lua"):
+        for m in re.findall(r"\bq=\{([\d,]+)\}", (ROOT / "Tradebook" / "Data" / f).read_text(encoding="utf-8")):
+            quest_ids.update(int(x) for x in m.split(","))
+    old_quests = {}
+    if SITE_OUT.exists():
+        old_quests = {int(k): v for k, v in json.loads(SITE_OUT.read_text(encoding="utf-8")).get("quests", {}).items()}
+    quests = {}
+    for qid in sorted(quest_ids):
+        if qid in old_quests:
+            quests[qid] = old_quests[qid]
+            continue
+        try:
+            d = json.loads(fetch("https://forever.warcraftdb.com/api/data/node/quest/%d" % qid)).get("data") or {}
+        except Exception:  # 404 / not JSON / network: no name; asked again next run
+            continue
+        if d.get("name"):
+            quests[qid] = [d["name"], d.get("zone") or "", d.get("level") or 0]
+        time.sleep(0.3)
+
     old_extra = {}
     if SITE_OUT.exists():
         old_extra = {int(k): v for k, v in json.loads(SITE_OUT.read_text(encoding="utf-8")).get("extra", {}).items()}
@@ -240,6 +263,7 @@ def write_site_game_data(build):
         ' "maps": {\n%s\n }' % block(maps),
         ' "currencies": {\n%s\n }' % block(currencies),
         ' "recipes": {\n%s\n }' % block(recipes),
+        ' "quests": {\n%s\n }' % block(quests),
         ' "unnamed": %s' % json.dumps(unnamed),
     ]) + "\n}\n"
     SITE_OUT.write_text(text, encoding="utf-8", newline="\n")

@@ -975,6 +975,7 @@ class RecipeData:
         for item_id, rid in recipe_items.items():
             self.recipe_item.setdefault(rid, item_id)
         self.names, self.vendors, self.items_sold = names, vendors, items_sold
+        self.quests = {int(k): v for k, v in game.get("quests", {}).items()}  # id -> [name, zone, level]
         # Trainers read in game that teach each recipe (matched by profession + name, like
         # Core/Trainers.lua ForRecipe): { recipeID: [(npcID, skill, cost)] }.
         by_name = {}
@@ -1021,6 +1022,22 @@ class RecipeData:
         v = self.vendors.get(str(npc)) or self.trainers.get(str(npc))
         return (v or {}).get("name") or self.npc_names.get(npc) or "NPC %d" % npc
 
+    def quest_ids(self, rid):
+        vd = self.vendor_data.get(rid) or {}
+        return vd.get("q") or (self.sources.get(rid) or {}).get("q") or []
+
+    def quest_link(self, qid):
+        q = self.quests.get(qid)
+        name = q[0] if q else "Quest %d" % qid
+        where = ", ".join(x for x in ((q[1] if q else ""), ("level %d" % q[2]) if q and q[2] else "") if x)
+        return '<a href="%s/quest/%d" rel="noopener">%s</a>%s' % (WARCRAFTDB, qid, esc(name),
+                                                                (' <span class="muted">(%s)</span>' % esc(where)) if where else "")
+
+    def recipe_sellers(self, rid):
+        """(recipe item, number of community vendors selling it) when it has an item page, else (item, 0)."""
+        item = self.recipe_item.get(rid)
+        return item, len(self.items_sold.get(item, [])) if item else 0
+
     def kinds(self, rid):
         s = self.sources.get(rid) or {}
         vd = self.vendor_data.get(rid) or {}
@@ -1029,7 +1046,7 @@ class RecipeData:
             out.append("auto")
         if self.taught.get(rid) or s.get("t"):
             out.append("trainer")
-        if vd.get("v") or vd.get("u"):
+        if vd.get("v") or vd.get("u") or self.recipe_sellers(rid)[1]:
             out.append("vendor")
         if vd.get("d") or self.drops.get(rid) or s.get("d"):
             out.append("drop")
@@ -1103,6 +1120,11 @@ def recipe_page(site, rd, rid):
                 extra = ' <span class="muted">(%d Merchant&rsquo;s Favor)</span>' % vd["fv"]
             item_txt = (" sell " + item_link(names, recipe_item, rd.items_sold, 18)) if recipe_item else ""
             learn.append("<li><strong>%s</strong>%s%s: %s</li>" % (label, item_txt, extra, links))
+    _, sellers = rd.recipe_sellers(rid)
+    if sellers:
+        what = ("See the vendor that sells %s" if sellers == 1 else "See all %d vendors that sell %%s" % sellers) % esc(
+            names.item(recipe_item)[0])
+        learn.append('<li><a href="$ROOT$item/%d/">%s</a>, with prices and locations</li>' % (recipe_item, what))
     dr = rd.drops.get(rid) or {}
     if dr.get("n"):
         learn.append("<li><strong>Drops</strong> from: %s</li>" % ", ".join(
@@ -1116,8 +1138,9 @@ def recipe_page(site, rd, rid):
         ids = vd.get("d") or s.get("d")
         learn.append('<li><strong>Drops</strong> from: %s%s</li>' % (", ".join(esc(rd.npc_name(n)) for n in ids[:8]),
                                                                        " and more" if len(ids) > 8 else ""))
-    if vd.get("q") or s.get("q"):
-        learn.append("<li><strong>Quest reward</strong>.</li>")
+    qids = rd.quest_ids(rid)
+    if qids:
+        learn.append("<li><strong>Quest reward</strong>: %s</li>" % ", ".join(rd.quest_link(q) for q in qids[:6]))
     req_text = ("%d" % req) if req else "unknown"
     if req and not req_ok:
         req_text += ' <span class="muted">(classic data, unconfirmed)</span>'
@@ -1167,7 +1190,17 @@ def recipes_pages(site, rd):
             row_kinds = rd.kinds(rid)
             for k in row_kinds:
                 kind_count[k] = kind_count.get(k, 0) + 1
-            kinds = " ".join('<span class="tag kind">%s</span>' % KIND_TEXT[k] for k in row_kinds)
+            def tag(k):
+                if k == "vendor" and rd.recipe_sellers(rid)[1]:
+                    return '<a class="tag kind" href="$ROOT$item/%d/" title="Vendors that sell it">%s</a>' % (
+                        rd.recipe_sellers(rid)[0], KIND_TEXT[k])
+                if k == "quest" and rd.quest_ids(rid):
+                    q = rd.quest_ids(rid)[0]
+                    title = rd.quests.get(q, ["Quest %d" % q])[0]
+                    return '<a class="tag kind" href="%s/quest/%d" rel="noopener" title="%s">%s</a>' % (
+                        WARCRAFTDB, q, esc(title), KIND_TEXT[k])
+                return '<span class="tag kind">%s</span>' % KIND_TEXT[k]
+            kinds = " ".join(tag(k) for k in row_kinds)
             rows.append('<tr data-search="%s" data-kinds="%s"><td>%s<a class="q%d" href="$ROOT$recipe/%d/">%s</a></td>'
                         '<td class="center col-learn">%s</td><td class="center col-skill">%s</td><td>%s</td></tr>' % (
                             esc(name.lower()), " ".join(row_kinds), icon_html(rd.names, made, 18) if made else "",
