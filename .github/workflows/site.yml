@@ -4,8 +4,8 @@ name: Website
 # publishes it to Cloudflare Pages (project "tradebook", custom domain tradebook.cc).
 # - A pushed version tag publishes the live site. This is separate from release.yml, so a site
 #   problem never blocks the CurseForge release.
-# - Run by hand from the Actions tab: builds and publishes a preview (branch "preview"), and
-#   keeps the built site as a downloadable artifact.
+# - Run by hand from the Actions tab: builds and publishes a preview (branch "preview"), or the
+#   live site when "Publish live" is ticked, and keeps the built site as a downloadable artifact.
 # Secrets (repo settings; never written anywhere): CLOUDFLARE_API_TOKEN (Pages edit only),
 # CLOUDFLARE_ACCOUNT_ID, TB_PRIVATE_WORDS (comma separated words that must never appear on the
 # site; the build fails if one does). Without the Cloudflare secrets the site is built and
@@ -15,6 +15,11 @@ on:
     tags:
       - "v*"
   workflow_dispatch:
+    inputs:
+      live:
+        description: "Publish live (tradebook.cc) instead of a preview"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -46,13 +51,13 @@ jobs:
           name: tradebook-site
           path: site/dist
 
-      - name: Publish (live on a tag, preview by hand)
+      - name: Publish (live on a tag or when ticked, otherwise a preview)
         if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy site/dist --project-name=tradebook --branch=${{ github.event_name == 'push' && 'main' || 'preview' }} --commit-dirty=true
+          command: pages deploy site/dist --project-name=tradebook --branch=${{ (github.event_name == 'push' || inputs.live) && 'main' || 'preview' }} --commit-dirty=true
 
       - name: Not published (no Cloudflare secrets yet)
         if: env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == ''
