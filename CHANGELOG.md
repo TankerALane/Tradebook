@@ -8,6 +8,12 @@
 ### Fixed
 - **Trainers you can't train with yet are no longer suggested.** Crafting trainers (Alchemy, Blacksmithing, Enchanting, Engineering, Leatherworking, Tailoring) only train you once your skill reaches the highest rank they teach: Apprentice trainers (Thund) train anyone, Journeyman trainers (Nogg) from 50, Expert trainers (Roxxik) from 125, Artisan trainers from 200. Learning a profession, the rank-up window, "where to learn recipes now" and a recipe's "Learn from" list now leave out trainers that won't train you. Gathering, Cooking, First Aid and Fishing trainers train anyone.
 
+### Data
+- New vendors: Gothor Brumn, Sranda, Neema, Barkeep Kelly, Bale, Ollanus, Zachariah Post, Alchemist Pestlezugg, Innkeeper Karakul, Darnall, Bronk, Muuran, Altsoba Ragetotem, Himmik, Masat T'andr, Jase Farlane, Smith Slagtree, Otho Moji'ko, Katoom the Angler, Reagent Bot, Innkeeper Zizplink, Fimbo Greasemitz, Krikshank, Stitch Pinwizzle, Dorb and Rettrick. 745 vendors, 10,289 items.
+- New trainers: Crystal Boughman and Gorg (Cooking), Mahani (Tailoring), Lau'Tiki and Krix (Fishing), Franklin Lloyd (Engineering) and Grungle (Mining). 202 trainers, 3,660 services.
+- Sovik in Orgrimmar sells Schematic: Thorium Widget and Schematic: Thorium Grenade (seen in his window).
+- Disenchanting: 450 disenchants in 19 bands.
+
 ## v1.11.3
 
 ### Fixed

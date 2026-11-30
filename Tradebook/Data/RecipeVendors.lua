@@ -224,8 +224,8 @@ ns.RecipeVendors = {
 [19097]={d={6556,6557,6559,9477},x=3}, -- Devilsaur Leggings
 [19106]={x=4}, -- Onyxia Scale Breastplate
 [19435]={nt="Learned from a quest."}, -- Mooncloth Boots
-[19790]={v={5175}}, -- Thorium Grenade
-[19791]={v={5175}}, -- Thorium Widget
+[19790]={v={3413,5175}}, -- Thorium Grenade
+[19791]={v={3413,5175}}, -- Thorium Widget
 [19795]={v={11185,260565}}, -- Thorium Tube
 [19814]={v={11185,260565}}, -- Masterwork Target Dummy
 [19815]={v={11185}}, -- Delicate Arcanite Converter

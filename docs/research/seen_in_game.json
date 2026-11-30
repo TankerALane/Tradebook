@@ -182,6 +182,20 @@
    "sells": true,
    "date": "2026-11-14",
    "note": "Gelvas Grimegate (Darkmoon Faire, Elwynn): in his window for Darkmoon tickets"
+  },
+  {
+   "recipe": 19791,
+   "npc": 3413,
+   "sells": true,
+   "date": "2026-11-29",
+   "note": "Sovik (Orgrimmar): Schematic: Thorium Widget"
+  },
+  {
+   "recipe": 19790,
+   "npc": 3413,
+   "sells": true,
+   "date": "2026-11-29",
+   "note": "Sovik (Orgrimmar): Schematic: Thorium Grenade"
   }
  ]
 }
