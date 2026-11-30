@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.12.0
 
 ### Added
 - **Required tools in recipe details**, under "Makes 1" like the default window: "Requires: Anvil, Forge" (or a tool such as Blacksmith Hammer). Each one is white when you're in range and red when you're not, checked every 0.75 s while the profession is open; with the profession closed the names show in grey. Click a red Anvil, Forge or other crafting station for a waypoint to the nearest one (needs Questie).
