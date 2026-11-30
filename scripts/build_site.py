@@ -1158,16 +1158,20 @@ def recipes_pages(site, rd):
             by_prof.setdefault(sk, []).append(rid)
     cards = []
     for sk in sorted(by_prof, key=lambda s: PROFESSIONS[s]):
-        rows = []
+        rows, kind_count = [], {}
         for rid in sorted(by_prof[sk], key=lambda r: (rd.required_skill(r)[0] or rd.levels.get(r, [0, 0])[1],
                                                       rd.recipes[r][0])):
             name, made = rd.recipes[rid][0], rd.recipes[rid][1]
             quality = rd.names.item(made)[1] if made else 1
             req, _ = rd.required_skill(rid)
-            kinds = " ".join('<span class="tag kind">%s</span>' % KIND_TEXT[k] for k in rd.kinds(rid))
-            rows.append('<tr data-search="%s"><td>%s<a class="q%d" href="$ROOT$recipe/%d/">%s</a></td>'
+            row_kinds = rd.kinds(rid)
+            for k in row_kinds:
+                kind_count[k] = kind_count.get(k, 0) + 1
+            kinds = " ".join('<span class="tag kind">%s</span>' % KIND_TEXT[k] for k in row_kinds)
+            rows.append('<tr data-search="%s" data-kinds="%s"><td>%s<a class="q%d" href="$ROOT$recipe/%d/">%s</a></td>'
                         '<td class="center col-learn">%s</td><td class="center col-skill">%s</td><td>%s</td></tr>' % (
-                            esc(name.lower()), icon_html(rd.names, made, 18) if made else "", quality, rid, esc(name),
+                            esc(name.lower()), " ".join(row_kinds), icon_html(rd.names, made, 18) if made else "",
+                            quality, rid, esc(name),
                             req if req else "&ndash;", colors_html(rd, rid), kinds))
         prof = PROFESSIONS[sk]
         body = """
@@ -1186,10 +1190,14 @@ def recipes_pages(site, rd):
   </ul>
 </div>
 <input class="filter" type="search" placeholder="Filter {prof} recipes" aria-label="Filter recipes" data-filter="#recipes">
+<div class="kind-filter" data-kind-for="#recipes" hidden><span class="muted">Learned from:</span>{chips}
+<span class="muted small" data-count-for="#recipes"></span></div>
 <table class="list" id="recipes"><thead><tr><th>Recipe</th><th class="center col-learn">Learn</th>
 <th class="center col-skill" title="Orange, yellow, green and grey: the skill where the recipe turns each colour">Skill-ups</th><th>Learned from</th></tr></thead>
 <tbody>{rows}</tbody></table>
-""".format(prof=esc(prof), n=len(by_prof[sk]), rows="".join(rows))
+""".format(prof=esc(prof), n=len(by_prof[sk]), rows="".join(rows), chips="".join(
+            '<button type="button" data-kind="%s" aria-pressed="false">%s <span class="muted">%d</span></button>' % (
+                k, KIND_TEXT[k], kind_count[k]) for k in ("auto", "trainer", "vendor", "drop", "quest") if kind_count.get(k)))
         site.write("recipes/%s/index.html" % PROF_SLUG[sk], "%s recipes" % prof, body,
                    "Every %s recipe in WoW Forever: skill needed, skill-ups and where to learn it." % prof)
         cards.append('<a class="card prof-card" href="$ROOT$recipes/%s/"><h3>%s</h3><p>%d recipes</p></a>' % (

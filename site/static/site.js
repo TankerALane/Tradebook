@@ -1,15 +1,36 @@
 // Tradebook website: list filters and "Copy /way" buttons. Pages work without this.
 (function () {
-  // <input data-filter="#table-id">: hide rows whose data-search doesn't contain every word typed.
+  // <input data-filter="selector">: hide rows (in every table the selector matches) whose
+  // data-search doesn't contain every word typed. Optional toggle buttons in
+  // <div data-kind-for="selector"> (button[data-kind]) keep only rows whose data-kinds has any
+  // pressed kind (none pressed: all). <span data-count-for="selector"> shows how many are left.
   document.querySelectorAll("input[data-filter]").forEach(function (input) {
-    var table = document.querySelector(input.getAttribute("data-filter"));
-    if (!table) return;
-    var rows = Array.prototype.slice.call(table.querySelectorAll("tbody tr"));
-    input.addEventListener("input", function () {
+    var sel = input.getAttribute("data-filter");
+    var rows = Array.prototype.slice.call(document.querySelectorAll(sel + " tbody tr"));
+    var bar = document.querySelector('[data-kind-for="' + sel + '"]');
+    var buttons = bar ? Array.prototype.slice.call(bar.querySelectorAll("button[data-kind]")) : [];
+    var counter = document.querySelector('[data-count-for="' + sel + '"]');
+    if (bar) bar.hidden = false;
+    function apply() {
       var words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+      var kinds = buttons.filter(function (b) { return b.getAttribute("aria-pressed") === "true"; })
+        .map(function (b) { return b.getAttribute("data-kind"); });
+      var shown = 0;
       rows.forEach(function (row) {
         var text = row.getAttribute("data-search") || "";
-        row.hidden = !words.every(function (w) { return text.indexOf(w) !== -1; });
+        var have = (row.getAttribute("data-kinds") || "").split(" ");
+        var ok = words.every(function (w) { return text.indexOf(w) !== -1; }) &&
+          (!kinds.length || kinds.some(function (k) { return have.indexOf(k) !== -1; }));
+        row.hidden = !ok;
+        if (ok) shown++;
+      });
+      if (counter) counter.textContent = (words.length || kinds.length) ? shown + " of " + rows.length + " shown" : "";
+    }
+    input.addEventListener("input", apply);
+    buttons.forEach(function (b) {
+      b.addEventListener("click", function () {
+        b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true");
+        apply();
       });
     });
   });
