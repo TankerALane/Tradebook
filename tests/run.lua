@@ -16,6 +16,7 @@ local PURE_FILES = {
     "Tradebook/Data/SellPrices.lua",
     "Tradebook/Data/CommunityVendors.lua",
     "Tradebook/Data/CommunityTrainers.lua",
+    "Tradebook/Data/NpcFactions.lua",
     "Tradebook/Data/SkillLevels.lua",
     "Tradebook/Data/Sources.lua",
     "Tradebook/Data/RankUps.lua",
@@ -2219,6 +2220,29 @@ test("crafting trainers only train from their highest rank's skill", function()
     eq(T.MinSkill(11073, 333), 200, "Annora (Artisan, research list only) from 200")
     eq(T.MinSkill(-1, 202), nil, "unknown trainer")
     eq(T.CanTrain(-1, 202, 0), true, "unknown: not left out")
+end)
+
+test("NPC factions seen in game decide who can use an NPC", function()
+    local L = ns.Locations
+    eq(L.NpcUsable({ o = "A", g = "A" }, "Alliance"), true, "opened by your faction")
+    eq(L.NpcUsable({ o = "A", g = "A" }, "Horde"), false, "the game said Alliance")
+    eq(L.NpcUsable({ o = "A" }, "Horde"), nil, "only Alliance opened it: may be neutral")
+    eq(L.NpcUsable({ o = "AH", g = "A" }, "Horde"), true, "a Horde character opened it after all")
+    eq(L.NpcUsable({ o = "H", g = "H" }, "Horde"), true)
+    eq(L.NpcUsable(nil, "Horde"), nil, "nothing known")
+    eq(L.NpcUsable({ o = "A", g = "A" }, nil), nil, "no faction (Neutral pandaren)")
+    -- Shipped data plus your own scans.
+    local saved = ns.NpcFactions
+    ns.NpcFactions = { [10] = { o = "A", g = "A" } }
+    local db = { vendors = { [10] = { sides = "H" }, [11] = { sides = "H", group = "H" } }, trainers = {} }
+    local info = L.NpcSideInfo(10, db)
+    eq(info.o, "AH", "both factions opened it")
+    eq(info.g, "A")
+    eq(L.NpcUsable(info, "Horde"), true, "your Horde scan wins")
+    eq(L.NpcUsable(L.NpcSideInfo(11, db), "Alliance"), false, "your scan read it as Horde")
+    eq(L.NpcSideInfo(12, db), nil, "unknown NPC")
+    ns.NpcFactions = saved
+    eq(type(ns.NpcFactions), "table", "Data/NpcFactions.lua loaded")
 end)
 
 print(string.format("%d passed, %d failed", passed, failed))

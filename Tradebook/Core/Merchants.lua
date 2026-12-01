@@ -131,6 +131,9 @@ local function read()
     entry.loc = here() or entry.loc
     -- Which factions have opened it ("A", "H", "AH" = neutral; Share.AddSide).
     entry.sides = ns.Share.AddSide(entry.sides, Compat.Call("UnitFactionGroup", "player"))
+    -- The NPC's own faction as the game reports it ("A" / "H"; neutral NPCs have none).
+    local before = ns.db.vendors[id]
+    entry.group = ns.Share.AddSide(nil, Compat.Call("UnitFactionGroup", "npc")) or (before and before.group)
     ns.db.vendors[id] = entry
     index = nil
     if ns.Net then ns.Net.Scanned("vendor", id) end

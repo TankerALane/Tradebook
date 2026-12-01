@@ -145,7 +145,10 @@ local function locate(row, pos)
         end
         row.zone = row.loc.z
         row.distance = ns.Merchants.Distance(row.loc, pos)
-        row.friendly = true -- someone opened it
+        -- Someone opened it, so it's friendly unless the game reported it as the other
+        -- faction's (Data/NpcFactions.lua, your scans): an Alliance-only vendor for a Horde character.
+        row.friendly = ns.Locations.NpcUsable(ns.Locations.NpcSideInfo(row.npcID, ns.db),
+            Compat.Call("UnitFactionGroup", "player")) ~= false
         row.waypoint = row.loc.m and { map = row.loc.m, x = row.loc.x, y = row.loc.y } or nil
         return
     end

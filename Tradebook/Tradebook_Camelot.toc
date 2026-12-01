@@ -28,6 +28,7 @@ Data\ItemPrices.lua
 Data\SellPrices.lua
 Data\CommunityVendors.lua
 Data\CommunityTrainers.lua
+Data\NpcFactions.lua
 Data\SkillLevels.lua
 Data\Zones.lua
 Data\VendorPrices.lua

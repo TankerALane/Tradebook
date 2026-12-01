@@ -81,8 +81,12 @@ local function npcEntry(id, faction)
     if ns.NotInForever and ns.NotInForever[id] then return nil end -- Data/NotInForever.lua
     local npc = lib.Npc
     local flag = get(npc, id, "friendlyToFaction")
+    -- What was seen in game wins over QuestieDB (Forever moved some NPCs): opened by your
+    -- faction = usable; the game said it's the other faction's = not.
+    local usable = faction and Locations.NpcUsable(Locations.NpcSideInfo(id, ns.db), faction)
+    if usable == false then return nil end
     -- Vendors: QuestieDB uses nil for "hostile to both", so they must be friendly to you.
-    if faction and (flag == nil or not Locations.FriendlyTo(flag, faction)) then return nil end
+    if faction and usable == nil and (flag == nil or not Locations.FriendlyTo(flag, faction)) then return nil end
     local spawns = get(npc, id, "spawns")
     if type(spawns) ~= "table" then return nil end
     return { id = id, name = get(npc, id, "name") or ("NPC " .. id), sub = get(npc, id, "subName"),

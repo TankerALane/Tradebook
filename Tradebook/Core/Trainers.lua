@@ -101,6 +101,8 @@ local function read()
     -- Which factions have opened it, kept across reads ("A", "H", "AH" = neutral; Share.AddSide).
     local old = ns.db.trainers[id]
     entry.sides = ns.Share.AddSide(old and old.sides, Compat.Call("UnitFactionGroup", "player"))
+    -- The NPC's own faction as the game reports it ("A" / "H"; neutral NPCs have none).
+    entry.group = ns.Share.AddSide(nil, Compat.Call("UnitFactionGroup", "npc")) or (old and old.group)
     ns.db.trainers[id] = entry
     Trainers.Invalidate()
     if ns.Net then ns.Net.Scanned("trainer", id) end

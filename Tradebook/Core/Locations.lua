@@ -98,6 +98,35 @@ function Locations.FriendlyTo(flag, faction)
     return tostring(flag):find(letter, 1, true) ~= nil
 end
 
+-- What's known in game about an NPC's faction: { o = which factions' characters opened it
+-- ("A", "H", "AH"), g = the NPC's own faction as the game reported it ("A" / "H") }, from
+-- Data/NpcFactions.lua and your own scans (db.vendors / db.trainers: sides, group), or nil.
+function Locations.NpcSideInfo(id, db)
+    local shipped = ns.NpcFactions and ns.NpcFactions[id]
+    local o, g = shipped and shipped.o or "", shipped and shipped.g
+    for _, list in ipairs({ db and db.vendors, db and db.trainers }) do
+        local e = list and list[id]
+        if e then
+            o = o .. (e.sides or "")
+            g = g or e.group
+        end
+    end
+    if o == "" and not g then return nil end
+    return { o = o, g = g }
+end
+
+-- PURE. Can a character of `faction` use this NPC, going by what was seen in game (info as
+-- from NpcSideInfo)? true: a character of that faction opened it; false: the game reported
+-- the NPC as the other faction's; nil: not known (only the other faction has opened it so
+-- far proves nothing: it may be neutral).
+function Locations.NpcUsable(info, faction)
+    local letter = faction == "Alliance" and "A" or faction == "Horde" and "H" or nil
+    if not (info and letter) then return nil end
+    if info.o and info.o:find(letter, 1, true) then return true end
+    if info.g and info.g ~= letter then return false end
+    return nil
+end
+
 -- "120 yd" / "1.2 km" style distance text (yards).
 function Locations.DistanceText(yards)
     if not yards then return nil end

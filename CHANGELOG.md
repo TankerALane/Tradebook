@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Changed
+- **Vendors and trainers use the factions seen in game.** When the game has shown an NPC to be the other faction's (from Tradebook players' visits), it's left out of trainer suggestions, a recipe's "Learn from" list and vendor lists, and the Vendors tab marks it hostile, even for NPCs only Tradebook's own scans know about. An NPC a character of your faction has opened is kept even when Questie's database says it's hostile. Only opened by the other faction so far isn't enough to hide an NPC: it may be neutral.
+
 ### Website
 - **Faction filter** on the Vendors, Trainers, Where to train and Limited stock lists: pick Alliance or Horde to hide the other faction's NPCs (neutral and not-yet-known NPCs stay). Your browser remembers the choice.
 - **Where to train** pages for each profession: every rank, the skill and level it needs, and the trainers who will teach it to you then.
@@ -13,7 +16,7 @@
 - New vendors: Deneb Walker, Narj Deepslice, Gibbert, Bronk Steelrage, Mardrack Greenwell, Vivianna, Logannas, Innkeeper Lyshaerya, Samuel Hawke, Maka and Nawka Wildsong. 785 vendors, 10,952 items.
 - New trainer: Maris Granger (Skinning, Stormwind). 206 trainers, 3,694 services.
 - Disenchanting: 459 disenchants in 19 bands.
-- NPC factions confirmed in game: Christoph Jeffcoat in Tarren Mill (Horde) and 43 Stormwind vendors and trainers (Alliance). 63 confirmed.
+- NPC factions confirmed in game: Christoph Jeffcoat in Tarren Mill (Horde), 43 Stormwind vendors and trainers (Alliance), and 17 more in the Undercity, Thunder Bluff and elsewhere. 80 confirmed.
 
 ## v1.14.0
 
