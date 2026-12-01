@@ -8,6 +8,8 @@ Phase 2 built 2026-11-30 (preview first): trainer list and pages (ranks, recipes
 skill a crafting trainer trains from), Disenchanting, Help fill the gaps, the growth chart on
 the home page (vendors and trainers per release; colours validated with the dataviz checks),
 trainers in search. Layout follows the 2026-11-29 mockup in Decoupled Lane colours.
+After phase 3 (2026-11-30): faction filter (remembered in localStorage), Where to train
+pages (train/<profession>/), Limited stock (limited/), link previews (Open Graph) and sitemap.xml.
 Phase 3 built 2026-11-30 (preview first): Recipes (a list per profession, a page per recipe).
 Names, crafted item and count, reagents and category come from Forever's own tables
 (SpellName, SpellEffect, SpellReagents, SkillLineAbility, TradeSkillCategory via wago.tools),

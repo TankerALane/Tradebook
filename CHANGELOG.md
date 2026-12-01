@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Website
+- **Faction filter** on the Vendors, Trainers, Where to train and Limited stock lists: pick Alliance or Horde to hide the other faction's NPCs (neutral and not-yet-known NPCs stay). Your browser remembers the choice.
+- **Where to train** pages for each profession: every rank, the skill and level it needs, and the trainers who will teach it to you then.
+- **Limited stock**: every recipe and crafting reagent vendors sell in limited supply, with prices and `/way` buttons.
+- Links shared on Discord and elsewhere show a preview with the page's title, description and item icon; search engines get a sitemap.
+- Wide tables scroll on their own on phones.
+
 ### Data
 - New vendors: Deneb Walker, Narj Deepslice, Gibbert, Bronk Steelrage, Mardrack Greenwell, Vivianna, Logannas, Innkeeper Lyshaerya, Samuel Hawke, Maka and Nawka Wildsong. 785 vendors, 10,952 items.
 - New trainer: Maris Granger (Skinning, Stormwind). 206 trainers, 3,694 services.

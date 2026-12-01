@@ -189,7 +189,7 @@ main.wide { max-width: none; padding: 0; }
 .list { width: 100%; border-collapse: collapse; }
 .list th, .list td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--panel-edge); }
 .list th { color: var(--muted); font-weight: 700; font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; }
-.list .num { text-align: right; }
+.list .num { text-align: right; white-space: nowrap; }
 
 .sellers { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .seller { background: var(--panel-2); border: 1px solid var(--panel-edge); border-radius: 10px; padding: 12px 14px; }
@@ -324,3 +324,9 @@ a.tag.kind { color: var(--teal); border-color: rgba(76, 211, 182, .45); }
 a.tag.kind:hover { text-decoration: none; background: rgba(76, 211, 182, .12); }
 .faction-key { margin: 0 0 14px; }
 .merchant .panel-pad .faction-key { margin: 10px 0 0; }
+
+/* Phones: a table wider than the screen scrolls on its own instead of pushing the page sideways */
+@media (max-width: 700px) {
+  .list { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .list.all-cols td:nth-child(2), .list.all-cols th:nth-child(2) { display: table-cell; }
+}

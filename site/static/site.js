@@ -11,6 +11,22 @@
     var buttons = bar ? Array.prototype.slice.call(bar.querySelectorAll("button[data-kind]")) : [];
     var counter = document.querySelector('[data-count-for="' + sel + '"]');
     if (bar) bar.hidden = false;
+    // data-remember="key": keep the pressed buttons in this browser, for every list with that key.
+    var remember = bar && bar.getAttribute("data-remember");
+    var storeKey = remember ? "tradebook." + remember : null;
+    if (storeKey) {
+      var saved = "";
+      try { saved = window.localStorage.getItem(storeKey) || ""; } catch (e) { saved = ""; }
+      buttons.forEach(function (b) {
+        if (saved.split(" ").indexOf(b.getAttribute("data-kind")) !== -1) b.setAttribute("aria-pressed", "true");
+      });
+    }
+    function save() {
+      if (!storeKey) return;
+      var pressed = buttons.filter(function (b) { return b.getAttribute("aria-pressed") === "true"; })
+        .map(function (b) { return b.getAttribute("data-kind"); }).join(" ");
+      try { window.localStorage.setItem(storeKey, pressed); } catch (e) { /* private window: not kept */ }
+    }
     function apply() {
       var words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
       var kinds = buttons.filter(function (b) { return b.getAttribute("aria-pressed") === "true"; })
@@ -30,9 +46,11 @@
     buttons.forEach(function (b) {
       b.addEventListener("click", function () {
         b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true");
+        save();
         apply();
       });
     });
+    if (storeKey) apply();
   });
 
   // Search page: words typed (or ?q= from the header box) against window.TB_INDEX

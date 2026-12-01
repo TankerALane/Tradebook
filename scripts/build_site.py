@@ -30,6 +30,7 @@ SIZE_BUDGET = 60 * 1024 * 1024  # bytes; a much bigger site means a bad data exp
 
 QUALITY_NAMES = ["Poor", "Common", "Uncommon", "Rare", "Epic", "Legendary", "Artifact", "Heirloom"]
 WARCRAFTDB = "https://forever.warcraftdb.com/data"
+SITE_URL = "https://tradebook.cc"  # absolute addresses for link previews and the sitemap
 
 # Item icons: loaded straight from Blizzard's own icon server (the one its game data API uses),
 # never copied onto this site. Blizzard's Legal FAQ allows its images on web pages "within certain
@@ -194,14 +195,36 @@ def faction_html(npc_id, factions):
     return '<span class="tag %s" title="%s">%s</span>' % (cls, esc(title), esc(text))
 
 
+def faction_kinds(npc_id, factions):
+    """data-kinds for the faction filter: which factions can use an NPC (confirmed, else likely;
+    neutral and not-yet-known NPCs count for both, so the filter only hides the other faction's)."""
+    f = factions.get(str(npc_id))
+    side = f.get("side") if f else LIKELY.get(str(npc_id))
+    return {"Alliance": "alliance", "Horde": "horde"}.get(side, "alliance horde")
+
+
+def faction_filter(sel, kinds):
+    """Alliance / Horde buttons for the rows matched by sel (kinds: each row's faction_kinds). The
+    choice is remembered in the browser for the other lists."""
+    count = {k: sum(1 for x in kinds if k in x.split()) for k in ("alliance", "horde")}
+    return ('<div class="kind-filter" data-kind-for="%s" data-remember="faction" hidden>'
+            '<span class="muted">My faction:</span>'
+            '<button type="button" data-kind="alliance" aria-pressed="false" title="Hide Horde-only NPCs">Alliance '
+            '<span class="muted">%d</span></button>'
+            '<button type="button" data-kind="horde" aria-pressed="false" title="Hide Alliance-only NPCs">Horde '
+            '<span class="muted">%d</span></button>'
+            '<span class="muted small" data-count-for="%s"></span></div>' % (sel, count["alliance"], count["horde"], sel))
+
+
 class Site:
     def __init__(self, out):
         self.out = out
         self.base = string.Template((SITE / "templates" / "base.html").read_text(encoding="utf-8"))
         self.version, self.date = release_info()
         self.pages = 0
+        self.urls = []  # public addresses, for sitemap.xml
 
-    def write(self, rel, title, body, description="", root=None, wide=False):
+    def write(self, rel, title, body, description="", root=None, wide=False, image=None, listed=True):
         """Write one page at rel (e.g. 'vendor/3413/index.html'); links are relative so the
         site also works opened from disk (root: override, e.g. "/" for the 404 page, which the
         server shows at any address)."""
@@ -209,7 +232,12 @@ class Site:
         if root is None:
             root = "../" * depth if depth else "./"
         body = body.replace("$ROOT$", root)
+        path_url = rel[:-len("index.html")] if rel.endswith("index.html") else rel
+        url = SITE_URL + "/" + path_url
+        if listed:
+            self.urls.append(url)
         page = self.base.substitute(title=esc(title), description=esc(description), root=root, body=body,
+                                    url=esc(url), image=esc(image or SITE_URL + "/static/tradebook-icon.png"),
                                     mainclass="wide" if wide else "",
                                     version=esc(self.version), date=esc(self.date))
         path = self.out / rel
@@ -221,6 +249,21 @@ class Site:
 
 
 CURSEFORGE = "https://www.curseforge.com/projects/1803120"
+
+
+def icon_url(names, item_id, size=56):
+    """The address of an item's icon on Blizzard's server (link previews), or None with icons off."""
+    return ICON_URL % (size, names.icon(item_id)) if SHOW_ICONS else None
+
+
+def write_sitemap(site):
+    """sitemap.xml (every page, dated by the release) and robots.txt pointing at it."""
+    rows = "".join("<url><loc>%s</loc><lastmod>%s</lastmod></url>\n" % (esc(u), site.date) for u in site.urls)
+    (site.out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
+                                          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n%s</urlset>\n'
+                                          % rows, encoding="utf-8", newline="\n")
+    (site.out / "robots.txt").write_text("User-agent: *\nAllow: /\n\nSitemap: %s/sitemap.xml\n" % SITE_URL,
+                                         encoding="utf-8", newline="\n")
 
 
 def where_html(name, loc, names):
@@ -289,24 +332,26 @@ def vendor_page(site, npc_id, v, names, factions):
 
 
 def vendors_index(site, vendors, names, factions):
-    rows = []
+    rows, kinds = [], []
     for npc_id, v in sorted(vendors.items(), key=lambda kv: (kv[1].get("name") or "").lower()):
         loc = v.get("loc") or {}
         zone = names.zone(loc.get("m")) if loc else ""
-        rows.append('<tr data-search="%s"><td><a href="$ROOT$vendor/%s/">%s</a></td><td>%s</td><td>%s</td>'
+        kinds.append(faction_kinds(npc_id, factions))
+        rows.append('<tr data-search="%s" data-kinds="%s"><td><a href="$ROOT$vendor/%s/">%s</a></td><td>%s</td><td>%s</td>'
                     '<td class="num">%d</td></tr>' % (
-                        esc(((v.get("name") or "") + " " + zone).lower()), esc(npc_id), esc(v.get("name") or npc_id),
+                        esc(((v.get("name") or "") + " " + zone).lower()), kinds[-1], esc(npc_id), esc(v.get("name") or npc_id),
                         esc(zone), faction_html(npc_id, factions), len(v.get("items") or {})))
     body = """
 <h1>Vendors</h1>
 <p class="lead">{n} vendors scanned in game by Tradebook players. Type to filter.</p>
 {key}
 <input class="filter" type="search" placeholder="Vendor or zone" aria-label="Filter vendors" data-filter="#vendor-table">
+{ffilter}
 <table class="list" id="vendor-table">
   <thead><tr><th>Vendor</th><th>Zone</th><th>Faction</th><th class="num">Items</th></tr></thead>
   <tbody>{rows}</tbody>
 </table>
-""".format(n=len(vendors), rows="".join(rows), key=FACTION_KEY)
+""".format(n=len(vendors), rows="".join(rows), key=FACTION_KEY, ffilter=faction_filter("#vendor-table", kinds))
     site.write("vendors/index.html", "Vendors", body, "Every vendor in Tradebook's community data.")
 
 
@@ -350,7 +395,9 @@ def item_page(site, item_id, sellers, names, factions, rd=None):
            icon=icon_html(names, item_id, 56),
            n=len(sellers), s="" if len(sellers) == 1 else "s", rows="".join(rows))
     site.write("item/%d/index.html" % item_id, "%s - Where to buy" % iname, body,
-               "Where to buy %s in WoW Forever: vendors, prices and locations." % iname)
+               "Where to buy %s in WoW Forever: %s, with prices and locations." % (
+                   iname, "1 vendor" if len(sellers) == 1 else "%d vendors" % len(sellers)),
+               image=icon_url(names, item_id))
 
 
 def search_index(out, vendors, items_sold, names, trainers=None, rd=None):
@@ -795,16 +842,17 @@ def trainers_index(site, trainers, names, factions):
     by_prof = {}
     for npc_id, t in trainers.items():
         by_prof.setdefault(t.get("skill"), []).append((npc_id, t))
-    sections = []
+    sections, kinds = [], []
     for skill in sorted(by_prof, key=lambda s: PROFESSIONS.get(s, "~")):
         rows = []
         for npc_id, t in sorted(by_prof[skill], key=lambda kv: (kv[1].get("name") or "").lower()):
             _, _, highest, trains_from = trainer_info(t)
             loc = t.get("loc") or {}
             zone = names.zone(loc.get("m")) if loc else ""
-            rows.append('<tr data-search="%s"><td><a href="$ROOT$trainer/%s/">%s</a></td><td>%s</td><td>%s</td>'
-                        '<td>%s</td><td>%s</td></tr>' % (
-                            esc(("%s %s %s" % (t.get("name") or "", zone, PROFESSIONS.get(skill, ""))).lower()),
+            kinds.append(faction_kinds(npc_id, factions))
+            rows.append('<tr data-search="%s" data-kinds="%s"><td><a href="$ROOT$trainer/%s/">%s</a></td>'
+                        '<td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>' % (
+                            esc(("%s %s %s" % (t.get("name") or "", zone, PROFESSIONS.get(skill, ""))).lower()), kinds[-1],
                             esc(npc_id), esc(t.get("name") or npc_id), esc(zone), esc(highest or ""),
                             ("from %d" % trains_from) if trains_from else '<span class="muted">anyone</span>',
                             faction_html(npc_id, factions)))
@@ -819,10 +867,15 @@ def trainers_index(site, trainers, names, factions):
 <p class="lead">{n} profession trainers read in game by Tradebook players. "Up to" is the highest rank a trainer
 teaches; crafting trainers only train you from that rank's skill.</p>
 <p class="jump">{jump}</p>
+<p class="jump"><strong>Where to train:</strong> {train}</p>
 {key}
 <input class="filter" type="search" placeholder="Trainer, zone or profession" aria-label="Filter trainers" data-filter=".list">
+{ffilter}
 {sections}
-""".format(n=len(trainers), jump=jump, sections="".join(sections), key=FACTION_KEY)
+""".format(n=len(trainers), jump=jump, train=" &middot; ".join(
+    '<a href="$ROOT$train/%s/">%s</a>' % (PROF_SLUG[s], esc(PROFESSIONS[s]))
+    for s in sorted(by_prof, key=lambda s: PROFESSIONS.get(s, "~")) if s in PROFESSIONS), sections="".join(sections), key=FACTION_KEY,
+           ffilter=faction_filter(".list", kinds))
     site.write("trainers/index.html", "Trainers", body, "Every profession trainer in Tradebook's community data.")
 
 
@@ -1211,7 +1264,8 @@ def recipe_page(site, rd, rid):
            colors=color_row, makes=makes, reagents=reagent_rows or '<li class="muted">None</li>',
            learn="".join(learn) or '<li class="muted">No source known yet.</li>')
     site.write("recipe/%d/index.html" % rid, "%s - %s recipe" % (name, prof), body,
-               "%s (%s) in WoW Forever: reagents, skill-ups and where to learn it." % (name, prof))
+               "%s (%s) in WoW Forever: reagents, skill-ups and where to learn it." % (name, prof),
+               image=icon_url(rd.names, made) if made else None)
 
 
 def recipes_pages(site, rd):
@@ -1251,7 +1305,8 @@ def recipes_pages(site, rd):
         body = """
 <nav class="crumbs"><a href="$ROOT$recipes/">Recipes</a> &rsaquo; {prof}</nav>
 <h1>{prof}</h1>
-<p class="lead">{n} {prof} recipes in WoW Forever, sorted by the skill needed to learn them.</p>
+<p class="lead">{n} {prof} recipes in WoW Forever, sorted by the skill needed to learn them.
+<a href="$ROOT$train/{slug}/">Where to train {prof}</a>.</p>
 <div class="skill-key">
   <p><strong>Learn</strong> is the {prof} skill you need to learn the recipe.
   <strong>Skill-ups</strong> are the four skill levels where the recipe changes colour, like in the game's
@@ -1269,7 +1324,7 @@ def recipes_pages(site, rd):
 <table class="list" id="recipes"><thead><tr><th>Recipe</th><th class="center col-learn">Learn</th>
 <th class="center col-skill" title="Orange, yellow, green and grey: the skill where the recipe turns each colour">Skill-ups</th><th>Learned from</th></tr></thead>
 <tbody>{rows}</tbody></table>
-""".format(prof=esc(prof), n=len(by_prof[sk]), rows="".join(rows), chips="".join(
+""".format(prof=esc(prof), slug=PROF_SLUG[sk], n=len(by_prof[sk]), rows="".join(rows), chips="".join(
             '<button type="button" data-kind="%s" aria-pressed="false">%s <span class="muted">%d</span></button>' % (
                 k, KIND_TEXT[k], kind_count[k]) for k in ("auto", "trainer", "vendor", "drop", "quest") if kind_count.get(k)))
         site.write("recipes/%s/index.html" % PROF_SLUG[sk], "%s recipes" % prof, body,
@@ -1280,12 +1335,142 @@ def recipes_pages(site, rd):
 <h1>Recipes</h1>
 <p class="lead">Every profession recipe in WoW Forever, with reagents, skill-ups and where to learn it. Names,
 crafted items and reagents come from Forever's own game data.</p>
+<p><a href="$ROOT$limited/">Limited stock</a>: recipes and reagents vendors sell in limited supply, and where.</p>
 <div class="cards">{cards}</div>
 """.format(cards="".join(cards))
     site.write("recipes/index.html", "Recipes", body, "Every profession recipe in WoW Forever.")
     for rid in rd.recipes:
         if rd.skill_line(rid) in PROFESSIONS:
             recipe_page(site, rd, rid)
+
+
+def npc_row(npc_id, npc, names, factions, cells):
+    """A table row for an NPC list: name link, extra cells, zone with /way, faction; filterable."""
+    kind = "trainer" if npc.get("skill") else "vendor"
+    name = npc.get("name") or "NPC %s" % npc_id
+    loc = npc.get("loc") or {}
+    zone = names.zone(loc.get("m")) if loc else ""
+    return ('<tr data-search="%s" data-kinds="%s"><td><a href="$ROOT$%s/%s/">%s</a></td>%s<td>%s</td><td>%s</td></tr>' % (
+        esc(("%s %s" % (name, zone)).lower()), faction_kinds(npc_id, factions), kind, esc(npc_id), esc(name),
+        "".join("<td%s>%s</td>" % c for c in cells),
+        where_html(name, loc, names) or '<span class="muted">Not recorded</span>', faction_html(npc_id, factions)))
+
+
+def train_pages(site, trainers, names, factions):
+    """One "where to train" page per profession: for each rank, the trainers who will teach it to
+    you when you reach its skill (crafting trainers only train from their own highest rank)."""
+    by_prof = {}
+    for npc_id, t in trainers.items():
+        if t.get("skill") in PROFESSIONS:
+            by_prof.setdefault(t["skill"], []).append((npc_id, t))
+    cards = []
+    for skill in sorted(by_prof, key=lambda s: PROFESSIONS[s]):
+        prof = PROFESSIONS[skill]
+        tiered = skill in TIERED
+        groups = {}
+        for npc_id, t in by_prof[skill]:
+            _, ranks, highest, trains_from = trainer_info(t)
+            for s in ranks:
+                # A tiered trainer only trains you from its highest rank's skill, so it is listed
+                # under that rank alone; anyone else trains every rank it knows.
+                if not tiered or s["rank"] == highest:
+                    groups.setdefault(s["rank"], []).append((npc_id, t, s))
+        sections, kinds = [], []
+        for rank in [r for r in RANKS if r in groups]:
+            rows = []
+            first = groups[rank][0][2]
+            need = first["skill"] or RANK_SKILL.get(rank, 0)
+            levels = sorted({s["level"] for _, _, s in groups[rank] if s["level"]})
+            for npc_id, t, s in sorted(groups[rank], key=lambda g: (g[1].get("name") or "").lower()):
+                kinds.append(faction_kinds(npc_id, factions))
+                rows.append(npc_row(npc_id, t, names, factions, [
+                    (' class="num"', money_html(s["cost"]) if s["cost"] else "&ndash;")]))
+            if tiered and rank != "Apprentice":
+                rule = "Learn at %s skill %d%s. These trainers train you from %d; higher-rank trainers won&rsquo;t until you reach their rank." % (
+                    esc(prof), need, (", character level %d" % levels[0]) if levels else "", need)
+            elif need:
+                rule = "Learn at %s skill %d%s." % (esc(prof), need, (", character level %d" % levels[0]) if levels else "")
+            else:
+                rule = "No skill needed%s." % ((": anyone from character level %d" % levels[0]) if levels else "")
+            sections.append('<h2 class="sub" id="%s">%s %s <span class="muted small">(%d)</span></h2><p class="rule">%s</p>'
+                            '<table class="list all-cols"><thead><tr><th>Trainer</th><th class="num">Cost</th><th>Where</th>'
+                            '<th>Faction</th></tr></thead><tbody>%s</tbody></table>' % (
+                                rank.lower(), esc(rank), esc(prof), len(groups[rank]), rule, "".join(rows)))
+        slug = PROF_SLUG[skill]
+        intro = ("Crafting trainers only train you once your skill reaches the highest rank they teach: an Expert "
+                 "trainer won&rsquo;t teach you Journeyman. Each rank below lists the trainers who will."
+                 if tiered else "Every %s trainer trains anyone, so any trainer below teaches each rank it knows." % esc(prof))
+        body = """
+<nav class="crumbs"><a href="$ROOT$trainers/">Trainers</a> &rsaquo; Where to train &rsaquo; {prof}</nav>
+<h1>Where to train {prof}</h1>
+<p class="lead">{intro}</p>
+<p class="jump">{jump} &middot; <a href="$ROOT$recipes/{slug}/">{prof} recipes</a></p>
+{key}
+<input class="filter" type="search" placeholder="Trainer or zone" aria-label="Filter trainers" data-filter=".list">
+{ffilter}
+{sections}
+""".format(prof=esc(prof), intro=intro, slug=slug, key=FACTION_KEY, ffilter=faction_filter(".list", kinds),
+           jump=" &middot; ".join('<a href="#%s">%s</a>' % (r.lower(), esc(r)) for r in RANKS if r in groups),
+           sections="".join(sections))
+        site.write("train/%s/index.html" % slug, "Where to train %s" % prof, body,
+                   "Where to train %s in WoW Forever: every rank, the skill it needs and the trainers who teach it." % prof)
+        cards.append('<a class="card prof-card" href="$ROOT$train/%s/"><h3>%s</h3><p>%d trainers</p></a>' % (
+            slug, esc(prof), len(by_prof[skill])))
+    return '<div class="cards">%s</div>' % "".join(cards)
+
+
+def limited_page(site, rd, names, factions):
+    """Every recipe and crafting reagent a vendor sells in limited supply (they sell out and come
+    back), one row per vendor. Recipes first."""
+    item_recipe = {item: rid for rid, item in rd.recipe_item.items()}
+    entries = []
+    for item_id, sellers in rd.items_sold.items():
+        rid = item_recipe.get(item_id)
+        used = sorted({PROFESSIONS[rd.skill_line(r)] for r in rd.used_in.get(item_id, [])
+                       if rd.skill_line(r) in PROFESSIONS})
+        if not rid and not used:
+            continue
+        for npc_id, v, it in sellers:
+            if it.get("s") is not None and it.get("s") >= 0:
+                entries.append((0 if rid else 1, names.item(item_id)[0], item_id, rid, used, npc_id, v, it))
+    entries.sort(key=lambda e: (e[0], e[1].lower(), (e[6].get("name") or "").lower()))
+    rows, kinds = [], []
+    recipes = len({e[2] for e in entries if e[3]})
+    reagents = len({e[2] for e in entries if not e[3]})
+    for _, iname, item_id, rid, used, npc_id, v, it in entries:
+        if rid:
+            prof = PROFESSIONS.get(rd.skill_line(rid), "")
+            req, _ = rd.required_skill(rid)
+            what = '<a href="$ROOT$recipe/%d/">%s recipe</a>%s' % (
+                rid, esc(prof), (' <span class="muted">(skill %d)</span>' % req) if req else "")
+        else:
+            prof = " ".join(used)
+            what = "%s reagent" % esc(", ".join(used))
+        kinds.append(faction_kinds(npc_id, factions))
+        row = npc_row(npc_id, v, names, factions, [("", what), (' class="num"', item_cost_html(it, names))])
+        quality = names.item(item_id)[1]
+        item_cell = '<td>%s<a class="q%d" href="$ROOT$item/%d/">%s</a></td>' % (
+            icon_html(names, item_id, 18), quality, item_id, esc(iname))
+        head, rest = row.split("<td>", 1)  # the item goes before the vendor
+        head = head.replace('data-search="', 'data-search="%s %s ' % (esc(iname.lower()), esc(prof.lower())), 1)
+        rows.append(head + item_cell + "<td>" + rest)
+    body = """
+<h1>Limited stock</h1>
+<p class="lead">Recipes and crafting reagents that vendors sell in limited supply: a vendor has only a few, they
+sell out and come back after a while. {recipes} recipes and {reagents} reagents, {n} vendor listings, seen in game
+by Tradebook players.</p>
+{key}
+<input class="filter" type="search" placeholder="Item, profession, vendor or zone" aria-label="Filter" data-filter="#limited">
+{ffilter}
+<table class="list all-cols" id="limited"><thead><tr><th>Item</th><th>Vendor</th><th>For</th>
+<th class="num">Price</th><th>Where</th><th>Faction</th></tr></thead>
+<tbody>{rows}</tbody></table>
+""".format(n=len(entries), recipes=recipes, reagents=reagents, key=FACTION_KEY,
+           ffilter=faction_filter("#limited", kinds), rows="".join(rows))
+    site.write("limited/index.html", "Limited stock", body,
+               "Every limited-supply recipe and crafting reagent sold by vendors in WoW Forever, with prices and "
+               "locations.")
+    return len(entries)
 
 
 def about_page(site):
@@ -1396,7 +1581,7 @@ def main():
 <p class="lead">There's no page at this address. It may be an NPC or item Tradebook hasn't seen yet.</p>
 <p class="actions"><a class="button" href="$ROOT$search/">Search vendors and items</a>
 <a class="button ghost" href="$ROOT$">Home</a></p>
-""", root="/")
+""", root="/", listed=False)
     about_page(site)
     changelog_page(site)
     search_page(site)
@@ -1410,9 +1595,12 @@ def main():
     for npc_id, t in trainers.items():
         trainer_page(site, npc_id, t, names, factions, rd)
     recipes_pages(site, rd)
+    train_pages(site, trainers, names, factions)
+    limited_page(site, rd, names, factions)
     disenchant_page(site, names)
     search_index(out, vendors, items_sold, names, trainers, rd)
     gaps_page(site, vendors, trainers, names, factions)
+    write_sitemap(site)
     total = check_output(out)
     print("site: %d pages, %.1f MB, release %s (%s) -> %s" % (site.pages, total / 1048576, site.version, site.date, out))
 
