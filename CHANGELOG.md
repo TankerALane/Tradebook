@@ -17,10 +17,10 @@
 - Wide tables scroll on their own on phones.
 
 ### Data
-- New vendors: Deneb Walker, Narj Deepslice, Gibbert, Bronk Steelrage, Mardrack Greenwell, Vivianna, Logannas, Innkeeper Lyshaerya, Samuel Hawke, Maka and Nawka Wildsong. 785 vendors, 10,952 items.
-- New trainer: Maris Granger (Skinning, Stormwind). 206 trainers, 3,694 services.
-- Disenchanting: 459 disenchants in 19 bands.
-- NPC factions confirmed in game: Christoph Jeffcoat in Tarren Mill (Horde), 43 Stormwind vendors and trainers (Alliance), and 17 more in the Undercity, Thunder Bluff and elsewhere. 80 confirmed.
+- New vendors: Deneb Walker, Narj Deepslice, Gibbert, Bronk Steelrage, Mardrack Greenwell, Vivianna, Logannas, Innkeeper Lyshaerya, Samuel Hawke, Maka, Nawka Wildsong, Hartash, Rikqiz, Katis, Jubahl Corpseseeker, Innkeeper Brianna, Innkeeper Kimlya, Werg Thickblade, Applebough, Archmage Alvareaux, Brammold Deepmine, Iaadaria Bitterwind and Mivin Shadowweave. 797 vendors, 11,184 items.
+- New trainers: Maris Granger (Skinning), Bronk Guzzlegear (Engineering), Matt Johnson (Mining), Ainethil, Kylanna Windwhisper, Sylvanna Forestmoon and Iaadaria Bitterwind (Alchemy) and Alphonse Dumas (Blacksmithing). 213 trainers, 3,856 services.
+- Disenchanting: 477 disenchants in 22 bands.
+- NPC factions confirmed in game: Christoph Jeffcoat in Tarren Mill (Horde), 43 Stormwind vendors and trainers (Alliance), and 20 more in the Undercity, Thunder Bluff and elsewhere. 83 confirmed.
 
 ## v1.14.0
 
