@@ -39,6 +39,7 @@ local PURE_FILES = {
     "Tradebook/Core/VendorDB.lua",
     "Tradebook/Core/Share.lua",
     "Tradebook/Core/Net.lua",
+    "Tradebook/Core/Web.lua",
     "Tradebook/Core/Planner.lua",
     "Tradebook/Debug/FakeData.lua",
 }
@@ -2243,6 +2244,49 @@ test("NPC factions seen in game decide who can use an NPC", function()
     eq(L.NpcSideInfo(12, db), nil, "unknown NPC")
     ns.NpcFactions = saved
     eq(type(ns.NpcFactions), "table", "Data/NpcFactions.lua loaded")
+end)
+
+test("restock notes: sold out, then back in stock", function()
+    local M = ns.Merchants
+    local before = { [10] = { s = 2 }, [11] = { s = -1 } }
+    -- 1000: item 10 missing from the window (sold out); 11 is unlimited and ignored.
+    local log = M.TrackStock(nil, before, { [11] = { s = -1 } }, 1000)
+    eq(log[10].out, 1000, "seen sold out")
+    eq(log[11], nil, "unlimited items aren't tracked")
+    -- 1600: still out (stock 0 counts as out too).
+    log = M.TrackStock(log, {}, { [10] = { s = 0 } }, 1600)
+    eq(log[10].out, 1000, "first seen out kept")
+    eq(log[10].last, 1600)
+    -- 3700: back.
+    log = M.TrackStock(log, {}, { [10] = { s = 1 } }, 3700)
+    eq(log[10].out, nil, "no longer out")
+    eq(log[10].back, 2700, "back within 45 min")
+    eq(log[10].after, 600, "still out after 10 min")
+    eq(log[10].n, 1)
+    -- A window still loading: missing, then there 0.3 s later, isn't a restock.
+    log = M.TrackStock(log, { [10] = { s = 1 } }, {}, 5000)
+    log = M.TrackStock(log, {}, { [10] = { s = 1 } }, 5000.3)
+    eq(log[10].n, 1, "no comeback counted")
+    eq(log[10].back, 2700)
+    eq(M.TrackStock(nil, {}, { [12] = { s = -1 } }, 1), nil, "nothing limited: no log")
+    eq(M.DurationText(2700), "45 min")
+    eq(M.DurationText(9000), "2.5 hours")
+end)
+
+test("website links", function()
+    local Web = ns.Web
+    eq(Web.Encode("Rage Potion's"), "Rage%20Potion%27s")
+    eq(Web.Search(""), "https://tradebook.cc/")
+    eq(Web.Search("Bronze Framework"), "https://tradebook.cc/search/?q=Bronze%20Framework")
+    local npc, v = next(ns.CommunityVendors)
+    local item = next(v.items)
+    eq(Web.Vendor(npc, "x"), "https://tradebook.cc/vendor/" .. npc .. "/")
+    eq(Web.Item(item, "x"), "https://tradebook.cc/item/" .. item .. "/")
+    eq(Web.Item(-5, "Nothing"), "https://tradebook.cc/search/?q=Nothing", "not on the site: search")
+    local trainer = next(ns.CommunityTrainers)
+    eq(Web.Trainer(trainer, "x"), "https://tradebook.cc/trainer/" .. trainer .. "/")
+    local recipe = next(ns.RecipeLevels)
+    eq(Web.Recipe(recipe, "x"), "https://tradebook.cc/recipe/" .. recipe .. "/")
 end)
 
 print(string.format("%d passed, %d failed", passed, failed))

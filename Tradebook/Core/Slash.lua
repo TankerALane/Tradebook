@@ -44,6 +44,15 @@ SlashCmdList.TRADEBOOK = function(msg)
     elseif cmd == "vendors" then
         ns.UI.Show()
         ns.UI.SelectTab("vendors")
+    elseif cmd == "web" then
+        -- An item link: its page; other text: the site's search; nothing: the home page.
+        local itemID = tonumber(rest:match("item:(%d+)"))
+        local name = rest:match("%[(.-)%]") or rest
+        if itemID then
+            ns.Web.Show(ns.Web.Item(itemID, name), name)
+        else
+            ns.Web.Show(ns.Web.Search(rest), rest)
+        end
     elseif cmd == "fake" then
         ns.Fake.Toggle()
     elseif cmd == "shots" then

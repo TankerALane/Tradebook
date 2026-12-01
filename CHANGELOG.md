@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+- **Restock notes for limited-supply items.** Tradebook notices when a limited item you saw at a vendor is sold out (missing from its window) and when it's back, and the vendor's tooltip (Vendors tab, and a recipe's "Learn from" list) shows what you've seen: "Sold out when you last looked (20 min ago)", "Back in stock within 45 min of being seen sold out". From your own visits; nothing is shared.
+- **Links to the Tradebook website.** Right-click an item or vendor in the Vendors tab, or a recipe's icon in the recipe details, for its page on [tradebook.cc](https://tradebook.cc) in a box to copy (the game can't open a browser). `/tb web` with an item link or a name does the same.
+
 ### Changed
 - **Vendors and trainers use the factions seen in game.** When the game has shown an NPC to be the other faction's (from Tradebook players' visits), it's left out of trainer suggestions, a recipe's "Learn from" list and vendor lists, and the Vendors tab marks it hostile, even for NPCs only Tradebook's own scans know about. An NPC a character of your faction has opened is kept even when Questie's database says it's hostile. Only opened by the other faction so far isn't enough to hide an NPC: it may be neutral.
 

@@ -184,6 +184,20 @@ function Details.Create(parent)
     self.output = W.ItemButton(f, 42)
     self.output:SetPoint("TOPLEFT", 2, -2)
     self.output:SetSlotStyle(true)
+    -- Right-click the result: the recipe's page on the Tradebook website, to copy.
+    self.output:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    self.output:HookScript("OnClick", function(_, button)
+        if button == "RightButton" and self.recipeID then
+            local r = ns.db.recipes and ns.db.recipes[self.recipeID]
+            ns.Web.Show(ns.Web.Recipe(self.recipeID, r and r.n), r and r.n)
+        end
+    end)
+    self.output:HookScript("OnEnter", function()
+        if self.recipeID and GameTooltip:IsOwned(self.output) then
+            GameTooltip:AddLine(L.WEB_RIGHT_CLICK, 0.7, 0.7, 0.7)
+            GameTooltip:Show()
+        end
+    end)
     self.title = W.Text(f, "GameFontNormalLarge")
     self.title:SetPoint("TOPLEFT", self.output, "TOPRIGHT", 10, -2)
     self.title:SetPoint("RIGHT", f, "RIGHT", -96, 0)
@@ -877,12 +891,17 @@ function Pane:Refresh()
                 elseif e.limited then
                     kind = L.KIND_VENDOR_LIMITED
                 end
+                local tip = { e.name }
+                if e.sub then tip[#tip + 1] = e.sub end
+                -- Limited supply: the restocks you've seen at this vendor.
+                local item = e.kind == "vendor" and e.limited and ns.Merchants.RecipeItemOf(id)
+                for _, line in ipairs(item and ns.Merchants.RestockLines(e.id, item) or {}) do tip[#tip + 1] = line end
+                tip[#tip + 1] = L.WAYPOINT_TARGET_CLICK
                 self:Add({ indent = 2, text = e.name .. "  " .. W.ColorText(W.GREY, "(" .. kind .. ")"),
                     right = placeText(e),
                     onClick = function() ns.Waypoints.Set(e.areaID, e.x, e.y, e.name) end,
                     target = e.name,
-                    tooltip = e.sub and { e.name, e.sub, L.WAYPOINT_TARGET_CLICK }
-                        or { e.name, L.WAYPOINT_TARGET_CLICK } })
+                    tooltip = tip })
             end
         end
         -- Dropped by: the most likely droppers, with zone and drop chance; click for a waypoint.

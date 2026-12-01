@@ -12,7 +12,9 @@
 --     items = { [itemID] = { n = name, p = gold price, s = stock (-1 unlimited),
 --       c = "currency:3402:60;item:1234:2" token / currency cost } } (everything it sells, last visit),
 --     loc = { m = uiMapID, x, y (0-100), z = zone name, c = continent, wx, wy (world yards) },
---     sides = "A" | "H" | "AH": which factions' characters opened it (both = a neutral NPC) }
+--     sides = "A" | "H" | "AH": which factions' characters opened it (both = a neutral NPC),
+--     group = "A" | "H": the NPC's own faction as the game reported it,
+--     stockLog = restock notes for limited items (Merchants.TrackStock; yours only, not shared) }
 -- Every vendor you open is saved, so the search can find any item a scanned vendor sells.
 -- A limited recipe that's sold out may be missing from the window until it restocks, so a
 -- missing recipe never removes a vendor: it's shown as "not in stock when you visited".
@@ -46,6 +48,92 @@ function Merchants.Merge(entry, name, seen, now, prices)
         if stock >= 0 then entry.limited[recipeID] = true end
     end
     return entry
+end
+
+-- PURE. Restock notes for limited items, from your own visits (entry.stockLog):
+--   [itemID] = { out = when it was first seen sold out (still out), last = when last seen
+--     still out, back = shortest "back in stock within" seen (seconds), n = comebacks seen,
+--     after = longest "still sold out after" seen (seconds) }.
+-- A sold-out limited item isn't in the window at all, so "out" = a limited item that was
+-- there before (or in stock 0) and isn't now. before / items: { [itemID] = { s = stock } }
+-- (before: your last visit, or the community data on a first visit). A comeback under a
+-- minute after being seen out is ignored: that's a window still loading, not a restock.
+local MIN_GAP = 60
+function Merchants.TrackStock(log, before, items, now)
+    log = log or {}
+    local check = {}
+    for itemID, it in pairs(before or {}) do
+        if (it.s or -1) >= 0 then check[itemID] = true end
+    end
+    for itemID, it in pairs(items or {}) do
+        if (it.s or -1) >= 0 then check[itemID] = true end
+    end
+    for itemID, e in pairs(log) do
+        if e.out then check[itemID] = true end
+    end
+    for itemID in pairs(check) do
+        local it = items and items[itemID]
+        local e = log[itemID]
+        if it and (it.s or -1) ~= 0 then
+            if e and e.out then
+                local within = now - e.out
+                if within >= MIN_GAP then
+                    e.back = math.min(e.back or within, within)
+                    e.n = (e.n or 0) + 1
+                    local still = (e.last or e.out) - e.out
+                    if still >= MIN_GAP then e.after = math.max(e.after or 0, still) end
+                end
+                e.out, e.last = nil, nil
+            end
+        else
+            e = e or {}
+            log[itemID] = e
+            e.out = e.out or now
+            e.last = now
+        end
+    end
+    return next(log) and log or nil
+end
+
+-- "45 min" / "2.5 hours" (seconds).
+function Merchants.DurationText(seconds)
+    local L = ns.L
+    if seconds < 5400 then return L.DURATION_MIN:format(math.max(1, math.floor(seconds / 60 + 0.5))) end
+    return L.DURATION_HOURS:format(math.floor(seconds / 360 + 0.5) / 10)
+end
+
+-- Tooltip lines about one limited item's restocks at a vendor, from your visits ({} when none).
+function Merchants.RestockLines(npc, itemID, now)
+    local L = ns.L
+    local v = ns.db and ns.db.vendors and ns.db.vendors[npc]
+    local e = v and v.stockLog and v.stockLog[itemID]
+    local lines = {}
+    if not e then return lines end
+    now = now or GetServerTime()
+    if e.out then
+        lines[#lines + 1] = L.RESTOCK_OUT:format(Merchants.DurationText(math.max(60, now - (e.last or e.out))))
+    end
+    if e.back then
+        local text = L.RESTOCK_BACK:format(Merchants.DurationText(e.back))
+        if (e.n or 0) > 1 then text = text .. " " .. L.RESTOCK_TIMES:format(e.n) end
+        lines[#lines + 1] = text
+    end
+    if e.after and (not e.back or e.after < e.back) then
+        lines[#lines + 1] = L.RESTOCK_AFTER:format(Merchants.DurationText(e.after))
+    end
+    return lines
+end
+
+-- The recipe item that teaches a recipe (Data/RecipeItems.lua, reversed once), or nil.
+local recipeItem
+function Merchants.RecipeItemOf(recipeID)
+    if not recipeItem then
+        recipeItem = {}
+        for itemID, rid in pairs(ns.RecipeItems or {}) do
+            if not recipeItem[rid] then recipeItem[rid] = itemID end
+        end
+    end
+    return recipeItem[recipeID]
 end
 
 -- One item's stock (numAvailable, -1 unlimited), gold price (nil when it costs only tokens or
@@ -126,7 +214,12 @@ local function read()
         end
     end
     ns.db.vendors = ns.db.vendors or {}
-    local entry = Merchants.Merge(ns.db.vendors[id], Compat.Call("UnitName", "npc"), seen, GetServerTime(), prices)
+    -- What it had last time (yours, else the community's): limited items missing now are sold out.
+    local old = ns.db.vendors[id]
+    local community = ns.CommunityVendors and ns.CommunityVendors[id]
+    local oldItems = old and old.items or community and community.items
+    local entry = Merchants.Merge(old, Compat.Call("UnitName", "npc"), seen, GetServerTime(), prices)
+    entry.stockLog = Merchants.TrackStock(entry.stockLog, oldItems, items, GetServerTime())
     entry.items = items
     entry.loc = here() or entry.loc
     -- Which factions have opened it ("A", "H", "AH" = neutral; Share.AddSide).

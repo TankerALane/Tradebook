@@ -89,9 +89,24 @@ local function vendorTooltip(r)
     local confirmed = r.source == "community" or (r.source == "players" and (r.agree or 1) >= 2)
     if r.seenAt and not confirmed then lines[#lines + 1] = L.VENDOR_SEEN_AGO:format(W.Ago(r.seenAt)) end
     if r.stock and r.stock >= 0 then lines[#lines + 1] = L.VENDOR_LIMITED_TIP:format(r.stock) end
+    -- Restocks you've seen (sold out, back within ...): your own visits only.
+    if r.itemID then
+        for _, line in ipairs(ns.Merchants.RestockLines(r.npcID, r.itemID)) do lines[#lines + 1] = line end
+    end
     if r.price and not r.priceSeen then lines[#lines + 1] = L.VENDOR_BASE_PRICE_TIP end
     if r.waypoint then lines[#lines + 1] = L.WAYPOINT_TARGET_CLICK end
+    lines[#lines + 1] = L.WEB_RIGHT_CLICK
     return lines
+end
+
+-- Right-click: the row's page on the Tradebook website, to copy.
+local function webLink(d)
+    if d.kind == "item" then
+        local name = d.name or Compat.ItemInfo(d.itemID)
+        ns.Web.Show(ns.Web.Item(d.itemID, name), name)
+    elseif d.kind == "vendor" then
+        ns.Web.Show(ns.Web.Vendor(d.row.npcID, d.row.name), d.row.name)
+    end
 end
 
 local function createRow(row)
@@ -108,9 +123,12 @@ local function createRow(row)
     row.right = W.Text(row, "GameFontHighlightSmall", "RIGHT")
     row.right:SetPoint("RIGHT", -6, 0)
     row.right:SetWordWrap(false)
-    row:SetScript("OnClick", function(self)
+    row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    row:SetScript("OnClick", function(self, button)
         local d = self.data
-        if d.kind == "item" and IsModifiedClick("CHATLINK") then
+        if button == "RightButton" then
+            webLink(d)
+        elseif d.kind == "item" and IsModifiedClick("CHATLINK") then
             ns.UI.LinkItem(d.itemID)
         elseif d.kind == "item" then
             if not d.best then return end -- no vendors to list
@@ -128,6 +146,7 @@ local function createRow(row)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         if d.kind == "item" then
             GameTooltip:SetItemByID(d.itemID)
+            GameTooltip:AddLine(L.WEB_RIGHT_CLICK, 0.7, 0.7, 0.7)
         elseif d.kind == "vendor" then
             for i, line in ipairs(vendorTooltip(d.row)) do
                 if i == 1 then GameTooltip:SetText(line, 1, 1, 1) else GameTooltip:AddLine(line, 0.7, 0.7, 0.7, true) end
@@ -205,7 +224,8 @@ local function initRow(row, data)
     local r = data.row
     -- Click: waypoint, and target + purple diamond when the vendor is nearby (out of combat).
     if r.name and r.waypoint then
-        ns.TargetButtons.Attach(row, row, r.name, function() setWaypoint(r) end, vendorTooltip(r))
+        ns.TargetButtons.Attach(row, row, r.name, function() setWaypoint(r) end, vendorTooltip(r),
+            function() webLink(data) end)
     end
     row.name:SetText(r.name or ("NPC " .. r.npcID))
     row.name:SetTextColor(1, 1, 1)

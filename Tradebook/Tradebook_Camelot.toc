@@ -63,6 +63,7 @@ Core\Merchants.lua
 Core\VendorDB.lua
 Core\Share.lua
 Core\Net.lua
+Core\Web.lua
 Core\Planner.lua
 Core\Waypoints.lua
 

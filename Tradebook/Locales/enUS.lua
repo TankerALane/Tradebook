@@ -22,6 +22,7 @@ L.HELP_LINES = {
     "/tb chars - open the Characters view",
     "/tb search <text> - who can craft it?",
     "/tb vendors - find any item a vendor sells",
+    "/tb web [item link or name] - a link to it on the Tradebook website (tradebook.cc)",
     "/tb de - what your disenchants gave, by item level band",
     "/tb share - share your vendor and trainer scans with everyone",
     "/tb net - in-game sharing: what was sent and heard (/tb net test: queue 20 test messages)",
@@ -404,6 +405,15 @@ L.PROF_DESC = {
 L.AGO_MINUTES = "%d min ago"
 L.AGO_HOURS = "%d h ago"
 L.AGO_DAYS = "%d days ago"
+L.DURATION_MIN = "%d min"
+L.DURATION_HOURS = "%s hours"
+L.RESTOCK_OUT = "Sold out when you last looked (%s ago)"
+L.RESTOCK_BACK = "Back in stock within %s of being seen sold out"
+L.RESTOCK_TIMES = "(seen %d times)"
+L.RESTOCK_AFTER = "Was still sold out after %s"
+L.WEB_TITLE = "Tradebook website"
+L.WEB_HELP = "Copy this address (Ctrl+C) and open it in your browser:"
+L.WEB_RIGHT_CLICK = "Right-click: link to the Tradebook website"
 
 -- Characters
 L.CHARACTERS = "Characters"

@@ -33,8 +33,8 @@ function VendorDB.AddSaved(items, vendors, source)
             end
             rec.name = rec.name or it.n
             if not rec.vendors[npc] then
-                rec.vendors[npc] = { npcID = npc, name = e.name, source = source, price = it.p, cost = it.c,
-                    stock = it.s, loc = e.loc, seenAt = e.seenAt, priceSeen = it.p ~= nil, agree = e.agree }
+                rec.vendors[npc] = { npcID = npc, itemID = itemID, name = e.name, source = source, price = it.p,
+                    cost = it.c, stock = it.s, loc = e.loc, seenAt = e.seenAt, priceSeen = it.p ~= nil, agree = e.agree }
             end
         end
     end

@@ -43,7 +43,7 @@ read_globals = {
     "InCombatLockdown", "UnitExists", "UnitName", "issecretvalue", "SetRaidTarget", "IsModifiedClick", "IsShiftKeyDown", "LEVEL", "LibStub", "MenuUtil", "NO",
     "NUM_BAG_SLOTS", "NUM_TOTAL_EQUIPPED_BAG_SLOTS", "OTHER", "PanelTemplates_SetNumTabs", "PanelTemplates_SetTab",
     "PanelTemplates_TabResize", "PlaySound", "ProfessionsFrame", "ScrollBoxConstants", "ScrollUtil", "Settings",
-    "SettingsPanel", "ShowProfessionsFrame", "SOUNDKIT", "StaticPopup_Show", "UIParent", "UnitClass",
+    "SettingsPanel", "ShowProfessionsFrame", "SOUNDKIT", "StaticPopup_Show", "StaticPopup_Hide", "UIParent", "UnitClass",
     "UnitFactionGroup", "UnitFullName", "UnitGUID", "UnitLevel", "UnitRace", "YES", "date", "issecretvalue",
     "tinsert", "unpack", "UpdateUIPanelPositions", "hooksecurefunc", "Professions", "CreateVector2D", "UiMapPoint", "Screenshot", "time",
 }
