@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.15.0
 
 ### Added
 - **Restock notes for limited-supply items.** Tradebook notices when a limited item you saw at a vendor is sold out (missing from its window) and when it's back, and the vendor's tooltip (Vendors tab, and a recipe's "Learn from" list) shows what you've seen: "Sold out when you last looked (20 min ago)", "Back in stock within 45 min of being seen sold out". From your own visits; nothing is shared.
