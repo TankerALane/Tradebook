@@ -27,11 +27,13 @@ The profession companion for **World of Warcraft: Forever**. A better Profession
 - **Vendor price vs auction house price**, with the cheaper one marked.
 - **Real skill levels and training costs**, read from Forever's own trainers.
 - Click any vendor, trainer or mob for a waypoint. If it's nearby, it's also targeted and marked.
+- **Only NPCs you can use**: vendors and trainers the game has shown to be the other faction's (seen by Tradebook players in game) are left out of suggestions and marked hostile in the Vendors tab.
 
 ### Vendors tab: a community vendor database
 - Search **any item** and see the **nearest vendors** that sell it, their price (gold, Merchant's Favor or other currency), zone and distance. Items no vendor sells show their **auction price** (with Auctionator and Questie). Filter like the auction house: **level range**, **rarity**, **usable by this character**, item type, zone and more.
 - **Vendor > Auction** (with Auctionator): items listed at the auction house for less than a vendor pays for them, biggest profit first. It checks every item Tradebook and Questie know, not just what vendors sell.
-- Ships with **785 vendors and 206 trainers** scanned in game, from Orgrimmar to Teldrassil, and grows with every update. Search it all outside the game at **[tradebook.cc](https://tradebook.cc)**.
+- **Limited-supply items**: the vendor's tooltip shows how many were left and, from your own visits, when it was sold out and how soon it was back in stock.
+- Ships with **785 vendors and 206 trainers** scanned in game, from Orgrimmar to Teldrassil, and grows with every update. Search it all outside the game at **[tradebook.cc](https://tradebook.cc)**: vendors, trainers, every recipe, where to train each rank and limited-stock items. **Right-click** an item or vendor (or a recipe's icon in the recipe details) for its page on the website, ready to copy.
 - **Built by players**: every vendor and trainer you open is scanned and **shared in game** with other Tradebook users while you play. Log in later and the players online **catch you up** on what was shared in the last week. It runs on a hidden channel (nothing in your chat) and pauses in combat and dungeons. Only NPC data is shared (plus whether an Alliance or Horde character opened the NPC, so neutral vendors can be told apart), never your names or anything else about your characters, and you can turn it off in the settings.
 
 ### A better Professions window
@@ -70,5 +72,5 @@ Tradebook works on its own. These add more when installed:
 ### Notes
 - **WoW Forever only.**
 - Recipe sources are checked against Forever's own game data, QuestieDB (read while you play, nothing copied) and Forever websites. Anything only one source names is marked "(unconfirmed)".
-- Commands: `/tb` opens Tradebook, `/tb help` lists the rest. `/tb share` sends your scans through the [Vendor data form](https://github.com/TankerALane/Tradebook/issues/new?template=vendor-data.yml) if you'd like to help that way too.
+- Commands: `/tb` opens Tradebook, `/tb web <item>` gives its tradebook.cc link, `/tb help` lists the rest. `/tb share` sends your scans through the [Vendor data form](https://github.com/TankerALane/Tradebook/issues/new?template=vendor-data.yml) if you'd like to help that way too.
 - Website: https://tradebook.cc. Free and open source (MIT): https://github.com/TankerALane/Tradebook. Bug reports welcome on GitHub.
