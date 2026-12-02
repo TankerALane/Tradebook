@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Data
+- New vendors: Zeal'aya (Orgrimmar), Lilly (Silverpine Forest), Gregan Brewspewer (Feralas), Bashana Runetotem (Thunder Bluff), Jekyll Flandring (Alterac Mountains) and Qujo (the Hinterlands). 803 vendors, 11,252 items.
+- Disenchanting: 488 disenchants in 23 bands.
+- NPC factions confirmed in game: Kor'jus, Millie Gregorian, Jazzrik and one more Horde vendor. 118 confirmed.
+
 ## v1.15.0
 
 ### Added
