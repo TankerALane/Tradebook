@@ -40,6 +40,7 @@ local PURE_FILES = {
     "Tradebook/Core/Share.lua",
     "Tradebook/Core/Net.lua",
     "Tradebook/Core/Web.lua",
+    "Tradebook/Core/LookUp.lua",
     "Tradebook/Core/Planner.lua",
     "Tradebook/Debug/FakeData.lua",
 }
@@ -2287,6 +2288,19 @@ test("website links", function()
     eq(Web.Trainer(trainer, "x"), "https://tradebook.cc/trainer/" .. trainer .. "/")
     local recipe = next(ns.RecipeLevels)
     eq(Web.Recipe(recipe, "x"), "https://tradebook.cc/recipe/" .. recipe .. "/")
+end)
+
+test("alt+click item lookup", function()
+    local FromLink = ns.LookUp.FromLink
+    local id, name = FromLink("|cffffffff|Hitem:2589::::::::60:::::|h[Linen Cloth]|h|r")
+    eq(id, 2589)
+    eq(name, "Linen Cloth")
+    id, name = FromLink("|cff1eff00|Hitem:10019:0:0:0|h[Dreamfoil Gloves: \"Fine\"]|h|r")
+    eq(id, 10019)
+    eq(name, "Dreamfoil Gloves: \"Fine\"", "brackets and quotes in a name")
+    eq(FromLink("item:765"), 765, "a bare item string")
+    eq(FromLink("|cff71d5ff|Hspell:2259|h[Alchemy]|h|r"), nil, "not an item")
+    eq(FromLink(nil), nil)
 end)
 
 print(string.format("%d passed, %d failed", passed, failed))

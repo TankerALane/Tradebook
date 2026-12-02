@@ -1066,6 +1066,15 @@ function UI.ShowCharacters()
     UI.SelectTab(CHARACTERS)
 end
 
+-- The Vendors tab on one item (Alt+click, Core/LookUp.lua).
+function UI.ShowVendorItem(itemID, name)
+    UI.Create()
+    if not frame:IsShown() then frame:Show() end
+    UI.SelectTab(VENDORS)
+    local view = UI.views.vendors
+    if view and view.ShowItem then view:ShowItem(itemID, name) end
+end
+
 function UI.GlobalSearch(text)
     UI.Create()
     if not frame:IsShown() then frame:Show() end

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- **Alt+click an item to find its vendors.** Alt+click an item in your bags or an item link in chat and Tradebook opens on the Vendors tab with that item first: its nearest vendors and prices, or its auction price if no vendor sells it. Those item tooltips say so ("Alt+click: find vendors"). It's off while the auction house, mailbox or trade window is open, so addons that use Alt+click there (Auctionator, Postal) keep working, and it can be turned off in the options. In combat, the Vendors tab opens when combat ends.
+
 ## v1.15.1
 
 ### Data

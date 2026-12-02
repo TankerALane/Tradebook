@@ -64,6 +64,7 @@ Core\VendorDB.lua
 Core\Share.lua
 Core\Net.lua
 Core\Web.lua
+Core\LookUp.lua
 Core\Planner.lua
 Core\Waypoints.lua
 

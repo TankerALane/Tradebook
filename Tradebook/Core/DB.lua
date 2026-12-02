@@ -49,6 +49,7 @@ DB.DEFAULTS = {
         browse = {}, -- [skillLine] = true: list every recipe of a profession nobody has
         tabLayout = {}, -- tab order and hidden tabs, shared or per character (Core/TabLayout.lua)
         netShare = true, -- share NPC data with other Tradebook users in game (Core/Net.lua)
+        altLookup = true, -- Alt+click an item in bags or chat: its vendors (Core/LookUp.lua)
     },
     characters = {},
     trainers = {}, -- [npcID] = what a trainer teaches, read from its window (Core/Trainers.lua)

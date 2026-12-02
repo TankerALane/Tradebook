@@ -33,6 +33,7 @@ local function onLogin()
     ns.Scanner.Start()
     ns.Takeover.Start()
     ns.Disenchant.Start()
+    ns.LookUp.Start() -- after Disenchant: its tooltip hint goes under the disenchant lines
     if ns.Minimap then ns.Minimap.Start() end
     if ns.Settings then ns.Settings.Start() end
     if ns.Questie then ns.Questie.Start() end

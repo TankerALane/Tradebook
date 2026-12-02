@@ -319,6 +319,7 @@ function View:Build(parent)
     -- Search once typing pauses (SEARCH_DELAY s), not on every key; clearing is at once.
     self.search = W.SearchBox(f, 240, function(text)
         View.text = text
+        View.focus = nil
         if View.searchTimer then View.searchTimer:Cancel() end
         View.searchTimer = nil
         if text == "" then
@@ -367,6 +368,23 @@ function View:Refresh()
     self:RefreshList()
 end
 
+-- Search for one item and show it first, opened (Alt+click, Core/LookUp.lua). Other items
+-- with that name in theirs follow.
+function View:ShowItem(itemID, name)
+    if not self.frame then return end
+    if not name or name == "" then
+        name = C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(itemID)
+    end
+    if View.searchTimer then View.searchTimer:Cancel() end
+    View.searchTimer = nil
+    View.text = name or ""
+    View.focus = itemID
+    self.expanded[itemID] = true
+    self.search:SetText(View.text)
+    self.search:ClearFocus()
+    self:RefreshList()
+end
+
 function View:RefreshList()
     if not self.frame then return end
     local f = filters()
@@ -377,6 +395,14 @@ function View:RefreshList()
         belowSell = f.belowSell and ns.Prices.Available() or nil, limit = 300 }
     local results, zones = ns.VendorDB.Search(opts)
     self.zones = zones
+    if View.focus then
+        for i, item in ipairs(results) do
+            if item.itemID == View.focus then
+                table.insert(results, 1, table.remove(results, i))
+                break
+            end
+        end
+    end
     local rows = {}
     for _, item in ipairs(results) do
         rows[#rows + 1] = { kind = "item", itemID = item.itemID, name = item.name, vendors = item.vendors, best = item.best,

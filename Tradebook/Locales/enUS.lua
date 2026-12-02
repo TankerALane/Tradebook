@@ -414,6 +414,12 @@ L.RESTOCK_AFTER = "Was still sold out after %s"
 L.WEB_TITLE = "Tradebook website"
 L.WEB_HELP = "Copy this address (Ctrl+C) and open it in your browser:"
 L.WEB_RIGHT_CLICK = "Right-click: link to the Tradebook website"
+L.LOOKUP_HINT = "Alt+click: find vendors (Tradebook)"
+L.LOOKUP_COMBAT = "Tradebook opens the Vendors tab when combat ends."
+L.OPT_ALT_LOOKUP = "Alt+click items to find their vendors"
+L.OPT_ALT_LOOKUP_TIP = "Alt+click an item in your bags or an item link in chat to open it in the Vendors tab:"
+    .. " its nearest vendors, or its auction price if no vendor sells it. Off while the auction house,"
+    .. " mailbox or trade window is open, so addons that use Alt+click there keep working."
 
 -- Characters
 L.CHARACTERS = "Characters"
