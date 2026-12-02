@@ -30,3 +30,6 @@ site/.private_words
 
 # Python caches
 __pycache__/
+
+# CurseForge description page (scripts/curseforge_html.py)
+build/

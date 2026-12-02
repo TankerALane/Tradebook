@@ -1,6 +1,8 @@
 # Tradebook — CurseForge description
 
-Keep this up to date as features ship; paste it into the CurseForge project page.
+Keep this up to date as features ship. To paste it into the CurseForge project page, run
+`python -I scripts/curseforge_html.py`: it opens this as a web page with buttons that copy the
+summary and the description with their formatting (CurseForge's editor doesn't read Markdown).
 Every optional addon below must also be listed as an optional dependency on CurseForge.
 
 **Summary** (the one line under the project name):
