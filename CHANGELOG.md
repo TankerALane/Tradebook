@@ -3,9 +3,10 @@
 ## Unreleased
 
 ### Data
-- New vendors: Zeal'aya (Orgrimmar), Lilly (Silverpine Forest), Gregan Brewspewer (Feralas), Bashana Runetotem (Thunder Bluff), Jekyll Flandring (Alterac Mountains) and Qujo (the Hinterlands). 803 vendors, 11,252 items.
-- Disenchanting: 488 disenchants in 23 bands.
-- NPC factions confirmed in game: Kor'jus, Millie Gregorian, Jazzrik and one more Horde vendor. 118 confirmed.
+- New vendors: Zeal'aya (Orgrimmar), Lilly (Silverpine Forest), Gregan Brewspewer (Feralas), Bashana Runetotem (Thunder Bluff), Jekyll Flandring (Alterac Mountains), Qujo (the Hinterlands), Avette Fellwood (Duskwood), Nandar Branson (Hillsbrad Foothills), Narkk and Qixdi Goodstitch (Stranglethorn Vale), Gruna (Burning Steppes), Piter Verance, Dwane Wertle and Bartender Lillian (Dustwallow Marsh), Blizrik Buckshot (Tanaris), Gharash (Swamp of Sorrows) and Meliri (Moonglade). 814 vendors, 11,379 items.
+- New trainers: Georgio Bolero (Tailoring, Stormwind) and Angelique Butler (First Aid, Alterac Mountains). 215 trainers, 3,953 services (more for Jhag and Snang).
+- Disenchanting: 535 disenchants in 24 bands.
+- NPC factions confirmed in game: Kor'jus, Millie Gregorian, Jazzrik and 52 more, mostly Orgrimmar vendors and trainers (Horde). 169 confirmed.
 
 ## v1.15.0
 
