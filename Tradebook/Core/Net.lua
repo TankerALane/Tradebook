@@ -368,7 +368,10 @@ function Net.CleanDisenchant(band, rec)
 end
 
 -- PURE. Keep one player's disenchant totals in heard.de ({ [who] = { at, bands } }): their
--- latest totals replace the older ones; when full, the player heard from longest ago is dropped.
+-- latest totals replace the older ones, band by band, except where the older band has more
+-- disenchants (totals only grow, so fewer means the player reset their Tradebook data: what
+-- they disenchanted before still happened). When full, the player heard from longest ago is
+-- dropped.
 function Net.RecordDisenchants(heard, bands, who, now)
     heard.de = heard.de or {}
     if not heard.de[who] and count(heard.de) >= Net.MAX_DE_PLAYERS then
@@ -377,6 +380,16 @@ function Net.RecordDisenchants(heard, bands, who, now)
             if not at or r.at < at or (r.at == at and k < oldest) then oldest, at = k, r.at end
         end
         heard.de[oldest] = nil
+    end
+    local old = heard.de[who] and heard.de[who].bands
+    if old then
+        local merged = {}
+        for band, rec in pairs(bands) do merged[band] = rec end
+        for band, rec in pairs(old) do
+            local new = merged[band]
+            if not new or (rec.n or 0) > (new.n or 0) then merged[band] = rec end
+        end
+        bands = merged
     end
     heard.de[who] = { at = now, bands = bands }
     return true

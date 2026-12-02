@@ -30,6 +30,7 @@ ns.CommunityDisenchants = {
 [23]={n=4,players=3,mats={[11177]={t=4,q=4,lo=1,hi=1}}},
 [25]={n=16,players=4,mats={[11137]={t=11,q=41,lo=2,hi=5},[11174]={t=5,q=8,lo=1,hi=2}}},
 [29]={n=11,players=3,mats={[11175]={t=2,q=4,lo=2,hi=2},[11176]={t=9,q=12,lo=1,hi=2}}},
+[30]={n=2,players=2,mats={[11175]={t=2,q=4,lo=2,hi=2}}},
 [32]={n=14,players=3,mats={[11176]={t=12,q=41,lo=2,hi=5},[16202]={t=2,q=3,lo=1,hi=2}}},
 [44]={n=12,players=2,mats={[14344]={t=12,q=12,lo=1,hi=1}}},
 [337]={n=4,players=2,mats={[10939]={t=3,q=7,lo=2,hi=3},[10978]={t=1,q=1,lo=1,hi=1}}},

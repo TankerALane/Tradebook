@@ -1451,6 +1451,19 @@ test("disenchant: shared totals are checked before they're kept", function()
     eq(heard.de.p1.bands[4].n, 3, "a player's latest totals replace the older ones")
 end)
 
+test("disenchant: a player who reset their data keeps what they shared before", function()
+    local R = ns.Net.RecordDisenchants
+    local heard = {}
+    R(heard, { [4] = { n = 30 }, [9] = { n = 5 } }, "p1", 100)
+    R(heard, { [4] = { n = 2 }, [12] = { n = 1 } }, "p1", 200) -- after a reset
+    eq(heard.de.p1.bands[4].n, 30, "fewer than before: the older band stays")
+    eq(heard.de.p1.bands[9].n, 5, "a band missing from the new totals stays")
+    eq(heard.de.p1.bands[12].n, 1, "a new band is added")
+    eq(heard.de.p1.at, 200)
+    R(heard, { [4] = { n = 31 } }, "p1", 300)
+    eq(heard.de.p1.bands[4].n, 31, "more than before: the new totals win")
+end)
+
 test("disenchant: other players count for a band once 2+ players reported it", function()
     local D = ns.Disenchant
     local one = { mats = { [10940] = { t = 1, q = 1, lo = 1, hi = 1 } }, n = 1 }

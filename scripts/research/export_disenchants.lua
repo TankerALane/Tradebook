@@ -30,6 +30,23 @@ ns.Net.ForgetMine(db.heard, db.characters)
 
 local combined = ns.Disenchant.Combine(db.disenchants or {}, db.heard and db.heard.de or {})
 
+-- A band never ships with fewer disenchants than the file already has: a player who resets
+-- their Tradebook data sends smaller totals, and the SavedVariables then hold less than before.
+local shipped = {}
+local shippedFile = loadfile("Tradebook/Data/CommunityDisenchants.lua")
+if shippedFile then
+    shippedFile("Tradebook", shipped)
+    local kept = 0
+    for band, rec in pairs(shipped.CommunityDisenchants or {}) do
+        local new = combined[band]
+        if not new or rec.n > new.n then
+            combined[band] = rec
+            kept = kept + 1
+        end
+    end
+    if kept > 0 then io.stderr:write(("kept %d bands from the shipped file (more disenchants there)\n"):format(kept)) end
+end
+
 local bands = {}
 for band in pairs(combined) do bands[#bands + 1] = band end
 table.sort(bands)
