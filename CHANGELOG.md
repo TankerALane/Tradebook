@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.15.1
 
 ### Data
 - New vendors: Zeal'aya (Orgrimmar), Lilly (Silverpine Forest), Gregan Brewspewer (Feralas), Bashana Runetotem (Thunder Bluff), Jekyll Flandring (Alterac Mountains), Qujo (the Hinterlands), Avette Fellwood (Duskwood), Nandar Branson (Hillsbrad Foothills), Narkk and Qixdi Goodstitch (Stranglethorn Vale), Gruna (Burning Steppes), Piter Verance, Dwane Wertle and Bartender Lillian (Dustwallow Marsh), Blizrik Buckshot (Tanaris), Gharash (Swamp of Sorrows) and Meliri (Moonglade). 814 vendors, 11,379 items.
