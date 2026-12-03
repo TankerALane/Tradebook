@@ -12,6 +12,12 @@
 - **Enchant the same item over and over.** Enchanting recipes have an **Enchant onto** line in the recipe details: click it and choose the item once (from your bags or what you wear), and Craft casts straight onto it, with no targeting cursor. Enchanting the same item again replaces its enchant with the same one, so Tradebook answers the game's "Replace enchant?" question for you; a different enchant on the item still asks you. The game needs a click or key press for each enchant, so after each one Craft reads "Next (4 left)": one press per enchant and nothing else (no targeting, no Yes). Or bind a key to **Tradebook: Craft / Next** (Key Bindings, AddOns) and press that instead.
 - **Materials in the mail.** What's waiting in your mailbox (bought at the auction house, or sent by one of your characters) shows next to the reagents as "(Mail: 5)", like the bank: yours, but take it out of the mailbox to craft. What you **buy out at the auction house** counts as soon as the purchase goes through, without opening the mailbox ("In the mail: bought at the auction house"). Mail you send to one of your **own** characters shows on that character straight away ("In the mail from Thornick"); mail to anyone else is never counted. Cash on delivery mail shows apart ("Mail, COD") and isn't counted until you pay for it. The shopping list and leveling plan count mail too.
 
+### Data
+- New vendors: Kimberly Hiett and Bartender Wental (Redridge Mountains), Hurklor, Fargon Mortalak and Jansen Underwood (Stranglethorn Vale), Ogunaro Wolfrunner (Orgrimmar), Hal McAllister (Hillsbrad Foothills), Loorana (Feralas), Elizabeth Ross and Debbi Moore (Alterac Mountains). 825 vendors, 11,485 items.
+- New trainers: Kali Healtouch (Herbalism, Loch Modan), Bengus Deepforge (Blacksmithing, Ironforge), Drakk Stonehand (Leatherworking, the Hinterlands) and Edward Egan (Herbalism, Alterac Mountains), and Pikkle's full Mining list. 220 trainers, 4,140 services.
+- Disenchanting: 539 disenchants in 25 bands.
+- NPC factions confirmed in game: 80 more. 256 confirmed.
+
 ## v1.16.0
 
 ### Added
