@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.17.0
 
 ### Added
 - **Profession cooldowns.** Transmutes, Mooncloth and the Salt Shaker: when each of your characters' cooldowns is ready again.
