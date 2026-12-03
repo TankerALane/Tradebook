@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- **Pins to recipe quests.** A recipe you get from a quest ("Quest: Recipe of the Kaldorei") is now clickable in the recipe details: it shows where the quest starts and sets a waypoint to the nearest quest giver. Needs Questie.
+
+### Fixed
+- Some profession trainers' windows were never read (Slagg, Cooking; Buzzek Bracketswing, Engineering), so recipes they don't teach still listed them as "Trainer, unconfirmed". Tradebook now reads every trainer window and keeps it when it lists profession training. Open those trainers once more to update.
+
 ## v1.17.0
 
 ### Added

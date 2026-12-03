@@ -63,9 +63,24 @@ end
 local FILTERS = { "available", "unavailable", "used" }
 local reading = false
 
-local function read()
+-- A note of the last few trainer windows read (TradebookDB.trainerCheck, local only, never
+-- sent): whether the game called it a profession trainer, how many services it listed, and the
+-- profession found. To see why a trainer wasn't kept.
+local function note(id, name, tradeskill, services, skill, kept)
+    local log = ns.db.trainerCheck or {}
+    ns.db.trainerCheck = log
+    log[#log + 1] = { npc = id, name = name, at = GetServerTime(), tradeskill = tradeskill and true or false,
+        services = services, skill = skill, kept = kept }
+    while #log > 20 do table.remove(log, 1) end
+end
+
+-- Reads every trainer window. Profession trainers are kept by what they list (a service in a
+-- profession's skill line, or needing a profession's skill), not by IsTradeskillTrainer: that
+-- said no for some profession trainers (Slagg, Cooking; Buzzek Bracketswing, Engineering), so
+-- their windows were never kept. Class and weapon trainers list no profession and are skipped.
+-- An empty list is read again once a second later (the list can arrive after the window).
+local function read(retried)
     if reading or ns.fake then return end
-    if not Compat.Call("IsTradeskillTrainer") then return end
     local id = npcID()
     if not id then return end
     reading = true
@@ -84,6 +99,7 @@ local function read()
             local rank = Trainers.ParseRank(name)
             local line = Compat.Call("GetTrainerServiceSkillLine", i)
             entry.skill = entry.skill or Trainers.SkillLineFor(line)
+                or Trainers.SkillLineFor(type(skillName) == "string" and skillName or nil)
             entry.services[#entry.services + 1] = table.concat({ tostring(name), tostring(subText or ""),
                 tostring(serviceType or ""), tostring(reqLevel or ""), tostring(skillName or "") .. " "
                 .. tostring(skillRank or ""), tostring(cost or ""), isProfession and "prof" or "" }, "|")
@@ -96,6 +112,15 @@ local function read()
         if not saved[f] then Compat.Call("SetTrainerServiceTypeFilter", f, false) end
     end
     reading = false
+    local tradeskill = Compat.Call("IsTradeskillTrainer")
+    if #entry.services == 0 and not retried then
+        C_Timer.After(1, function() read(true) end)
+        return
+    end
+    -- Kept: it lists a profession, or the game calls it a profession trainer (as before).
+    local kept = entry.skill ~= nil or (tradeskill and #entry.services > 0)
+    note(id, entry.name, tradeskill, #entry.services, entry.skill, kept)
+    if not kept then return end
     entry.loc = ns.Merchants and ns.Merchants.Here() or nil
     ns.db.trainers = ns.db.trainers or {}
     -- Which factions have opened it, kept across reads ("A", "H", "AH" = neutral; Share.AddSide).
@@ -290,5 +315,5 @@ function Trainers.Start()
         if t.services then t.ranks = Trainers.RanksFromServices(t.services) end
     end
     Trainers.Invalidate()
-    ns.On("TRAINER_SHOW", function() C_Timer.After(0.2, read) end)
+    ns.On("TRAINER_SHOW", function() C_Timer.After(0.2, function() read() end) end)
 end

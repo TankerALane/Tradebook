@@ -162,7 +162,7 @@ function Sources.Get(recipeID, resolve, opts)
     end
     for _, q in ipairs(s.q or {}) do
         local name = resolve.quest and resolve.quest(q)
-        out[#out + 1] = { text = L.SOURCE_QUEST .. ": " .. (name or ("#" .. q)) }
+        out[#out + 1] = { text = L.SOURCE_QUEST .. ": " .. (name or ("#" .. q)), quest = q }
     end
     for _, item in ipairs(s.c or {}) do
         local name = resolve.item and resolve.item(item)

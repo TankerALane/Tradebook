@@ -1040,7 +1040,17 @@ function Pane:Refresh()
         }, { noVendors = near ~= nil })
         if sources then
             for _, s in ipairs(sources) do
-                self:Add({ indent = 1, text = s.text, right = s.right, color = s.grey and W.GREY or nil })
+                -- A quest: click for a waypoint to its nearest quest giver (QuestieDB).
+                local q = s.quest and ns.Questie.QuestInfo(s.quest, Compat.Call("UnitFactionGroup", "player"))
+                local giver = q and q.givers[1]
+                if giver then
+                    self:Add({ indent = 1, text = s.text, right = placeText(giver),
+                        onClick = function() ns.Waypoints.Set(giver.areaID, giver.x, giver.y, giver.name) end,
+                        target = giver.name,
+                        tooltip = { s.text, L.QUEST_GIVER:format(giver.name), L.WAYPOINT_TARGET_CLICK } })
+                else
+                    self:Add({ indent = 1, text = s.text, right = s.right, color = s.grey and W.GREY or nil })
+                end
             end
             if borrowed then
                 self:Add({ indent = 1, text = checked and L.SOURCE_PARTLY_CHECKED or L.SOURCE_UNCONFIRMED,
