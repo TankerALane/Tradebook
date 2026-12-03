@@ -166,6 +166,28 @@ function Recipes.Search(db, query, opts)
 end
 
 -- All cached recipe IDs of a profession, sorted by name.
+-- PURE. The equipment slots a classic enchant goes on, from its name ("Enchant Bracer - ...",
+-- "Enchant 2H Weapon - ..."): { [INVTYPE_...] = true }, or nil (not an enchant onto gear).
+local ENCHANT_SLOTS = {
+    { "2H Weapon", { INVTYPE_2HWEAPON = true } },
+    { "Weapon", { INVTYPE_WEAPON = true, INVTYPE_WEAPONMAINHAND = true, INVTYPE_WEAPONOFFHAND = true,
+        INVTYPE_2HWEAPON = true } },
+    { "Bracer", { INVTYPE_WRIST = true } },
+    { "Chest", { INVTYPE_CHEST = true, INVTYPE_ROBE = true } },
+    { "Boots", { INVTYPE_FEET = true } },
+    { "Gloves", { INVTYPE_HAND = true } },
+    { "Cloak", { INVTYPE_CLOAK = true } },
+    { "Shield", { INVTYPE_SHIELD = true } },
+}
+function Recipes.EnchantSlots(name)
+    local part = type(name) == "string" and name:match("^Enchant (.-) %- ")
+    if not part then return nil end
+    for _, e in ipairs(ENCHANT_SLOTS) do
+        if part == e[1] then return e[2] end
+    end
+    return nil
+end
+
 function Recipes.ForProfession(db, skillLineID, showExtras)
     local out = {}
     for id, r in pairs(db.recipes) do

@@ -534,6 +534,13 @@ function Details.ElsewhereText(item)
     return out
 end
 
+-- "In the mail from Thornick" / "In the mail: bought at the auction house".
+function Details.MailFromText(key)
+    if key == ns.Mail.AH then return L.MAIL_FROM_AH end
+    local ch = ns.db.characters[key]
+    return ch and L.MAIL_FROM:format(W.ClassName(ch)) or nil
+end
+
 -- Enchants you know: the item to enchant, chosen here once, so Craft casts straight onto it
 -- (and repeats on it). Click: the items it can go on.
 function Pane:AddEnchantTarget(id)
@@ -608,8 +615,8 @@ function Pane:ReagentTooltip(c, name, item)
         lines[#lines + 1] = (item.bank + item.account > 0) and L.BANK_FETCH or L.MAIL_FETCH
     end
     for _, f in ipairs(ns.Mail.From(c, item.itemID)) do
-        local ch = ns.db.characters[f.key]
-        lines[#lines + 1] = L.MAIL_FROM:format((ch and W.ClassName(ch) or f.key)) .. ": " .. f.count
+        local text = Details.MailFromText(f.key)
+        if text then lines[#lines + 1] = text .. ": " .. f.count end
     end
     if (item.cod or 0) > 0 then lines[#lines + 1] = W.ColorText(W.GREY, L.MAIL_COD_TIP) end
     local vendors = ns.VendorDB.ItemVendors(item.itemID, 5)
@@ -869,8 +876,8 @@ function Pane:Refresh()
         -- Sent by one of your characters: "In the mail from Thornick".
         if not enough and (item.mail or 0) > 0 then
             local from = ns.Mail.From(c, item.itemID)[1]
-            local ch = from and ns.db.characters[from.key]
-            if ch then self:Add({ indent = 1, text = L.MAIL_FROM:format(W.ClassName(ch)), color = W.GREY }) end
+            local text = from and Details.MailFromText(from.key)
+            if text then self:Add({ indent = 1, text = text, color = W.GREY }) end
         end
         if self.expanded[key] then
             -- Made by (crafted) first, then where to get it (vendors, drops, nodes).

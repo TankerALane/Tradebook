@@ -157,6 +157,7 @@ L.BANK_FETCH = "In the bank. Fetch it first (Forever can't craft from the bank).
 L.IN_MAIL = "Mail: %d"
 L.IN_MAIL_COD = "Mail, COD: %d"
 L.MAIL_FROM = "In the mail from %s"
+L.MAIL_FROM_AH = "In the mail: bought at the auction house"
 L.MAIL_FETCH = "In the mail. Take it out of the mailbox to craft with it."
 L.MAIL_COD_TIP = "Cash on delivery: not yours until you pay for it."
 L.MADE_BY = "Made by %s"

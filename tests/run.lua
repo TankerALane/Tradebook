@@ -2420,5 +2420,31 @@ test("mail: only your own characters, COD apart", function()
     eq(b.mailAt, NOW)
 end)
 
+test("mail: auction house purchases", function()
+    local nsx = loadAddon()
+    local db, _, b = fixture(nsx)
+    local Mail = nsx.Mail
+    Mail.AddSent(b, { [2589] = 20 }, false, Mail.AH)
+    eq(nsx.Reagents.Have(db, b, 2589).mail, 20, "counted as soon as it's bought")
+    eq(Mail.From(b, 2589)[1].key, Mail.AH)
+    Mail.SetInbox(db, b, { { sender = "Auction House", ah = true, cod = false, items = { [2589] = 20 } } }, NOW)
+    eq(b.mail[2589], 20, "the mailbox read doesn't count it twice")
+    eq(b.mailFrom[2589][Mail.AH], 20)
+    Mail.SetInbox(db, b, {}, NOW + 60)
+    eq(nsx.Reagents.Have(db, b, 2589).mail, 0, "taken out of the mailbox")
+end)
+
+test("enchant slots from the recipe name", function()
+    local nsx = loadAddon()
+    local S = nsx.Recipes.EnchantSlots
+    eq(S("Enchant Bracer - Inferior Stamina").INVTYPE_WRIST, true)
+    eq(S("Enchant 2H Weapon - Lesser Intellect").INVTYPE_2HWEAPON, true)
+    eq(S("Enchant 2H Weapon - Lesser Intellect").INVTYPE_WEAPON, nil, "not one-handers")
+    eq(S("Enchant Weapon - Minor Beastslayer").INVTYPE_WEAPONMAINHAND, true)
+    eq(S("Enchant Chest - Minor Health").INVTYPE_ROBE, true)
+    eq(S("Runed Copper Rod"), nil)
+    eq(S(nil), nil)
+end)
+
 print(string.format("%d passed, %d failed", passed, failed))
 if failed > 0 then os.exit(1) end

@@ -65,16 +65,19 @@ end
 local ENCHANTING = 333
 local targets = {} -- [recipeID] = item GUID (this session)
 
--- Is this recipe an enchant (cast onto an item)?
+-- The game's own enchant recipe type (CraftEnchant takes a target item), else nil.
+local function modernEnchant(recipeID)
+    local schematic = Compat.Call("C_TradeSkillUI.GetRecipeSchematic", recipeID, false)
+    local enchantType = Enum and Enum.TradeskillRecipeType and Enum.TradeskillRecipeType.Enchant
+    return type(schematic) == "table" and enchantType ~= nil and schematic.recipeType == enchantType
+end
+
+-- Is this recipe an enchant (cast onto an item)? Forever's are mostly classic ones: an
+-- Enchanting recipe that makes no item.
 function Crafting.IsEnchant(recipeID)
     local r = recipeID and ns.db.recipes[recipeID]
     if not r then return false end
-    local schematic = Compat.Call("C_TradeSkillUI.GetRecipeSchematic", recipeID, false)
-    local enchantType = Enum and Enum.TradeskillRecipeType and Enum.TradeskillRecipeType.Enchant
-    if type(schematic) == "table" and enchantType and schematic.recipeType ~= nil then
-        return schematic.recipeType == enchantType
-    end
-    return r.s == ENCHANTING and not r.o
+    return (r.s == ENCHANTING and not r.o) or modernEnchant(recipeID)
 end
 
 local function itemOf(guid)
@@ -83,19 +86,48 @@ local function itemOf(guid)
     return loc
 end
 
--- The items this enchant can go on (bags and equipped): { { guid, link, icon } }.
+local function describe(loc, guid)
+    return { guid = guid, link = Compat.Call("C_Item.GetItemLink", loc),
+        icon = Compat.Call("C_Item.GetItemIcon", loc), equipped = loc:IsEquipmentSlot() }
+end
+
+-- Can this item take the enchant? The game's answer for its own enchant recipes; for classic
+-- ones, by the slot in the recipe's name ("Enchant Bracer" goes on wrists).
+local function fits(recipeID, guid, itemID, slots, modern)
+    if modern then return Compat.Call("C_TradeSkillUI.IsEnchantTargetValid", recipeID, guid) == true end
+    if not slots then return false end
+    local _, _, _, equipLoc = Compat.Call("C_Item.GetItemInfoInstant", itemID)
+    return equipLoc ~= nil and slots[equipLoc] == true
+end
+
+-- The items this enchant can go on (bags first, then what you wear): { { guid, link, icon, equipped } }.
 function Crafting.EnchantTargets(recipeID)
     local out = {}
-    local guids = Compat.Call("C_TradeSkillUI.GetEnchantItems", recipeID)
-    for _, guid in ipairs(type(guids) == "table" and guids or {}) do
-        local loc = itemOf(guid)
-        if loc then
-            out[#out + 1] = { guid = guid, link = Compat.Call("C_Item.GetItemLink", loc),
-                icon = Compat.Call("C_Item.GetItemIcon", loc), equipped = loc.IsEquipmentSlot and loc:IsEquipmentSlot() }
+    local modern = modernEnchant(recipeID)
+    local guids = modern and Compat.Call("C_TradeSkillUI.GetEnchantItems", recipeID)
+    if type(guids) == "table" and #guids > 0 then
+        for _, guid in ipairs(guids) do
+            local loc = itemOf(guid)
+            if loc then out[#out + 1] = describe(loc, guid) end
         end
+    else
+        local r = ns.db.recipes[recipeID]
+        local slots = ns.Recipes.EnchantSlots(r and r.n)
+        local function try(loc)
+            if not Compat.Call("C_Item.DoesItemExist", loc) then return end
+            local guid = Compat.Call("C_Item.GetItemGUID", loc)
+            local itemID = Compat.Call("C_Item.GetItemID", loc)
+            if guid and itemID and fits(recipeID, guid, itemID, slots, modern) then out[#out + 1] = describe(loc, guid) end
+        end
+        for bag = 0, NUM_BAG_SLOTS or 4 do
+            for slot = 1, Compat.Call("C_Container.GetContainerNumSlots", bag) or 0 do
+                try(ItemLocation:CreateFromBagAndSlot(bag, slot))
+            end
+        end
+        for slot = 1, 18 do try(ItemLocation:CreateFromEquipmentSlot(slot)) end
     end
     table.sort(out, function(a, b)
-        if (a.equipped or false) ~= (b.equipped or false) then return not a.equipped end -- bags first
+        if a.equipped ~= b.equipped then return not a.equipped end -- bags first
         return tostring(a.link) < tostring(b.link)
     end)
     return out
@@ -105,7 +137,7 @@ function Crafting.SetEnchantTarget(recipeID, guid)
     targets[recipeID] = guid
 end
 
--- The chosen item, if it's still there and the enchant can go on it: guid, link, icon.
+-- The chosen item, if it's still there: guid, link, icon.
 function Crafting.EnchantTarget(recipeID)
     local guid = targets[recipeID]
     local loc = itemOf(guid)
@@ -113,17 +145,28 @@ function Crafting.EnchantTarget(recipeID)
         targets[recipeID] = nil
         return nil
     end
-    local valid = Compat.Call("C_TradeSkillUI.IsEnchantTargetValid", recipeID, guid)
-    if valid == false then return nil end
     return guid, Compat.Call("C_Item.GetItemLink", loc), Compat.Call("C_Item.GetItemIcon", loc)
 end
 
--- One cast (or a batch the game may repeat) onto the chosen item.
+-- One cast onto the chosen item (from a click). The game's own enchant recipes take the item
+-- (and may repeat the batch); a classic one gives the targeting cursor, which is pointed at the
+-- item the way clicking it would (the item in your bags, or on your character).
 local function castEnchant(recipeID, times)
-    local guid = Crafting.EnchantTarget(recipeID)
-    local loc = itemOf(guid)
+    local loc = itemOf(targets[recipeID])
     if not loc then return false end
-    Compat.Call("C_TradeSkillUI.CraftEnchant", recipeID, times, nil, loc)
+    if modernEnchant(recipeID) then
+        Compat.Call("C_TradeSkillUI.CraftEnchant", recipeID, times, nil, loc)
+    else
+        Compat.Call("C_TradeSkillUI.CraftRecipe", recipeID, 1)
+    end
+    if Compat.Call("SpellIsTargeting") then
+        if loc:IsEquipmentSlot() then
+            Compat.Call("PickupInventoryItem", loc:GetEquipmentSlot())
+        else
+            Compat.Call("C_Container.PickupContainerItem", loc:GetBagAndSlot())
+        end
+        if Compat.Call("SpellIsTargeting") then Compat.Call("SpellStopTargeting") end
+    end
     return true
 end
 

@@ -2,13 +2,16 @@
 -- Materials waiting in your characters' mailboxes: bought on the auction house, or sent by one
 -- of your own characters. Shown as "(mail)", like the bank: yours, but take it out to craft.
 --   * A character's mailbox is read when it opens the mailbox (everything in the inbox).
+--   * What you buy out at the auction house is added as soon as the purchase goes through (it
+--     goes to the mailbox), without waiting for you to open the mailbox.
 --   * Mail you send to one of your OTHER characters (one Tradebook knows) is added to that
 --     character as soon as it's sent, so your alchemist shows the herbs your herbalist just
 --     mailed. Mail to anyone else (a friend, a guildmate) is never counted.
 --   * Cash on delivery (COD) mail is kept apart: it isn't yours until you pay for it.
 --
 -- Saved per character: c.mail = { [itemID] = count }, c.mailCOD = { [itemID] = count },
--- c.mailFrom = { [itemID] = { [characterKey] = count } } (only your own characters as senders),
+-- c.mailFrom = { [itemID] = { [characterKey or Mail.AH] = count } } (your own characters, and
+-- the auction house),
 -- c.mailAt = when the mailbox was last read.
 -- Everything above Mail.Start is PURE (tests/run.lua).
 
@@ -16,6 +19,8 @@ local _, ns = ...
 
 local Mail = {}
 ns.Mail = Mail
+
+Mail.AH = "ah" -- mailFrom's key for auction house purchases
 
 local function norm(s) return (tostring(s or ""):lower():gsub("[%s%-']", "")) end
 
@@ -54,12 +59,13 @@ function Mail.AddSent(c, items, cod, fromKey)
     end
 end
 
--- PURE. A whole inbox read: { { sender, cod = bool, items = { [itemID] = count } } } replaces
--- what was saved. Senders resolve to your own characters with Mail.Resolve.
+-- PURE. A whole inbox read: { { sender, cod = bool, ah = bool, items = { [itemID] = count } } }
+-- replaces what was saved (mail you sent or bought since is in it by now, or already taken out).
+-- Senders resolve to your own characters with Mail.Resolve; ah: an auction house purchase.
 function Mail.SetInbox(db, c, mails, now)
     c.mail, c.mailCOD, c.mailFrom = {}, {}, {}
     for _, m in ipairs(mails) do
-        local from = (not m.cod) and Mail.Resolve(db, c.key, m.sender) or nil
+        local from = (not m.cod) and (m.ah and Mail.AH or Mail.Resolve(db, c.key, m.sender)) or nil
         Mail.AddSent(c, m.items, m.cod, from)
     end
     c.mailAt = now
@@ -91,7 +97,8 @@ local function readInbox()
     for i = 1, (Compat.Call("GetInboxNumItems") or 0) do
         local _, _, sender, _, _, codAmount, _, itemCount = Compat.Call("GetInboxHeaderInfo", i)
         if (itemCount or 0) > 0 then
-            local m = { sender = sender, cod = (codAmount or 0) > 0, items = {} }
+            local invoice = Compat.Call("GetInboxInvoiceInfo", i)
+            local m = { sender = sender, cod = (codAmount or 0) > 0, ah = invoice == "buyer", items = {} }
             for j = 1, ATTACHMENTS_MAX_RECEIVE or 16 do
                 local _, itemID, _, count = Compat.Call("GetInboxItem", i, j)
                 if itemID then m.items[itemID] = (m.items[itemID] or 0) + (count or 1) end
@@ -120,7 +127,49 @@ local function onSend(recipient)
     if any then pending = { to = to, items = items, cod = (Compat.Call("GetSendMailCOD") or 0) > 0 } end
 end
 
+-- Auction house buyouts: what's being bought, added to this character's mail once it goes through.
+local buying = {}      -- [auctionID] = { itemID, count }
+local buyingCommodity  -- { itemID, count }
+
+local function bought(itemID, count)
+    if not (ns.char and itemID and count and count > 0) or ns.fake then return end
+    Mail.AddSent(ns.char, { [itemID] = count }, false, Mail.AH)
+    ns.Debug("bought at auction", itemID, count)
+    ns.Fire("ITEMS_UPDATED")
+end
+
+local function watchAuctionHouse()
+    local AH = C_AuctionHouse
+    if type(AH) ~= "table" then return end
+    if type(AH.PlaceBid) == "function" then
+        hooksecurefunc(AH, "PlaceBid", function(auctionID, amount)
+            local info = Compat.Call("C_AuctionHouse.GetAuctionInfoByID", auctionID)
+            local itemID = type(info) == "table" and info.itemKey and info.itemKey.itemID
+            if itemID and info.buyoutAmount and amount and amount >= info.buyoutAmount then
+                buying[auctionID] = { itemID = itemID, count = info.quantity or 1 }
+            end
+        end)
+    end
+    if type(AH.ConfirmCommoditiesPurchase) == "function" then
+        hooksecurefunc(AH, "ConfirmCommoditiesPurchase", function(itemID, count)
+            buyingCommodity = { itemID = itemID, count = count }
+        end)
+    end
+    ns.On("AUCTION_HOUSE_PURCHASE_COMPLETED", function(_, auctionID)
+        local b = buying[auctionID]
+        buying[auctionID] = nil
+        if b then bought(b.itemID, b.count) end
+    end)
+    ns.On("COMMODITY_PURCHASE_SUCCEEDED", function()
+        local b = buyingCommodity
+        buyingCommodity = nil
+        if b then bought(b.itemID, b.count) end
+    end)
+    ns.On("COMMODITY_PURCHASE_FAILED", function() buyingCommodity = nil end)
+end
+
 function Mail.Start()
+    watchAuctionHouse()
     if type(SendMail) == "function" then hooksecurefunc("SendMail", onSend) end
     ns.On("MAIL_SEND_SUCCESS", function()
         local p = pending
