@@ -304,6 +304,7 @@ function Details.Create(parent)
         C_Timer.After(0.2, function() self:Refresh() end)
     end)
     ns.Listen("CRAFT_PROGRESS", function(recipeID, left, stopped)
+        if recipeID == self.recipeID then self:RefreshCraft() end -- "Next (n left)" for enchants
         if recipeID ~= self.recipeID or self.qtyDetached then return end
         -- Done: back to 1. Stopped early: what's left, to carry on with Craft.
         self:SetQuantity(left > 0 and left or 1)
@@ -531,6 +532,44 @@ function Details.ElsewhereText(item)
     if (item.mail or 0) > 0 then out = out .. W.ColorText(W.GOLD, "(" .. L.IN_MAIL:format(item.mail) .. ") ") end
     if (item.cod or 0) > 0 then out = out .. W.ColorText(W.GREY, "(" .. L.IN_MAIL_COD:format(item.cod) .. ") ") end
     return out
+end
+
+-- Enchants you know: the item to enchant, chosen here once, so Craft casts straight onto it
+-- (and repeats on it). Click: the items it can go on.
+function Pane:AddEnchantTarget(id)
+    local mine = ns.char and ns.char.professions[ns.db.recipes[id].s]
+    if self.charKey ~= ns.charKey or not (mine and mine.recipes and mine.recipes[id]) then return end
+    if not ns.Crafting.IsEnchant(id) then return end
+    local _, link, icon = ns.Crafting.EnchantTarget(id)
+    local pane = self
+    local function choose(owner)
+        local list = ns.Crafting.EnchantTargets(id)
+        MenuUtil.CreateContextMenu(owner, function(_, root)
+            root:CreateTitle(L.ENCHANT_ONTO)
+            if #list == 0 then root:CreateTitle(L.ENCHANT_NO_TARGETS) end
+            for _, t in ipairs(list) do
+                local text = (t.icon and ("|T" .. t.icon .. ":14|t ") or "") .. (t.link or "?")
+                if t.equipped then text = text .. W.ColorText(W.GREY, "  " .. L.ENCHANT_EQUIPPED) end
+                root:CreateButton(text, function()
+                    ns.Crafting.SetEnchantTarget(id, t.guid)
+                    pane:Refresh()
+                end)
+            end
+            if link then
+                root:CreateButton(L.ENCHANT_CLEAR, function()
+                    ns.Crafting.SetEnchantTarget(id, nil)
+                    pane:Refresh()
+                end)
+            end
+        end)
+    end
+    self:Add({ text = L.ENCHANT_ONTO, font = "GameFontNormal", color = W.GOLD })
+    self:Add({ indent = 1,
+        text = link and ((icon and ("|T" .. icon .. ":16|t ") or "") .. link) or W.ColorText(W.GREY, L.ENCHANT_CHOOSE),
+        right = W.ColorText(W.GREY, L.ENCHANT_CHANGE),
+        onClick = function(row) choose(row) end,
+        tooltip = { L.ENCHANT_ONTO, L.ENCHANT_TIP } })
+    self:Gap()
 end
 
 -- Cooldown section: for a recipe with a cooldown, each of your characters who knows it: ready,
@@ -782,6 +821,8 @@ function Pane:Refresh()
     self.favBtn.tex:SetDesaturated(not ns.db.favorites[id])
     self.pinBtn:Show()
     self.pinBtn:SetText(ns.db.pinned[id] and L.UNPIN or L.PIN)
+
+    self:AddEnchantTarget(id)
 
     -- Who can craft this.
     local who = Recipes.KnownBy(ns.db, id)
@@ -1076,10 +1117,16 @@ function Pane:RefreshCraft()
     local closed = state == "closed"
     local r = ns.db.recipes[id]
     local prof = r and ns.Professions.Get(r.s)
-    self.craft:SetText(closed and prof and L.OPEN_PROFESSION:format(L[prof.name] or prof.name) or L.CRAFT)
+    local batch = ns.Crafting.Batch()
+    local waiting = batch and batch.waiting and batch.recipeID == id
+    if waiting then
+        self.craft:SetText(L.ENCHANT_NEXT:format(batch.left))
+    else
+        self.craft:SetText(closed and prof and L.OPEN_PROFESSION:format(L[prof.name] or prof.name) or L.CRAFT)
+    end
     self.craft:SetWidth(math.max(80, self.craft:GetFontString():GetStringWidth() + 26))
     self:LayoutButtons()
-    self.craft:SetEnabled(ok or (closed and not InCombatLockdown()))
+    self.craft:SetEnabled(ok or waiting or (closed and not InCombatLockdown()))
     self.craftAll:SetEnabled(ok and max > 0)
     self.defaultBtn:SetEnabled(ns.Crafting.CanOpenInDefault(id))
     self.qty:SetEnabled(state ~= "notlearned" and state ~= "other")

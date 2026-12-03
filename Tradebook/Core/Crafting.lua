@@ -3,6 +3,13 @@
 --   * CraftRecipe only works from a click (hardware event); timers are blocked.
 --   * It silently does nothing unless that recipe's profession is open.
 -- So: one CraftRecipe call per click, and the UI only enables Craft when State() says so.
+--
+-- Enchants onto an item you chose in Tradebook (Crafting.SetEnchantTarget): Craft casts straight
+-- onto it (C_TradeSkillUI.CraftEnchant, no targeting cursor), asking the game for the whole
+-- batch. While the batch runs, the game's "Replace enchant?" question is answered Yes when the
+-- item's enchant is the same one (leveling: Enchant Bracer over and over); a different enchant
+-- still asks you. If the game stops after one, the batch waits for your next click
+-- (batch.waiting: the Craft button reads "Next (n left)"): one click per enchant, nothing else.
 
 local _, ns = ...
 local Compat, L = ns.Compat, ns.L
@@ -51,12 +58,96 @@ function Crafting.State(recipeID)
     return "ok", count
 end
 
+---------------------------------------------------------------------------
+-- Enchanting onto a chosen item
+---------------------------------------------------------------------------
+
+local ENCHANTING = 333
+local targets = {} -- [recipeID] = item GUID (this session)
+
+-- Is this recipe an enchant (cast onto an item)?
+function Crafting.IsEnchant(recipeID)
+    local r = recipeID and ns.db.recipes[recipeID]
+    if not r then return false end
+    local schematic = Compat.Call("C_TradeSkillUI.GetRecipeSchematic", recipeID, false)
+    local enchantType = Enum and Enum.TradeskillRecipeType and Enum.TradeskillRecipeType.Enchant
+    if type(schematic) == "table" and enchantType and schematic.recipeType ~= nil then
+        return schematic.recipeType == enchantType
+    end
+    return r.s == ENCHANTING and not r.o
+end
+
+local function itemOf(guid)
+    local loc = guid and Compat.Call("C_Item.GetItemLocation", guid)
+    if not (loc and Compat.Call("C_Item.DoesItemExist", loc)) then return nil end
+    return loc
+end
+
+-- The items this enchant can go on (bags and equipped): { { guid, link, icon } }.
+function Crafting.EnchantTargets(recipeID)
+    local out = {}
+    local guids = Compat.Call("C_TradeSkillUI.GetEnchantItems", recipeID)
+    for _, guid in ipairs(type(guids) == "table" and guids or {}) do
+        local loc = itemOf(guid)
+        if loc then
+            out[#out + 1] = { guid = guid, link = Compat.Call("C_Item.GetItemLink", loc),
+                icon = Compat.Call("C_Item.GetItemIcon", loc), equipped = loc.IsEquipmentSlot and loc:IsEquipmentSlot() }
+        end
+    end
+    table.sort(out, function(a, b)
+        if (a.equipped or false) ~= (b.equipped or false) then return not a.equipped end -- bags first
+        return tostring(a.link) < tostring(b.link)
+    end)
+    return out
+end
+
+function Crafting.SetEnchantTarget(recipeID, guid)
+    targets[recipeID] = guid
+end
+
+-- The chosen item, if it's still there and the enchant can go on it: guid, link, icon.
+function Crafting.EnchantTarget(recipeID)
+    local guid = targets[recipeID]
+    local loc = itemOf(guid)
+    if not loc then
+        targets[recipeID] = nil
+        return nil
+    end
+    local valid = Compat.Call("C_TradeSkillUI.IsEnchantTargetValid", recipeID, guid)
+    if valid == false then return nil end
+    return guid, Compat.Call("C_Item.GetItemLink", loc), Compat.Call("C_Item.GetItemIcon", loc)
+end
+
+-- One cast (or a batch the game may repeat) onto the chosen item.
+local function castEnchant(recipeID, times)
+    local guid = Crafting.EnchantTarget(recipeID)
+    local loc = itemOf(guid)
+    if not loc then return false end
+    Compat.Call("C_TradeSkillUI.CraftEnchant", recipeID, times, nil, loc)
+    return true
+end
+
 -- Must be called directly from a button's OnClick.
 function Crafting.Craft(recipeID, times)
     if ns.fake then return false end -- /tb fake: never craft
+    local b = Crafting.batch
+    if b and b.waiting and b.recipeID == recipeID then
+        -- An enchant batch waiting for the next click.
+        if not castEnchant(recipeID, 1) then return false end
+        b.waiting = false
+        ns.Fire("CRAFT_PROGRESS", recipeID, b.left, false)
+        return true, b.left
+    end
     local state, max = Crafting.State(recipeID)
     if state ~= "ok" then return false end
     times = math.max(1, math.min(tonumber(times) or 1, max))
+    if Crafting.IsEnchant(recipeID) and Crafting.EnchantTarget(recipeID) then
+        if not castEnchant(recipeID, times) then return false end
+        ns.Debug("enchant", recipeID, times)
+        Crafting.batch = { recipeID = recipeID, left = times, enchant = true }
+        ns.Fire("CRAFT_PROGRESS", recipeID, times, false)
+        return true, times
+    end
     Compat.Call("C_TradeSkillUI.CraftRecipe", recipeID, times)
     ns.Debug("craft", recipeID, times)
     Crafting.batch = { recipeID = recipeID, left = times }
@@ -79,8 +170,28 @@ local function onSucceeded(_, unit, _, spellID)
     local b = Crafting.batch
     if unit ~= "player" or not b or spellID ~= b.recipeID then return end
     b.left = b.left - 1
+    b.casting = false
     if b.left <= 0 then Crafting.batch = nil end
     ns.Fire("CRAFT_PROGRESS", b.recipeID, math.max(0, b.left), false)
+    -- An enchant batch: if the game doesn't start the next one by itself, wait for a click.
+    if b.enchant and b.left > 0 then
+        C_Timer.After(1.5, function()
+            if Crafting.batch == b and not b.casting and not b.waiting then
+                b.waiting = true
+                ns.Fire("CRAFT_PROGRESS", b.recipeID, b.left, false)
+            end
+        end)
+    end
+end
+
+local function onStart(_, unit, _, spellID)
+    local b = Crafting.batch
+    if unit ~= "player" or not b or spellID ~= b.recipeID then return end
+    b.casting = true
+    if b.waiting then
+        b.waiting = false
+        ns.Fire("CRAFT_PROGRESS", b.recipeID, b.left, false)
+    end
 end
 
 local function onStopped(_, unit, _, spellID)
@@ -90,7 +201,18 @@ local function onStopped(_, unit, _, spellID)
     ns.Fire("CRAFT_PROGRESS", b.recipeID, b.left, true)
 end
 
+-- "Replace <enchant> with <enchant>?" during a Tradebook enchant batch: Yes when it's the same
+-- enchant (only replacing it with itself). Anything else is left for you to answer.
+local function onReplaceEnchant(_, existing, replacement)
+    local b = Crafting.batch
+    if not (b and b.enchant) or not existing or existing ~= replacement then return end
+    Compat.Call("C_Item.ReplaceEnchant")
+    C_Timer.After(0, function() StaticPopup_Hide("REPLACE_ENCHANT") end)
+end
+
 ns.On("UNIT_SPELLCAST_SUCCEEDED", onSucceeded)
+ns.On("UNIT_SPELLCAST_START", onStart)
+ns.On("REPLACE_ENCHANT", onReplaceEnchant)
 ns.On("UNIT_SPELLCAST_INTERRUPTED", onStopped)
 ns.On("UNIT_SPELLCAST_FAILED", onStopped)
 

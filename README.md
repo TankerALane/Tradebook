@@ -8,7 +8,7 @@ A profession companion for **World of Warcraft: Forever**.
 
 - A profession window laid out like the modern Professions window (recipe list on the left, details on the right). It replaces the default window, with a one-click switch back to the default UI.
 - A bottom tab for every Forever profession, plus a **Camp** tab for campsite recipes.
-- Crafting from Tradebook for the character you're logged into: Craft, quantity, Craft All.
+- Crafting from Tradebook for the character you're logged into: Craft, quantity, Craft All. Enchants go straight onto an item you choose, again and again, with "Replace enchant?" answered when it's the same enchant.
 - Every character's professions, skill levels and known recipes saved account-wide, with a fast **"Who can craft this?"** search.
 - Reagent counts from bags, bank and mail (including mail you send to your own characters), missing-reagent highlights, an expandable reagent tree with the nearest vendors for each material, and shopping lists split into vendor and auction house.
 - A **leveling plan**: a sure way to a profession's skill cap (orange recipes, cheapest first), with materials, cost and a shopping list.
