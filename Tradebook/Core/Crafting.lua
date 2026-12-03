@@ -151,11 +151,37 @@ end
 -- One cast onto the chosen item (from a click). The game's own enchant recipes take the item
 -- (and may repeat the batch); a classic one gives the targeting cursor, which is pointed at the
 -- item the way clicking it would (the item in your bags, or on your character).
+-- How enchants are cast, learned this session (a failed try isn't kept, so an update to the
+-- game is picked up next time):
+--   nil       not known yet: try "whole", and see whether a cast starts;
+--   "whole"   CraftEnchant with the item and the whole quantity: the game repeats it, like Craft All;
+--   "single"  that did nothing: one cast per click (the targeting cursor pointed at the item).
+local sessionMode
+local function enchantMode()
+    if type(C_TradeSkillUI) ~= "table" or type(C_TradeSkillUI.CraftEnchant) ~= "function" then return "single" end
+    return sessionMode
+end
+
 local function castEnchant(recipeID, times)
     local loc = itemOf(targets[recipeID])
     if not loc then return false end
-    if modernEnchant(recipeID) then
+    local mode = enchantMode()
+    if mode ~= "single" or modernEnchant(recipeID) then
         Compat.Call("C_TradeSkillUI.CraftEnchant", recipeID, times, nil, loc)
+        local b = Crafting.batch
+        if mode == nil and b then
+            -- First try: if no cast starts, this client can't; fall back to one per click.
+            b.trying = true
+            C_Timer.After(1.5, function()
+                if Crafting.batch ~= b or not b.trying then return end
+                b.trying = false
+                if Compat.Call("SpellIsTargeting") then Compat.Call("SpellStopTargeting") end
+                sessionMode = "single"
+                b.waiting = true
+                ns.Print(L.ENCHANT_SINGLE)
+                ns.Fire("CRAFT_PROGRESS", b.recipeID, b.left, false)
+            end)
+        end
     else
         Compat.Call("C_TradeSkillUI.CraftRecipe", recipeID, 1)
     end
@@ -238,6 +264,10 @@ local function onStart(_, unit, _, spellID)
     local b = Crafting.batch
     if unit ~= "player" or not b or spellID ~= b.recipeID then return end
     b.casting = true
+    if b.trying then
+        b.trying = false
+        sessionMode = "whole"
+    end
     if b.waiting then
         b.waiting = false
         ns.Fire("CRAFT_PROGRESS", b.recipeID, b.left, false)
