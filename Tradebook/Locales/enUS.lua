@@ -180,6 +180,8 @@ L.ENCHANT_TIP = "Craft casts the enchant straight onto this item, as many times 
     .. " Enchanting the same item again replaces its enchant with the same one, so Tradebook answers"
     .. " the game's \"Replace enchant?\" question for you. A different enchant on the item still asks you."
 L.ENCHANT_NEXT = "Next (%d left)"
+BINDING_HEADER_TRADEBOOK = "Tradebook"
+BINDING_NAME_TRADEBOOK_CRAFT = "Craft / Next (the recipe shown)"
 L.PIN = "Pin"
 L.UNPIN = "Unpin"
 L.UNPIN_TIP = "Pinned (click to unpin)"

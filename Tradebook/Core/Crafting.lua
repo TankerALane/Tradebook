@@ -176,8 +176,11 @@ function Crafting.Craft(recipeID, times)
     local b = Crafting.batch
     if b and b.waiting and b.recipeID == recipeID then
         -- An enchant batch waiting for the next click.
-        if not castEnchant(recipeID, 1) then return false end
         b.waiting = false
+        if not castEnchant(recipeID, 1) then
+            b.waiting = true
+            return false
+        end
         ns.Fire("CRAFT_PROGRESS", recipeID, b.left, false)
         return true, b.left
     end
@@ -185,9 +188,13 @@ function Crafting.Craft(recipeID, times)
     if state ~= "ok" then return false end
     times = math.max(1, math.min(tonumber(times) or 1, max))
     if Crafting.IsEnchant(recipeID) and Crafting.EnchantTarget(recipeID) then
-        if not castEnchant(recipeID, times) then return false end
-        ns.Debug("enchant", recipeID, times)
+        -- The batch first: the game asks "Replace enchant?" during the cast itself.
         Crafting.batch = { recipeID = recipeID, left = times, enchant = true }
+        if not castEnchant(recipeID, times) then
+            Crafting.batch = nil
+            return false
+        end
+        ns.Debug("enchant", recipeID, times)
         ns.Fire("CRAFT_PROGRESS", recipeID, times, false)
         return true, times
     end
@@ -246,12 +253,52 @@ end
 
 -- "Replace <enchant> with <enchant>?" during a Tradebook enchant batch: Yes when it's the same
 -- enchant (only replacing it with itself). Anything else is left for you to answer.
+local function same(a, b)
+    local function norm(s) return (tostring(s or ""):lower():gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("%s+", " ")) end
+    return a ~= nil and norm(a) ~= "" and norm(a) == norm(b)
+end
+
+-- What happened the last few times the game asked (saved for checking it in game; never sent).
+local function note(e)
+    if not ns.db then return end
+    ns.db.enchantCheck = ns.db.enchantCheck or {}
+    table.insert(ns.db.enchantCheck, 1, e)
+    while #ns.db.enchantCheck > 8 do table.remove(ns.db.enchantCheck) end
+end
+
 local function onReplaceEnchant(_, existing, replacement)
     local b = Crafting.batch
-    if not (b and b.enchant) or not existing or existing ~= replacement then return end
-    Compat.Call("C_Item.ReplaceEnchant")
+    local e = { at = GetServerTime(), existing = existing, replacement = replacement,
+        batch = (b and b.enchant) and true or false }
+    note(e)
+    if not e.batch or not same(existing, replacement) then return end
+    -- The game's own Yes (C_Item.ReplaceEnchant; ReplaceEnchant on older clients).
+    local fn = (C_Item and C_Item.ReplaceEnchant) or _G.ReplaceEnchant
+    if type(fn) ~= "function" then
+        e.result = "no API"
+        return
+    end
+    local ok, err = pcall(fn)
+    e.result = ok and "yes" or tostring(err)
     C_Timer.After(0, function() StaticPopup_Hide("REPLACE_ENCHANT") end)
 end
+
+ns.On("ADDON_ACTION_BLOCKED", function(_, addon, fn)
+    if addon == "Tradebook" then note({ at = GetServerTime(), blocked = tostring(fn) }) end
+end)
+ns.On("ADDON_ACTION_FORBIDDEN", function(_, addon, fn)
+    if addon == "Tradebook" then note({ at = GetServerTime(), forbidden = tostring(fn) }) end
+end)
+
+-- The "Tradebook: Craft / Next" key binding (Bindings.xml): the Craft button of the recipe
+-- shown, so a key press does what clicking it does.
+function Crafting.KeyPress()
+    local view = ns.UI and ns.UI.views and ns.UI.views.profession
+    local pane = view and view.details
+    local button = pane and pane.craft
+    if button and button:IsVisible() and button:IsEnabled() then button:Click() end
+end
+Tradebook_CraftKey = Crafting.KeyPress
 
 ns.On("UNIT_SPELLCAST_SUCCEEDED", onSucceeded)
 ns.On("UNIT_SPELLCAST_START", onStart)

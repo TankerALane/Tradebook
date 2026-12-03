@@ -31,6 +31,9 @@ globals = {
     "SLASH_TRADEBOOKDEV1",
     "StaticPopupDialogs",
     "UISpecialFrames",
+    "Tradebook_CraftKey", -- Bindings.xml
+    "BINDING_HEADER_TRADEBOOK",
+    "BINDING_NAME_TRADEBOOK_CRAFT",
 }
 
 -- WoW API used (read-only)
