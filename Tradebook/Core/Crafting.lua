@@ -296,21 +296,28 @@ local function note(e)
     while #ns.db.enchantCheck > 8 do table.remove(ns.db.enchantCheck) end
 end
 
-local function onReplaceEnchant(_, existing, replacement)
+-- REPLACE_ENCHANT (an enchant cast onto an item) and REPLACE_TRADESKILL_ENCHANT (CraftEnchant,
+-- from the profession) ask the same question; each has its own popup and its own Yes.
+local ANSWERS = {
+    REPLACE_ENCHANT = { popup = "REPLACE_ENCHANT", api = "ReplaceEnchant" },
+    REPLACE_TRADESKILL_ENCHANT = { popup = "REPLACE_TRADESKILL_ENCHANT", api = "ReplaceTradeskillEnchant" },
+}
+
+local function onReplaceEnchant(event, existing, replacement)
     local b = Crafting.batch
-    local e = { at = GetServerTime(), existing = existing, replacement = replacement,
+    local e = { at = GetServerTime(), event = event, existing = existing, replacement = replacement,
         batch = (b and b.enchant) and true or false }
     note(e)
     if not e.batch or not same(existing, replacement) then return end
-    -- The game's own Yes (C_Item.ReplaceEnchant; ReplaceEnchant on older clients).
-    local fn = (C_Item and C_Item.ReplaceEnchant) or _G.ReplaceEnchant
+    local answer = ANSWERS[event]
+    local fn = (C_Item and C_Item[answer.api]) or _G[answer.api]
     if type(fn) ~= "function" then
         e.result = "no API"
         return
     end
     local ok, err = pcall(fn)
     e.result = ok and "yes" or tostring(err)
-    C_Timer.After(0, function() StaticPopup_Hide("REPLACE_ENCHANT") end)
+    C_Timer.After(0, function() StaticPopup_Hide(answer.popup) end)
 end
 
 ns.On("ADDON_ACTION_BLOCKED", function(_, addon, fn)
@@ -333,6 +340,7 @@ Tradebook_CraftKey = Crafting.KeyPress
 ns.On("UNIT_SPELLCAST_SUCCEEDED", onSucceeded)
 ns.On("UNIT_SPELLCAST_START", onStart)
 ns.On("REPLACE_ENCHANT", onReplaceEnchant)
+ns.On("REPLACE_TRADESKILL_ENCHANT", onReplaceEnchant)
 ns.On("UNIT_SPELLCAST_INTERRUPTED", onStopped)
 ns.On("UNIT_SPELLCAST_FAILED", onStopped)
 
