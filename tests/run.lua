@@ -1558,10 +1558,33 @@ test("dev: heard notifications say what came in, marking new NPCs", function()
     eq(lines[1], "Another player (#1):")
     assert(text:find("2 vendors: Mahu (27 items), |cff40ff40NEW|r Tukk (12 items, Orgrimmar)", 1, true), text)
     assert(text:find("1 trainer: |cff40ff40NEW|r Tarn (Leatherworking, 17 services)", 1, true), text)
-    assert(text:find("2 confirmed again: Keena, Mahu", 1, true), text)
+    assert(text:find("2 confirmed (2 players): Keena, Mahu", 1, true), text)
     assert(text:find("Disenchants, 2 bands: green armor 5-15: 1 (Strange Dust x1); "
         .. "|cff40ff40NEW|r |cffffd100DIFFERS|r green weapon 21-25: 2 (Greater Magic Essence x1-2)", 1, true), text)
     eq(TradebookDev.HeardLines("x", { vendors = {}, trainers = {}, confirmed = {}, deBands = {} }, ctx), nil)
+    -- Alerts: only NEW (nobody reported it before) and the 1 -> 2 confirmation, each once.
+    do
+        local alerted = {}
+        local agree = { [12027] = 1, [11084] = 2, [3005] = 3 }
+        local function agreeOf(_, npc) return agree[npc] end
+        local h = { vendors = { [12027] = { name = "Tukk" }, [3005] = { name = "Mahu" } },
+            trainers = { [11084] = { name = "Tarn" } },
+            confirmed = { ["vendor:2821"] = { kind = "vendor", npc = 2821 } }, deBands = { [7] = {} } }
+        local a = TradebookDev.Alerts(h, ctx, agreeOf, alerted)
+        eq(a.vendors[12027].name, "Tukk")
+        eq(a.vendors[3005], nil) -- already in the data: not new, extra confirmations not shown
+        eq(a.trainers[11084], nil)
+        eq(a.confirmed["trainer:11084"].name, "Tarn")
+        eq(a.confirmed["vendor:2821"], nil)
+        eq(next(a.deBands), nil)
+        local again = TradebookDev.Alerts(h, ctx, agreeOf, alerted)
+        eq(next(again.vendors), nil)
+        eq(next(again.confirmed), nil)
+        agree[12027] = 2
+        eq(TradebookDev.Alerts(h, ctx, agreeOf, alerted).confirmed["vendor:12027"].name, "Tukk")
+        agree[12027] = 3
+        eq(next(TradebookDev.Alerts(h, ctx, agreeOf, alerted).confirmed), nil)
+    end
     eq(TradebookDev.HeardKinds({ vendors = { 1, 2 }, trainers = {}, confirmed = {}, deBands = { [7] = {} } }, 1, 0, 1),
         "2 vendors (1 new), disenchants for 1 band (1 new)")
     -- What Tradebook reports it kept from a share text.

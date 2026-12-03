@@ -13,8 +13,9 @@
 -- Heard notifications: when Tradebook keeps data another player shared in game (its NET_HEARD
 -- message, Core/Net.lua), a few seconds of it from one player become one notification: lines in
 -- the heard window (its own window, opens by itself; /tbdev heard, /tbdev heard auto; copies in
--- chat when "Also in chat" is ticked), a message in the middle of the screen and a sound. Vendors and trainers not in your
--- scans or the community data are marked NEW. /tbdev notify turns the alerts off and on (the
+-- chat when "Also in chat" is ticked), a message in the middle of the screen and a sound. Only
+-- two things are shown (Dev.Alerts): vendors/trainers nobody had reported (NEW), and the moment one
+-- reaches 2 players (Confirmed). Everything else is still kept and logged, just not shown. /tbdev notify turns the alerts off and on (the
 -- window opening, chat, message and sound); the lines are still written to the heard window. Players are
 -- shown by character name when this addon saw them send (startNameWatcher), otherwise by number
 -- this session (Tradebook itself keeps hashes, never names).
@@ -891,8 +892,8 @@ function Dev.HeardLines(label, h, ctx)
         lines[#lines + 1] = ("  %d %s: %s"):format(#trainers, #trainers == 1 and "trainer" or "trainers", joinList(trainers))
     end
     local confirmed = {}
-    for _, c in pairs(h.confirmed or {}) do confirmed[#confirmed + 1] = ctx.npcName(c.kind, c.npc) end
-    if #confirmed > 0 then lines[#lines + 1] = ("  %d confirmed again: %s"):format(#confirmed, joinList(confirmed)) end
+    for _, c in pairs(h.confirmed or {}) do confirmed[#confirmed + 1] = c.name or ctx.npcName(c.kind, c.npc) end
+    if #confirmed > 0 then lines[#lines + 1] = ("  %d confirmed (2 players): %s"):format(#confirmed, joinList(confirmed)) end
     local bands = {}
     for band in pairs(h.deBands or {}) do bands[#bands + 1] = band end
     table.sort(bands)
@@ -928,10 +929,37 @@ function Dev.HeardKinds(h, newVendors, newTrainers, newBands)
     local function new(n) return (n or 0) > 0 and (" (" .. n .. " new)") or "" end
     if v > 0 then kinds[#kinds + 1] = v .. (v == 1 and " vendor" or " vendors") .. new(newVendors) end
     if t > 0 then kinds[#kinds + 1] = t .. (t == 1 and " trainer" or " trainers") .. new(newTrainers) end
-    if c > 0 then kinds[#kinds + 1] = c .. " confirmations" end
+    if c > 0 then kinds[#kinds + 1] = c .. " confirmed" end
     local b = size(h.deBands)
     if b > 0 then kinds[#kinds + 1] = "disenchants for " .. b .. (b == 1 and " band" or " bands") .. new(newBands) end
     return table.concat(kinds, ", ")
+end
+
+-- PURE. Only what to alert about from one player's data (h, as in Dev.HeardLines): vendors and
+-- trainers nobody had reported before (NEW), and ones that just reached 2 players agreeing
+-- (Confirmed, the 1 -> 2 step only). More reports, 3rd+ confirmations, re-scans of NPCs already
+-- in the data and disenchants aren't alerted; Tradebook and the log still keep all of it.
+-- agreeOf(kind, npc) -> players agreeing now. alerted: { ["new:vendor:123"] = true,
+-- ["confirmed:vendor:123"] = true } (TradebookDevDB.alerted), updated so each alert shows once.
+function Dev.Alerts(h, ctx, agreeOf, alerted)
+    local out = { vendors = {}, trainers = {}, confirmed = {}, deBands = {} }
+    for _, kind in ipairs({ "vendor", "trainer" }) do
+        for npc, e in pairs(h[kind .. "s"] or {}) do
+            local key = kind .. ":" .. npc
+            if ctx.isNew(kind, npc) then
+                if (agreeOf(kind, npc) or 1) >= 2 then
+                    if not alerted["confirmed:" .. key] then
+                        out.confirmed[key] = { kind = kind, npc = npc, name = e.name }
+                    end
+                    alerted["confirmed:" .. key], alerted["new:" .. key] = true, true
+                elseif not alerted["new:" .. key] then
+                    out[kind .. "s"][npc] = e
+                    alerted["new:" .. key] = true
+                end
+            end
+        end
+    end
+    return out
 end
 
 local function isNew(kind, npc)
@@ -939,6 +967,12 @@ local function isNew(kind, npc)
         return not ((ns.db.vendors and ns.db.vendors[npc]) or (ns.CommunityVendors and ns.CommunityVendors[npc]))
     end
     return not ((ns.db.trainers and ns.db.trainers[npc]) or (ns.CommunityTrainers and ns.CommunityTrainers[npc]))
+end
+
+-- Players agreeing on a heard NPC now (Net.Best), 0 when nobody reported it.
+local function agreeOf(kind, npc)
+    local heard = kind == "vendor" and ns.Net.HeardVendors() or ns.Net.HeardTrainers()
+    return heard[npc] and heard[npc].agree or 0
 end
 
 local QUALITY = { [2] = "green", [3] = "blue", [4] = "purple" }
@@ -1209,10 +1243,18 @@ local function addHeard(lines)
     while #log > MAX_HEARD_LINES do table.remove(log, 1) end
 end
 
+-- Only NEW vendors/trainers and the 1 -> 2 confirmations (Dev.Alerts) are shown; the rest is
+-- still logged (logHeard) and kept by Tradebook.
 -- The heard window's lines and the since-import totals; unless quiet (/tbdev notify off), also
 -- the window opening by itself, chat (when chosen), the message in the middle of the screen and
 -- a sound.
 local function showHeard(label, h, ctx, vn, tn, dn, test, quiet)
+    if not test then
+        local d = db()
+        d.alerted = d.alerted or {}
+        h = Dev.Alerts(h, ctx, agreeOf, d.alerted)
+        vn, tn, dn = size(h.vendors), size(h.trainers), 0
+    end
     local lines = Dev.HeardLines(label, h, ctx)
     if not lines then return end
     local stamp = "|cff999999" .. date("%H:%M") .. "|r " .. (test and "|cffff8000TEST|r " or "")
@@ -1233,23 +1275,14 @@ local function showHeard(label, h, ctx, vn, tn, dn, test, quiet)
     if PlaySound and SOUNDKIT then pcall(PlaySound, SOUNDKIT.TELL_MESSAGE or SOUNDKIT.IG_PLAYER_INVITE) end
 end
 
--- /tbdev test: a made-up notification from what Tradebook already has (one shipped vendor and a
--- made-up new one, a trainer, a confirmation, two disenchant bands). Not logged or counted.
+-- /tbdev test: a made-up notification (a new vendor, a new trainer, one confirmed by a 2nd
+-- player). Not logged or counted.
 function Dev.ShowTest()
     local h = { vendors = {}, trainers = {}, confirmed = {}, deBands = {} }
-    local npc, e = next(ns.CommunityVendors or {})
-    if npc then
-        local n = 0
-        for _ in pairs(e.items or {}) do n = n + 1 end
-        h.vendors[npc] = { name = e.name or "?", items = n, map = e.loc and e.loc.m }
-        h.confirmed["vendor:" .. npc] = { kind = "vendor", npc = npc }
-    end
     h.vendors[999999] = { name = "Made-up Vendor", items = 3 }
-    local tnpc, t = next(ns.CommunityTrainers or {})
-    if tnpc then h.trainers[tnpc] = { name = t.name or "?", skill = t.skill, services = #(t.services or {}) } end
-    h.deBands[4] = { n = 3, mats = { [10940] = { t = 2, q = 3, lo = 1, hi = 2 }, [10938] = { t = 1, q = 1, lo = 1, hi = 1 } } }
-    h.deBands[999] = { n = 1, mats = { [10939] = { t = 1, q = 2, lo = 2, hi = 2 } } }
-    showHeard("Another player (#0)", h, context(), 1, 0, 1, true)
+    h.trainers[999998] = { name = "Made-up Trainer", skill = 333, services = 12 }
+    h.confirmed["vendor:999997"] = { kind = "vendor", npc = 999997, name = "Made-up Confirmed Vendor" }
+    showHeard("Another player (#0)", h, context(), 1, 1, 0, true)
 end
 
 local function flushHeard(who)
@@ -1328,6 +1361,22 @@ function Dev.Attach(tradebookNS)
         local keep = {}
         for _, e in ipairs(d.heardLog) do if (e.at or 0) > cutoff then keep[#keep + 1] = e end end
         d.heardLog = keep
+    end
+    -- Alerts already shown: the first time, everything heard so far counts as shown (no burst of
+    -- old ones); after an import, NPCs now in the data are dropped.
+    if not d.alerted then
+        d.alerted = {}
+        for kind, heard in pairs({ vendor = ns.Net.HeardVendors(), trainer = ns.Net.HeardTrainers() }) do
+            for npc, e in pairs(heard) do
+                d.alerted["new:" .. kind .. ":" .. npc] = true
+                if (e.agree or 1) >= 2 then d.alerted["confirmed:" .. kind .. ":" .. npc] = true end
+            end
+        end
+    else
+        for key in pairs(d.alerted) do
+            local kind, npc = key:match("^%a+:(%a+):(%d+)$")
+            if not kind or not isNew(kind, tonumber(npc)) then d.alerted[key] = nil end
+        end
     end
     startWatcher()
     startNameWatcher()
