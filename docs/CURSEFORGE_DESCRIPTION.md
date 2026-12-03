@@ -20,6 +20,7 @@ The profession companion for **World of Warcraft: Forever**. A better Profession
 - **Profession spells** (Alchemy, Smelting, Fishing...) and **Find Herbs / Find Minerals**: Forever's spellbook doesn't list them, so drag them from here to your action bars, or click Find Herbs / Find Minerals to start tracking.
 - **Free profession slot?** Click it for the nearest trainer of each profession you could learn, with a waypoint (Questie needed). Unlearned secondary professions show their nearest trainer too.
 - **Unlearn a profession** with the red cross next to its skill bar (primary professions only). The game still asks you to type UNLEARN to confirm.
+- **Profession cooldowns** for all your characters (transmutes, Mooncloth, Salt Shaker): what's ready, and when the rest will be ("tomorrow 09:30"). Click one to open the recipe. A chat line at login and the minimap button tell you when one is ready.
 - Rather have K open the tab you had last? Turn off **K opens on Professions** in the options.
 - **Characters**, **Legacy** and **Vendors** sit beside it as icon tabs down the right side of the window.
 
@@ -43,8 +44,8 @@ The profession companion for **World of Warcraft: Forever**. A better Profession
 - **Replaces the default window** (switch back any time with **Default UI**).
 - **A tab for every profession** plus **Camp**, with a skill bar like the default. **Right-click a tab** to move it, hide it or show hidden ones again, hide every profession none of your characters have in one click, or give a character its own tab layout.
 - **Recipe list** with search, Starred and Pinned sections, and filters: learned, not learned (learnable now, from a trainer, from a vendor, from a mob, nearest first), have materials (or everything but what a vendor sells), skill-up colour, and the crafted item's rarity, required level and whether you can use it.
-- **Recipe details**: materials with bag and bank counts (and which of your characters have them), the **nearest vendors** that sell each one with their price, a tree of craftable materials, and skill-up ranges ("orange until 125").
-- **Craft, quantity and Craft All.**
+- **Recipe details**: materials with bag, bank and **mailbox** counts (and which of your characters have them; mail you send to your own characters counts straight away), the **nearest vendors** that sell each one with their price, a tree of craftable materials, and skill-up ranges ("orange until 125").
+- **Craft, quantity and Craft All**, and each cooldown recipe's time left.
 - **Shift-click into search boxes**: while you're typing in the auction house's (or Auctionator's) search box, shift-clicking an item in Tradebook puts its name there instead of linking it in chat.
 - **Disenchanting**: item tooltips show what an item disenchants into, its value and whether to disenchant or sell; enchanting materials show what they're disenchanted from. Results are recorded from real disenchants in Forever and shared between Tradebook users, so the table gets confirmed for Forever. Don't want it? Turn it off in the options.
 - **Profession links**: click another player's profession link in chat and their recipes open in Tradebook, with materials, where to buy them and prices. The **link button** next to the skill bar posts your own profession in chat.
@@ -58,7 +59,7 @@ The profession companion for **World of Warcraft: Forever**. A better Profession
 ### All your characters
 - Every character's professions, recipes, bags and bank, saved account-wide.
 - **"Who can craft…?"** search across all of them, and **Could learn it** for recipes nobody knows yet.
-- **Characters view**: who is next to rank up, missing recipes, stale-data warning.
+- **Characters view**: who is next to rank up, missing recipes, profession cooldowns, stale-data warning.
 - **Browse any profession**, even one none of your characters have.
 - **Camp tab** for campsite recipes, and **Legacy** for your Legacy profession perks.
 

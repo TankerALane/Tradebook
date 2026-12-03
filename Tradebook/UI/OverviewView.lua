@@ -225,6 +225,73 @@ local function header(f, text)
     return h
 end
 
+-- Cooldowns: every character's profession cooldowns, one row each (Core/Cooldowns.lua).
+local CD_ROW_H, CD_MAX_W = 22, 760
+
+local function newCooldownRow(f)
+    local r = CreateFrame("Button", nil, f)
+    r:SetHeight(CD_ROW_H)
+    r:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+    r:GetHighlightTexture():SetAlpha(0.3)
+    r.bg = r:CreateTexture(nil, "BACKGROUND")
+    r.bg:SetAllPoints()
+    r.bg:SetColorTexture(0.12, 1, 0, 0.06)
+    r.icon = r:CreateTexture(nil, "ARTWORK")
+    r.icon:SetSize(18, 18)
+    r.icon:SetPoint("LEFT", 4, 0)
+    r.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+    r.what = W.Text(r, "GameFontHighlight")
+    r.what:SetPoint("LEFT", 30, 0)
+    r.what:SetWidth(220)
+    r.what:SetJustifyH("LEFT")
+    r.who = W.Text(r, "GameFontHighlight")
+    r.who:SetPoint("LEFT", 256, 0)
+    r.who:SetWidth(190)
+    r.who:SetJustifyH("LEFT")
+    r.state = W.Text(r, "GameFontHighlight")
+    r.state:SetPoint("LEFT", 452, 0)
+    r.state:SetWidth(170)
+    r.state:SetJustifyH("LEFT")
+    r.when = W.Text(r, "GameFontDisableSmall")
+    r.when:SetPoint("RIGHT", -6, 0)
+    r.when:SetJustifyH("RIGHT")
+    r:SetScript("OnClick", function(self)
+        local e = self.entry
+        if e and e.recipeID then ns.UI.OpenRecipe(e.recipeID, e.key, true) end
+    end)
+    r:SetScript("OnEnter", function(self)
+        local e = self.entry
+        if not e then return end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine(ns.Cooldowns.Name(e))
+        if e.group == "c310" then GameTooltip:AddLine(L.CD_SHARED_TIP, 1, 1, 1, true) end
+        if not e.known then GameTooltip:AddLine(L.CD_NOT_CHECKED_TIP, 1, 1, 1, true) end
+        if e.recipeID then GameTooltip:AddLine(L.CD_CLICK, 0.6, 0.6, 0.6) end
+        GameTooltip:Show()
+    end)
+    r:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    return r
+end
+
+local function fillCooldownRow(r, e, now)
+    r.entry = e
+    r.icon:SetTexture(ns.Cooldowns.Icon(e))
+    r.what:SetText(ns.Cooldowns.Name(e))
+    local c = ns.db.characters[e.key]
+    r.who:SetText(c and W.ClassName(c) or e.key)
+    r.bg:SetShown(e.ready)
+    if not e.known then
+        r.state:SetText(W.ColorText(W.GREY, L.CD_NOT_CHECKED))
+        r.when:SetText("")
+    elseif e.ready then
+        r.state:SetText(W.ColorText(W.GREEN, L.CD_READY))
+        r.when:SetText("")
+    else
+        r.state:SetText(W.ColorText(W.GOLD, L.CD_IN:format(ns.Cooldowns.Long(e.left))))
+        r.when:SetText(ns.Cooldowns.AtText(e.at, now))
+    end
+end
+
 function View:Build(parent)
     local f = CreateFrame("Frame", nil, parent)
     f:SetAllPoints()
@@ -234,6 +301,14 @@ function View:Build(parent)
     self.primary, self.secondary = {}, {}
     for i = 1, ns.Characters.MAIN_SLOTS do self.primary[i] = newBox(f, PRIMARY_ICON) end
     self.note = W.Text(f, "GameFontDisableSmall")
+    self.cdHeader = header(f, L.CD_TITLE)
+    self.cdHeader.all = W.Text(f, "GameFontDisableSmall")
+    self.cdHeader.all:SetPoint("LEFT", self.cdHeader.count, "RIGHT", 8, 0)
+    self.cdHeader.all:SetText(L.CD_ALL_CHARS)
+    self.cdRows = {}
+    self.cdFooter = W.Text(f, "GameFontDisableSmall")
+    self.cdFooter:SetJustifyH("LEFT")
+    self.cdFooter:SetText(L.CD_FOOTER)
     f:SetScript("OnSizeChanged", function() View:Layout() end)
 end
 
@@ -264,6 +339,37 @@ function View:Layout()
     self.note:ClearAllPoints()
     self.note:SetPoint("TOPLEFT", PAD, y)
     self.note:SetPoint("RIGHT", -PAD, 0)
+    if (self.note:GetText() or "") ~= "" then y = y - 20 end
+
+    -- Cooldowns, as many rows as fit.
+    local list = self.cooldowns or {}
+    local shown = #list > 0
+    self.cdHeader:SetShown(shown)
+    self.cdHeader.count:SetShown(shown)
+    self.cdHeader.all:SetShown(shown)
+    self.cdFooter:SetShown(shown)
+    for _, r in ipairs(self.cdRows) do r:Hide() end
+    if not shown then return end
+    y = y - GAP
+    self.cdHeader:ClearAllPoints()
+    self.cdHeader:SetPoint("TOPLEFT", PAD, y)
+    y = y - HEADER_H
+    local width = math.min(CD_MAX_W, f:GetWidth() - 2 * PAD)
+    local fits = math.max(1, math.floor((f:GetHeight() + y - PAD - 18) / CD_ROW_H))
+    local now = GetServerTime()
+    for i = 1, math.min(#list, fits) do
+        local r = self.cdRows[i] or newCooldownRow(f)
+        self.cdRows[i] = r
+        r:ClearAllPoints()
+        r:SetPoint("TOPLEFT", PAD, y)
+        r:SetWidth(width)
+        fillCooldownRow(r, list[i], now)
+        r:Show()
+        y = y - CD_ROW_H
+    end
+    self.cdFooter:ClearAllPoints()
+    self.cdFooter:SetPoint("TOPLEFT", PAD + 4, y - 4)
+    self.cdFooter:SetWidth(width - 8)
 end
 
 function View:Show()
@@ -286,5 +392,8 @@ function View:Refresh()
     self.primaryHeader.count:SetText(L.OVERVIEW_COUNT:format(#slots.main, ns.Characters.MAIN_SLOTS))
     self.secondaryHeader.count:SetText(L.OVERVIEW_COUNT:format(slots.secondaryKnown, #slots.secondary))
     self.note:SetText(slots.mainFree > 0 and L.OVERVIEW_CAN_LEARN:format(slots.mainFree) or "")
+    self.cooldowns = ns.Cooldowns.All(ns.db, GetServerTime(), ns.charKey)
+    local ready = ns.Cooldowns.ReadyCount(self.cooldowns)
+    self.cdHeader.count:SetText(ready > 0 and W.ColorText(W.GREEN, L.CD_READY_COUNT:format(ready)) or "")
     self:Layout()
 end

@@ -7,6 +7,8 @@
 --   professions = { [skillLineID] = { rank, max, name, primary, scannedAt,
 --                                      recipes = { [recipeID] = difficulty (0-3) or true } } },
 --   bags = { [itemID] = count }, bank = { [itemID] = count }, bankAt = time,
+--   mail = { [itemID] = count }, mailCOD, mailFrom, mailAt (Core/Mail.lua),
+--   cooldowns = { [group] = { at, id } } (Core/Cooldowns.lua),
 -- }
 
 local _, ns = ...

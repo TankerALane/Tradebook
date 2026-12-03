@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- **Profession cooldowns.** Transmutes, Mooncloth and the Salt Shaker: when each of your characters' cooldowns is ready again.
+  - The **Professions tab** lists every character's cooldowns: ready ones first, then the time left and when ("tomorrow 09:30"). Click one to open its recipe.
+  - Each **character card** on the Characters tab has a small cooldown line.
+  - The **recipe details** have a Cooldown section for each of your characters who knows the recipe, the recipe list shows a clock and the time left, and Craft says "On cooldown" until it's ready.
+  - When you log in, a **chat line** says what's ready and what's ready within 12 hours (only you see it; can be turned off in the options). The **minimap button** tooltip lists them, and a small green dot shows while one is ready.
+  - Every transmute shares one cooldown, as in the game. A character's cooldown is saved when it logs in, opens the profession or uses it; open the profession once on each character to start.
+- **Materials in the mail.** What's waiting in your mailbox (bought at the auction house, or sent by one of your characters) shows next to the reagents as "(Mail: 5)", like the bank: yours, but take it out of the mailbox to craft. Mail you send to one of your **own** characters shows on that character straight away ("In the mail from Thornick"); mail to anyone else is never counted. Cash on delivery mail shows apart ("Mail, COD") and isn't counted until you pay for it. The shopping list and leveling plan count mail too.
+
 ## v1.16.0
 
 ### Added

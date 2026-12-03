@@ -34,6 +34,8 @@ local function onLogin()
     ns.Takeover.Start()
     ns.Disenchant.Start()
     ns.LookUp.Start() -- after Disenchant: its tooltip hint goes under the disenchant lines
+    ns.Cooldowns.Start()
+    ns.Mail.Start()
     if ns.Minimap then ns.Minimap.Start() end
     if ns.Settings then ns.Settings.Start() end
     if ns.Questie then ns.Questie.Start() end

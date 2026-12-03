@@ -20,7 +20,26 @@ local function rowHeight(c)
     for _, p in ipairs(ns.Professions.list) do
         if c.professions and c.professions[p.id] then n = n + 1 end
     end
+    -- One more line under the professions for the profession cooldowns.
+    if next(ns.Cooldowns.GroupsOf(c)) then n = n + 1 end
     return math.max(ROW_MIN, 6 + n * PROF_LINE + 8)
+end
+
+-- "Transmutes ready   Mooncloth in 6h 10m": a character's profession cooldowns on one line.
+local function cooldownLine(c)
+    local parts = {}
+    for _, e in ipairs(ns.Cooldowns.ForCharacter(c, GetServerTime())) do
+        local name = ns.Cooldowns.Name(e)
+        if not e.known then
+            parts[#parts + 1] = W.ColorText(W.GREY, name .. " " .. L.CD_NOT_CHECKED)
+        elseif e.ready then
+            parts[#parts + 1] = W.ColorText(W.GREEN, L.CD_CHAR_READY:format(name))
+        else
+            parts[#parts + 1] = W.ColorText(W.GOLD, L.CD_CHAR_IN:format(name, ns.Cooldowns.Short(e.left)))
+        end
+    end
+    if #parts == 0 then return nil end
+    return W.CLOCK .. table.concat(parts, "   ")
 end
 
 -- Row layout. Wide: name and info on one line each, professions 236 past the icon, then
@@ -80,6 +99,9 @@ local function createRow(row)
     row.ranks:SetPoint("TOPLEFT", row.profs, "TOPRIGHT", 0, 0)
     row.missing = column(130)
     row.missing:SetPoint("TOPLEFT", row.ranks, "TOPRIGHT", 14, 0)
+    row.cd = W.Text(row, "GameFontHighlightSmall")
+    row.cd:SetPoint("TOPLEFT", row.profs, "BOTTOMLEFT", 0, -3)
+    row.cd:SetWordWrap(false)
     row.warn = W.Text(row, "GameFontRedSmall")
     row.warn:SetPoint("TOPLEFT", row.info, "BOTTOMLEFT", 0, -3)
     row.warn:SetWidth(220) -- wraps before the profession column (which starts 228 in)
@@ -186,6 +208,11 @@ local function initRow(row, c)
         col[1]:SetText(table.concat(col[2], "\n"))
     end
     row.missing:SetTextColor(W.GREY:GetRGB())
+    local cd = cooldownLine(c)
+    row.cd:SetText(cd or "")
+    row.cd:SetShown(cd ~= nil)
+    -- Up to the right edge (in the wide layout, clear of the Hide/Delete buttons).
+    row.cd:SetPoint("RIGHT", row, "RIGHT", layout.wide and -BUTTONS or -8, 0)
     row.hide:SetText(c.hidden and L.UNHIDE or L.HIDE)
     row.hide:SetEnabled(not isMe)
     row.delete:SetEnabled(not isMe)

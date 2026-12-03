@@ -99,13 +99,16 @@ local function createRow(row)
         end
         -- (2nd value: the reason there's no profit)
         local noSale = not profit and (cost == "nosale" or cost == "node") and cost
-        if not data.diff and not desc and not profit and not noSale then return end
+        if not data.diff and not desc and not profit and not noSale and not data.cdLeft then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:SetText(data.name, 1, 1, 1)
         if desc then GameTooltip:AddLine(desc, nil, nil, nil, true) end
         local key = data.diff and ({ [0] = "DIFF_OPTIMAL", [1] = "DIFF_MEDIUM", [2] = "DIFF_EASY", [3] = "DIFF_TRIVIAL" })[data.diff]
         if key then GameTooltip:AddLine(L[key], W.DIFFICULTY[data.diff]:GetRGB()) end
         if data.skillUps and data.skillUps > 1 then GameTooltip:AddLine(L.SKILLUP_TIP:format(data.skillUps)) end
+        if data.cdLeft and data.cdLeft > 0 then
+            GameTooltip:AddLine(L.CD_LIST_TIP:format(ns.Cooldowns.Long(data.cdLeft)), W.GOLD:GetRGB())
+        end
         if profit then
             local Money = ns.Prices.Money
             GameTooltip:AddLine(" ")
@@ -198,6 +201,9 @@ local function initRow(row, data)
     -- skill-up colour is the name's colour (and skill-ups above 1 are in the tooltip).
     local parts = {}
     if data.distanceText then parts[#parts + 1] = W.ColorText(W.GREY, data.distanceText) end
+    if data.cdLeft and data.cdLeft > 0 then
+        parts[#parts + 1] = W.CLOCK .. W.ColorText(W.GOLD, ns.Cooldowns.Short(data.cdLeft))
+    end
     if data.possible and data.possible > 0 then parts[#parts + 1] = "[" .. data.possible .. "]" end
     row.right:SetText(table.concat(parts, " "))
     row.right:SetTextColor(0.8, 0.8, 0.8)
@@ -279,6 +285,9 @@ function View:BuildItems()
                 -- Not learned yet: the colour it would have at your skill now (only when you
                 -- could learn it now; one needing more skill gives nothing yet).
                 item.diff = ns.Sources.Difficulty(id, p.rank)
+            end
+            if learned and ns.Cooldowns.GroupOf(id) then
+                item.cdLeft = ns.Cooldowns.Left(c, id, GetServerTime())
             end
             if isMe and learned then
                 local _, possible = Reagents.Shortage(db, c, r, 1)

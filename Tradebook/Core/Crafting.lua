@@ -11,7 +11,8 @@ local Crafting = {}
 ns.Crafting = Crafting
 
 -- Can the current character craft this recipe right now?
--- Returns state ("ok", "combat", "other", "notlearned", "closed", "missing"), max craftable, reason text.
+-- Returns state ("ok", "combat", "other", "notlearned", "cooldown", "closed", "missing"), max craftable,
+-- reason text.
 function Crafting.State(recipeID)
     local recipe = ns.db.recipes[recipeID]
     if ns.fake then
@@ -39,6 +40,8 @@ function Crafting.State(recipeID)
         return "notlearned", 0, L.CRAFT_NOT_LEARNED
     end
     if InCombatLockdown() then return "combat", 0, L.CRAFT_COMBAT end
+    local left = ns.Cooldowns.Left(ns.char, recipeID, GetServerTime())
+    if left and left > 0 then return "cooldown", 0, L.CRAFT_COOLDOWN:format(ns.Cooldowns.Long(left)) end
     local open = ns.Scanner.OpenProfession()
     if not open or open.professionID ~= recipe.s then
         return "closed", 0, L.CRAFT_NEED_OPEN:format(profName)

@@ -22,6 +22,7 @@ local PURE_FILES = {
     "Tradebook/Data/RankUps.lua",
     "Tradebook/Data/RankTrainers.lua",
     "Tradebook/Data/Specializations.lua",
+    "Tradebook/Data/Cooldowns.lua",
     "Tradebook/Core/DB.lua",
     "Tradebook/Core/Characters.lua",
     "Tradebook/Core/TabLayout.lua",
@@ -41,6 +42,8 @@ local PURE_FILES = {
     "Tradebook/Core/Net.lua",
     "Tradebook/Core/Web.lua",
     "Tradebook/Core/LookUp.lua",
+    "Tradebook/Core/Cooldowns.lua",
+    "Tradebook/Core/Mail.lua",
     "Tradebook/Core/Planner.lua",
     "Tradebook/Debug/FakeData.lua",
 }
@@ -2314,6 +2317,107 @@ test("alt+click item lookup", function()
     eq(FromLink("item:765"), 765, "a bare item string")
     eq(FromLink("|cff71d5ff|Hspell:2259|h[Alchemy]|h|r"), nil, "not an item")
     eq(FromLink(nil), nil)
+end)
+
+test("profession cooldowns: groups, time left, lists", function()
+    local nsx = loadAddon()
+    local db, a, b = fixture(nsx)
+    local CD = nsx.Cooldowns
+    eq(CD.GroupOf(17187), "c310", "Arcanite shares the transmute cooldown")
+    eq(CD.GroupOf(17559), "c310")
+    eq(CD.GroupOf(18560), "r18560", "Mooncloth has its own")
+    eq(CD.GroupOf(100), nil, "no cooldown")
+    local g, secs, id = CD.FromSpell(19566)
+    eq(g, "i15846", "the Salt Shaker's spell")
+    eq(secs, 255600)
+    eq(id, 15846)
+    eq((CD.FromSpell(17187)), "c310")
+
+    -- Ana: Alchemy with two transmutes (one group) and a Salt Shaker in the bank.
+    a.professions[171] = { rank = 300, max = 300, recipes = { [17187] = 3, [17559] = 3 } }
+    a.bank[15846] = 1
+    local groups = CD.GroupsOf(a)
+    eq(groups.c310.recipeID, 17187, "the longest transmute stands for the group")
+    eq(groups.i15846.itemID, 15846)
+    eq(CD.Left(a, 17187, NOW), nil, "not checked yet")
+    CD.Set(a, "c310", NOW + 3600, 17559)
+    eq(CD.Left(a, 17187, NOW), 3600, "shared: any transmute shows the group's time")
+    eq(CD.Left(a, 17559, NOW + 7200), 0, "ready")
+    CD.Set(a, "i15846", 0)
+
+    -- Bo: Mooncloth on cooldown for 2 days.
+    b.professions[197].recipes[18560] = 3
+    CD.Set(b, "r18560", NOW + 2 * DAY, 18560)
+    local all = CD.All(db, NOW, "Ana-Forever")
+    eq(#all, 3)
+    eq(all[1].ready, true, "ready first")
+    eq(all[2].group, "c310", "then the soonest")
+    eq(all[2].recipeID, 17559, "the transmute last used")
+    eq(all[3].left, 2 * DAY)
+    eq(CD.ReadyCount(all), 1)
+    eq(#CD.Soon(all, 12 * 3600), 1, "only the transmute is due within 12 hours")
+    b.hidden = true
+    eq(#CD.All(db, NOW, "Ana-Forever"), 2, "hidden characters left out")
+    b.hidden = nil
+    a.professions[171].recipes[99999] = 3
+    eq(#CD.ForCharacter(a, NOW), 2)
+
+    eq(CD.Short(3600 + 600), "1h 10m")
+    eq(CD.Short(DAY + 4 * 3600), "1d 4h")
+    eq(CD.Short(30), "1m", "never 0m before it's ready")
+    eq(CD.Long(DAY + 3600), "1 day 1 hour")
+    eq(CD.Long(2 * 3600 + 120), "2 hours 2 minutes")
+    local fakeDate = function(fmt, t)
+        if fmt == "%H:%M" then return "12:00" end
+        if fmt == "%Y%m%d" then return tostring(math.floor(t / DAY)) end
+        return "Friday "
+    end
+    eq(CD.AtText(NOW, NOW, fakeDate), "today 12:00")
+    eq(CD.AtText(NOW + DAY, NOW, fakeDate), "tomorrow 12:00")
+    eq(CD.AtText(NOW + 3 * DAY, NOW, fakeDate), "Friday 12:00")
+end)
+
+test("mail: only your own characters, COD apart", function()
+    local nsx = loadAddon()
+    local db, a, b = fixture(nsx)
+    local Mail = nsx.Mail
+    a.faction, b.faction = "Alliance", "Alliance"
+    eq(Mail.Resolve(db, "Ana-Forever", "Bo Ironside"), "Bo-Ironside", "full name")
+    eq(Mail.Resolve(db, "Ana-Forever", "bo-ironside"), "Bo-Ironside", "any case, with a dash")
+    eq(Mail.Resolve(db, "Ana-Forever", "Bo"), "Bo-Ironside", "first name, only one of yours has it")
+    eq(Mail.Resolve(db, "Ana-Forever", "Friend"), nil, "a friend is never counted")
+    eq(Mail.Resolve(db, "Ana-Forever", "Ana Forever"), nil, "not yourself")
+    local c = nsx.Characters.Ensure(db, "Bo-Stonefist")
+    nsx.Characters.UpdateIdentity(c, { name = "Bo", second = "Stonefist", faction = "Alliance" }, NOW)
+    eq(Mail.Resolve(db, "Ana-Forever", "Bo"), nil, "two of yours called Bo: not sure which")
+    c.faction = "Horde"
+    eq(Mail.Resolve(db, "Ana-Forever", "Bo"), "Bo-Ironside", "the other faction can't get your mail")
+
+    -- Ana sends Bo 6 Linen Cloth, and a COD mail of 4.
+    Mail.AddSent(b, { [2589] = 6 }, false, "Ana-Forever")
+    Mail.AddSent(b, { [2589] = 4 }, true, "Ana-Forever")
+    local have = nsx.Reagents.Have(db, b, 2589)
+    eq(have.mail, 6)
+    eq(have.cod, 4)
+    eq(have.total, 6, "COD isn't yours until paid")
+    eq(Mail.From(b, 2589)[1].key, "Ana-Forever")
+    eq(Mail.From(b, 2589)[1].count, 6)
+    local list = nsx.Reagents.Shortage(db, b, db.recipes[100], 2)
+    eq(list[1].missing, 4)
+    eq(list[1].fetch, 4, "in the mail: fetch it first")
+    eq(list[1].mail, 6)
+    local others = nsx.Reagents.OnOtherCharacters(db, 2589, "Ana-Forever")
+    eq(others[1].mail, 6)
+
+    -- Bo opens the mailbox: the inbox replaces what was saved.
+    Mail.SetInbox(db, b, {
+        { sender = "Ana Forever", cod = false, items = { [2589] = 2 } },
+        { sender = "Auction House", cod = false, items = { [2589] = 1 } },
+    }, NOW)
+    eq(b.mail[2589], 3)
+    eq(next(b.mailCOD), nil)
+    eq(b.mailFrom[2589]["Ana-Forever"], 2, "only your own characters as senders")
+    eq(b.mailAt, NOW)
 end)
 
 print(string.format("%d passed, %d failed", passed, failed))

@@ -37,6 +37,26 @@ local function onTooltip(tooltip)
         end
     end
     if not any then tooltip:AddLine(L.MINIMAP_NONE, 0.7, 0.7, 0.7) end
+    -- Profession cooldowns: what's ready, then the next few.
+    local now = GetServerTime()
+    local cds = ns.Cooldowns.All(ns.db, now, ns.charKey)
+    local shown = 0
+    for _, e in ipairs(cds) do
+        if e.known and shown < 6 then
+            if shown == 0 then
+                tooltip:AddLine(" ")
+                tooltip:AddLine(L.CD_TITLE, 1, 0.82, 0)
+            end
+            shown = shown + 1
+            local c = ns.db.characters[e.key]
+            local what = ns.Cooldowns.Name(e) .. " (" .. ((c and c.name) or e.key) .. ")"
+            if e.ready then
+                tooltip:AddDoubleLine(what, L.CD_READY, 1, 1, 1, 0.12, 1, 0)
+            else
+                tooltip:AddDoubleLine(what, ns.Cooldowns.Short(e.left), 1, 1, 1, 1, 0.82, 0)
+            end
+        end
+    end
     tooltip:AddLine(" ")
     tooltip:AddLine(L.MINIMAP_LEFT, 0.6, 0.8, 1)
     tooltip:AddLine(L.MINIMAP_RIGHT, 0.6, 0.8, 1)
@@ -58,6 +78,23 @@ function Minimap.Start()
         icon:Register("Tradebook", Minimap.broker, ns.db.settings.minimap)
         Minimap.icon = icon
     end
+    -- A small green dot on the button while a profession cooldown is ready.
+    ns.Listen("COOLDOWNS_UPDATED", Minimap.UpdateDot)
+    C_Timer.After(10, Minimap.UpdateDot)
+end
+
+function Minimap.UpdateDot()
+    local button = Minimap.icon and Minimap.icon.GetMinimapButton and Minimap.icon:GetMinimapButton("Tradebook")
+    if not button then return end
+    if not Minimap.dot then
+        local dot = button:CreateTexture(nil, "OVERLAY", nil, 7)
+        dot:SetSize(9, 9)
+        dot:SetPoint("TOPRIGHT", button, "TOPRIGHT", -3, -3)
+        dot:SetTexture("Interface\\COMMON\\Indicator-Green")
+        Minimap.dot = dot
+    end
+    local ready = ns.Cooldowns.ReadyCount(ns.Cooldowns.All(ns.db, GetServerTime(), ns.charKey)) > 0
+    Minimap.dot:SetShown(ready)
 end
 
 function Minimap.SetShown(show)

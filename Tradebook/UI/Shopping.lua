@@ -35,16 +35,14 @@ local function initRow(row, data)
     row.text:SetPoint("LEFT", row.item, "RIGHT", 6, 0)
     row.text:SetPoint("RIGHT", row.right, "LEFT", -6, 0)
     row.text:SetText(Compat.ItemInfo(data.itemID) or ("item:" .. data.itemID))
-    -- "(Bank: 5)  3 x 10c = 30c": how many to buy and what it costs.
+    -- "(Bank: 5) (Mail: 2)  3 x 10c = 30c": how many to buy and what it costs.
     local right = W.ColorText(W.RED, tostring(data.missing))
     if data.unit then
         right = right .. " x " .. ns.Prices.Money(data.unit) .. "  " .. ns.Prices.Money(data.cost)
     elseif data.priced ~= false then
         right = right .. "  " .. W.ColorText(W.GREY, L.PLAN_PRICE_UNKNOWN)
     end
-    if data.bank + data.account > 0 then
-        right = W.ColorText(W.GOLD, "(" .. L.IN_BANK:format(data.bank + data.account) .. ") ") .. right
-    end
+    right = ns.Details.ElsewhereText(data) .. right
     row.right:SetText(right)
 end
 

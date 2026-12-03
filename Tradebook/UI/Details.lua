@@ -520,10 +520,59 @@ function Pane:AddWhereToGet(itemID, indent)
 end
 
 local INDENT = "    "
+
+-- "(Bank: 3) (Mail: 5) " before a reagent's have/need when the bags are short: where the rest
+-- is. COD mail separately, in grey (not yours until paid).
+function Details.ElsewhereText(item)
+    if (item.missing or 0) == 0 then return "" end
+    local out = ""
+    local bank = (item.bank or 0) + (item.account or 0)
+    if bank > 0 then out = out .. W.ColorText(W.GOLD, "(" .. L.IN_BANK:format(bank) .. ") ") end
+    if (item.mail or 0) > 0 then out = out .. W.ColorText(W.GOLD, "(" .. L.IN_MAIL:format(item.mail) .. ") ") end
+    if (item.cod or 0) > 0 then out = out .. W.ColorText(W.GREY, "(" .. L.IN_MAIL_COD:format(item.cod) .. ") ") end
+    return out
+end
+
+-- Cooldown section: for a recipe with a cooldown, each of your characters who knows it: ready,
+-- or when.
+function Pane:AddCooldown(id)
+    local g = ns.Cooldowns.GroupOf(id)
+    if not g then return end
+    local now = GetServerTime()
+    self:Add({ text = L.CD_SECTION, font = "GameFontNormal", color = W.GOLD,
+        tooltip = g == "c310" and { L.CD_SECTION, L.CD_SHARED_TIP } or nil })
+    for _, key in ipairs(Recipes.KnownBy(ns.db, id)) do
+        local ch = ns.db.characters[key]
+        if ch and not ns.Linked.IsKey(key) then
+            local left = ns.Cooldowns.Left(ch, id, now)
+            local right, color, tip
+            if not left then
+                right, color, tip = L.CD_NOT_CHECKED, W.GREY, { L.CD_NOT_CHECKED_TIP }
+            elseif left == 0 then
+                right, color = L.CD_READY, W.GREEN
+            else
+                right = L.CD_IN:format(ns.Cooldowns.Long(left)) .. "  "
+                    .. W.ColorText(W.GREY, ns.Cooldowns.AtText(now + left, now))
+                color = W.GOLD
+            end
+            self:Add({ indent = 1, text = W.ClassName(ch), right = W.ColorText(color, right), tooltip = tip })
+        end
+    end
+    self:Gap()
+end
 local SKILLUP_VALUE_X = 184 -- fallback: the Shopping list button's left edge (2 + 180 + 4 - 2)
 function Pane:ReagentTooltip(c, name, item)
     local lines = { name, L.IN_BAGS:format(item.bags), L.IN_BANK:format(item.bank) }
-    if item.fetch > 0 then lines[#lines + 1] = L.BANK_FETCH end
+    if (item.mail or 0) > 0 then lines[#lines + 1] = L.IN_MAIL:format(item.mail) end
+    if (item.cod or 0) > 0 then lines[#lines + 1] = L.IN_MAIL_COD:format(item.cod) end
+    if item.fetch > 0 then
+        lines[#lines + 1] = (item.bank + item.account > 0) and L.BANK_FETCH or L.MAIL_FETCH
+    end
+    for _, f in ipairs(ns.Mail.From(c, item.itemID)) do
+        local ch = ns.db.characters[f.key]
+        lines[#lines + 1] = L.MAIL_FROM:format((ch and W.ClassName(ch) or f.key)) .. ": " .. f.count
+    end
+    if (item.cod or 0) > 0 then lines[#lines + 1] = W.ColorText(W.GREY, L.MAIL_COD_TIP) end
     local vendors = ns.VendorDB.ItemVendors(item.itemID, 5)
     if #vendors > 0 then
         lines[#lines + 1] = " "
@@ -753,7 +802,9 @@ function Pane:Refresh()
     end
     self:Gap()
 
-    -- Reagents for the viewed character (bags usable; bank shown as fetch-first).
+    self:AddCooldown(id)
+
+    -- Reagents for the viewed character (bags usable; bank and mail shown as fetch-first).
     local c = ns.db.characters[self.charKey] or ns.char
     local times = self:Quantity()
     local list = Reagents.Shortage(ns.db, c, r, times)
@@ -764,9 +815,7 @@ function Pane:Refresh()
         local enough = item.missing == 0
         local right = L.HAVE_NEED:format(item.bags, item.need)
         right = (enough and W.GREEN or W.RED):WrapTextInColorCode(right)
-        if item.fetch > 0 then
-            right = W.ColorText(W.GOLD, "(" .. L.IN_BANK:format(item.bank) .. ") ") .. right
-        end
+        right = Details.ElsewhereText(item) .. right
         local node = tree[i]
         local key = "r." .. i
         local hasMakers = node and #node.makers > 0
@@ -776,6 +825,12 @@ function Pane:Refresh()
             toggle = (hasMakers or sourced) and true or nil, expanded = self.expanded[key],
             onToggle = function() self.expanded[key] = not self.expanded[key]; self:Refresh() end,
             tooltip = self:ReagentTooltip(c, name, item) })
+        -- Sent by one of your characters: "In the mail from Thornick".
+        if not enough and (item.mail or 0) > 0 then
+            local from = ns.Mail.From(c, item.itemID)[1]
+            local ch = from and ns.db.characters[from.key]
+            if ch then self:Add({ indent = 1, text = L.MAIL_FROM:format(W.ClassName(ch)), color = W.GREY }) end
+        end
         if self.expanded[key] then
             -- Made by (crafted) first, then where to get it (vendors, drops, nodes).
             if hasMakers then

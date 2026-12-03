@@ -40,7 +40,7 @@ read_globals = {
     "Constants", "CreateColor", "CreateDataProvider", "CreateFrame", "CreateScrollBoxListLinearView", "Enum",
     "EventRegistry", "GameTooltip", "GameTooltip_Hide", "GetProfessionInfo", "GetProfessions", "GetRealmID",
     "GetRealmName", "GetServerTime", "GetTime", "HIGHLIGHT_FONT_COLOR", "RED_FONT_COLOR", "PROFESSIONS_REQUIRED_TOOLS", "PROFESSIONS_REQUIREMENT_TABLE", "PROFESSIONS_REQUIREMENT_TOOL", "HideUIPanel", "ITEM_QUALITY_COLORS",
-    "InCombatLockdown", "UnitExists", "UnitName", "issecretvalue", "SetRaidTarget", "IsModifiedClick", "IsShiftKeyDown", "IsAltKeyDown", "IsControlKeyDown", "GetMouseButtonClicked", "HandleModifiedItemClick", "LEVEL", "LibStub", "MenuUtil", "NO",
+    "InCombatLockdown", "UnitExists", "UnitName", "issecretvalue", "SetRaidTarget", "IsModifiedClick", "IsShiftKeyDown", "IsAltKeyDown", "IsControlKeyDown", "GetMouseButtonClicked", "HandleModifiedItemClick", "SendMail", "ATTACHMENTS_MAX_SEND", "ATTACHMENTS_MAX_RECEIVE", "LEVEL", "LibStub", "MenuUtil", "NO",
     "NUM_BAG_SLOTS", "NUM_TOTAL_EQUIPPED_BAG_SLOTS", "OTHER", "PanelTemplates_SetNumTabs", "PanelTemplates_SetTab",
     "PanelTemplates_TabResize", "PlaySound", "ProfessionsFrame", "ScrollBoxConstants", "ScrollUtil", "Settings",
     "SettingsPanel", "ShowProfessionsFrame", "SOUNDKIT", "StaticPopup_Show", "StaticPopup_Hide", "UIParent", "UnitClass",

@@ -131,6 +131,7 @@ local function planFor(c, skill)
     if s.planOwned then
         for itemID, n in pairs(c.bags or {}) do inventory[itemID] = (inventory[itemID] or 0) + n end
         for itemID, n in pairs(c.bank or {}) do inventory[itemID] = (inventory[itemID] or 0) + n end
+        for itemID, n in pairs(c.mail or {}) do inventory[itemID] = (inventory[itemID] or 0) + n end
     end
     local priced = ns.Prices.Available()
     local plan = ns.Planner.Plan({
@@ -186,10 +187,10 @@ function PlannerUI.Refresh()
     if not priced then pane:Add({ indent = 1, text = L.PLAN_NO_PRICES, color = W.GREY }) end
     pane:Gap()
 
-    -- What you have now (the plan keeps its steps; "have" follows your bags and bank).
+    -- What you have now (the plan keeps its steps; "have" follows your bags, bank and mail).
     local function haveNow(itemID)
         if not s.planOwned then return 0 end
-        return (c.bags and c.bags[itemID] or 0) + (c.bank and c.bank[itemID] or 0)
+        return (c.bags and c.bags[itemID] or 0) + (c.bank and c.bank[itemID] or 0) + (c.mail and c.mail[itemID] or 0)
     end
     -- Steps already finished (your skill passed their end) while the plan was frozen.
     local rank = prof.rank or 0

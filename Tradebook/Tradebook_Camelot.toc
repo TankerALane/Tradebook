@@ -40,6 +40,7 @@ Data\Sources.lua
 Data\RankUps.lua
 Data\RankTrainers.lua
 Data\Specializations.lua
+Data\Cooldowns.lua
 Core\DB.lua
 Core\Characters.lua
 Core\TabLayout.lua
@@ -65,6 +66,8 @@ Core\Share.lua
 Core\Net.lua
 Core\Web.lua
 Core\LookUp.lua
+Core\Cooldowns.lua
+Core\Mail.lua
 Core\Planner.lua
 Core\Waypoints.lua
 

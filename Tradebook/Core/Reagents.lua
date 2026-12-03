@@ -8,27 +8,32 @@ local _, ns = ...
 local Reagents = {}
 ns.Reagents = Reagents
 
--- Counts for one item for a character (bags, bank; account is always 0 in Forever).
+-- Counts for one item for a character (bags, bank, mail; account is always 0 in Forever).
+-- cod: in the mail as cash on delivery, not yours until paid, so not in the total.
 function Reagents.Have(db, character, itemID)
     local bags = character and character.bags and character.bags[itemID] or 0
     local bank = character and character.bank and character.bank[itemID] or 0
+    local mail = character and character.mail and character.mail[itemID] or 0
+    local cod = character and character.mailCOD and character.mailCOD[itemID] or 0
     local account = db and db.account and db.account.bank and db.account.bank[itemID] or 0
-    return { bags = bags, bank = bank, account = account, total = bags + bank + account }
+    return { bags = bags, bank = bank, mail = mail, cod = cod, account = account,
+        total = bags + bank + mail + account }
 end
 
--- How many of an item each OTHER saved character has (bags + bank), from their last
--- login / bank visit. Only characters that have some; hidden characters and the other
+-- How many of an item each OTHER saved character has (bags + bank + mail), from their last
+-- login / bank / mailbox visit. Only characters that have some; hidden characters and the other
 -- faction's (they can't mail it to you) left out.
--- Returns { { key, name, bags, bank, total } }, most first.
+-- Returns { { key, name, bags, bank, mail, total } }, most first.
 function Reagents.OnOtherCharacters(db, itemID, excludeKey)
     local out = {}
     for key, c in pairs(db.characters) do
         if key ~= excludeKey and not c.hidden and ns.Characters.SameSide(db, c, excludeKey) then
             local bags = c.bags and c.bags[itemID] or 0
             local bank = c.bank and c.bank[itemID] or 0
-            if bags + bank > 0 then
+            local mail = c.mail and c.mail[itemID] or 0
+            if bags + bank + mail > 0 then
                 out[#out + 1] = { key = key, name = c.name or key, class = c.class,
-                    bags = bags, bank = bank, total = bags + bank }
+                    bags = bags, bank = bank, mail = mail, total = bags + bank + mail }
             end
         end
     end
@@ -40,7 +45,7 @@ function Reagents.OnOtherCharacters(db, itemID, excludeKey)
 end
 
 -- Per-reagent need/have for crafting `times` of a recipe.
--- Returns list of { itemID, need, bags, bank, account, missing, fetch }, and the
+-- Returns list of { itemID, need, bags, bank, mail, cod, account, missing, fetch }, and the
 -- number of crafts possible from bags alone.
 function Reagents.Shortage(db, character, recipe, times)
     times = math.max(1, times or 1)
@@ -55,9 +60,11 @@ function Reagents.Shortage(db, character, recipe, times)
             bags = have.bags,
             bank = have.bank,
             account = have.account,
+            mail = have.mail,
+            cod = have.cod,
             missing = math.max(0, need - have.bags),
-            -- missing from bags but available in a bank
-            fetch = math.min(math.max(0, need - have.bags), have.bank + have.account),
+            -- missing from bags but available in a bank or the mail
+            fetch = math.min(math.max(0, need - have.bags), have.bank + have.account + have.mail),
         }
         local can = reagent.count > 0 and math.floor(have.bags / reagent.count) or math.huge
         possible = possible and math.min(possible, can) or can
@@ -82,7 +89,7 @@ end
 
 -- Combined shopping list for several recipes.
 -- entries: { { recipeID, times } ... }. Returns sorted list of
--- { itemID, need, bags, bank, account, missing } for items still missing from bags.
+-- { itemID, need, bags, bank, mail, cod, account, missing } for items still missing from bags.
 function Reagents.ShoppingList(db, character, entries)
     local need = {}
     for _, e in ipairs(entries) do
@@ -97,7 +104,7 @@ function Reagents.ShoppingList(db, character, entries)
         local missing = math.max(0, n - have.bags)
         if missing > 0 then
             out[#out + 1] = { itemID = itemID, need = n, bags = have.bags, bank = have.bank,
-                account = have.account, missing = missing }
+                mail = have.mail, cod = have.cod, account = have.account, missing = missing }
         end
     end
     table.sort(out, function(a, b)
