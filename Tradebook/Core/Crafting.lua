@@ -5,11 +5,11 @@
 -- So: one CraftRecipe call per click, and the UI only enables Craft when State() says so.
 --
 -- Enchants onto an item you chose in Tradebook (Crafting.SetEnchantTarget): Craft casts straight
--- onto it (C_TradeSkillUI.CraftEnchant, no targeting cursor), asking the game for the whole
--- batch. While the batch runs, the game's "Replace enchant?" question is answered Yes when the
--- item's enchant is the same one (leveling: Enchant Bracer over and over); a different enchant
--- still asks you. If the game stops after one, the batch waits for your next click
--- (batch.waiting: the Craft button reads "Next (n left)"): one click per enchant, nothing else.
+-- onto it (C_TradeSkillUI.CraftEnchant, no targeting cursor). The game's "Replace enchant?"
+-- question is answered Yes when the item's enchant is the same one (leveling: Enchant Bracer
+-- over and over); a different enchant still asks you. Forever doesn't repeat an enchant onto
+-- gear and casting needs a click or key press, so after each one the batch waits
+-- (batch.waiting: the Craft button reads "Next (n left)"): one press per enchant, nothing else.
 
 local _, ns = ...
 local Compat, L = ns.Compat, ns.L
@@ -151,12 +151,6 @@ end
 -- One cast onto the chosen item (from a click). The game's own enchant recipes take the item
 -- (and may repeat the batch); a classic one gives the targeting cursor, which is pointed at the
 -- item the way clicking it would (the item in your bags, or on your character).
--- How many more the game itself still means to cast (its own repeat count).
-local function recasts()
-    local n = Compat.Call("C_TradeSkillUI.GetRemainingRecasts")
-    return type(n) == "number" and n or nil
-end
-
 -- What happened in the last enchant batches (saved for checking it in game; never sent).
 local function note(e)
     if not ns.db then return end
@@ -165,9 +159,9 @@ local function note(e)
     while #ns.db.enchantCheck > 20 do table.remove(ns.db.enchantCheck) end
 end
 
--- How long the game may take to start the next enchant of a batch (the "Replace enchant?"
--- question and the server's reply come in between) before Craft offers "Next".
-local NEXT_WAIT = 6
+-- How long after an enchant before Craft offers "Next" (in case the game casts the next one
+-- itself; Forever doesn't repeat enchants onto gear, so this is short).
+local NEXT_WAIT = 0.5
 
 local function castEnchant(recipeID, times)
     local loc = itemOf(targets[recipeID])
@@ -182,7 +176,7 @@ local function castEnchant(recipeID, times)
         if b and not b.started then
             -- Nothing at all after a while (no cast, no question): this client can't; the
             -- next click casts the classic way.
-            C_Timer.After(NEXT_WAIT, function()
+            C_Timer.After(3, function()
                 if Crafting.batch ~= b or b.started then return end
                 if Compat.Call("SpellIsTargeting") then Compat.Call("SpellStopTargeting") end
                 b.classic, b.waiting = true, true
@@ -254,15 +248,13 @@ local function onSucceeded(_, unit, _, spellID)
     if unit ~= "player" or not b or spellID ~= b.recipeID then return end
     b.left = b.left - 1
     b.casting = false
-    if b.enchant then note({ at = GetServerTime(), event = "enchanted", left = b.left, recasts = recasts() }) end
     if b.left <= 0 then Crafting.batch = nil end
     ns.Fire("CRAFT_PROGRESS", b.recipeID, math.max(0, b.left), false)
     -- An enchant batch: if the game doesn't start the next one by itself, wait for a click.
     if b.enchant and b.left > 0 then
         local done = b.left
-        C_Timer.After(b.classic and 0.5 or NEXT_WAIT, function()
+        C_Timer.After(NEXT_WAIT, function()
             if Crafting.batch == b and b.left == done and not b.casting and not b.waiting then
-                note({ at = GetServerTime(), event = "stopped: Next", left = b.left })
                 b.waiting = true
                 ns.Fire("CRAFT_PROGRESS", b.recipeID, b.left, false)
             end
@@ -310,27 +302,14 @@ local function onReplaceEnchant(event, existing, replacement)
     note(e)
     if not e.batch or not same(existing, replacement) then return end
     local answer = ANSWERS[event]
-    e.recasts = recasts()
-    -- A frame later, through the dialog's own Yes button: the same as clicking it (answering
-    -- inside the event, before the dialog was up, ended the game's repeat after that enchant).
-    C_Timer.After(0, function()
-        local dialog = StaticPopup_FindVisible and StaticPopup_FindVisible(answer.popup)
-        local yes = dialog and ((dialog.GetButton1 and dialog:GetButton1()) or dialog.button1)
-        if yes and yes:IsShown() then
-            yes:Click()
-            e.result = "clicked Yes"
-        else
-            local fn = (C_Item and C_Item[answer.api]) or _G[answer.api]
-            if type(fn) ~= "function" then
-                e.result = "no API"
-                return
-            end
-            local ok, err = pcall(fn)
-            e.result = ok and "yes" or tostring(err)
-            StaticPopup_Hide(answer.popup)
-        end
-        e.recastsAfter = recasts()
-    end)
+    local fn = (C_Item and C_Item[answer.api]) or _G[answer.api]
+    if type(fn) ~= "function" then
+        e.result = "no API"
+        return
+    end
+    local ok, err = pcall(fn)
+    e.result = ok and "yes" or tostring(err)
+    C_Timer.After(0, function() StaticPopup_Hide(answer.popup) end)
 end
 
 ns.On("ADDON_ACTION_BLOCKED", function(_, addon, fn)
