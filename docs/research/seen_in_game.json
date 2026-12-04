@@ -196,6 +196,27 @@
    "sells": true,
    "date": "2026-11-29",
    "note": "Sovik (Orgrimmar): Schematic: Thorium Grenade"
+  },
+  {
+   "recipe": 22480,
+   "npc": 255894,
+   "sells": true,
+   "date": "2026-12-03",
+   "note": "Innkeeper Zizplink: Tender Wolf Steak"
+  },
+  {
+   "recipe": 20626,
+   "npc": 255895,
+   "sells": true,
+   "date": "2026-12-03",
+   "note": "Grizzek: Undermine Clam Chowder"
+  },
+  {
+   "recipe": 6413,
+   "npc": 261313,
+   "sells": true,
+   "date": "2026-12-03",
+   "note": "Naluk: Scorpid Surprise"
   }
  ]
 }

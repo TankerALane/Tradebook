@@ -57,7 +57,7 @@ ns.RecipeVendors = {
 [4094]={v={2814,12246}}, -- Barbecued Buzzard Wing
 [4096]={v={2819}}, -- Raptor Hide Harness
 [4097]={v={2816}}, -- Raptor Hide Belt
-[6413]={v={3881},u={261313}}, -- Scorpid Surprise
+[6413]={v={3881,261313}}, -- Scorpid Surprise
 [6414]={v={3081}}, -- Roasted Kodo Meat
 [6415]={v={4200}}, -- Fillet of Frenzy
 [6416]={v={3482}}, -- Strider Stew
@@ -234,7 +234,7 @@ ns.RecipeVendors = {
 [20017]={v={4229,4561}}, -- Enchant Shield - Greater Stamina
 [20026]={x=3}, -- Enchant Chest - Major Stamina
 [20051]={v={12022}}, -- Runed Arcanite Rod
-[20626]={v={8139},u={255895}}, -- Undermine Clam Chowder
+[20626]={v={8139,255895}}, -- Undermine Clam Chowder
 [20848]={v={12944}}, -- Flarecore Mantle
 [20849]={v={12944}}, -- Flarecore Gloves
 [20853]={u={12944}}, -- Corehound Boots
@@ -249,7 +249,7 @@ ns.RecipeVendors = {
 [20916]={v={2383,2664,3178,3333,4307,4574,5162,12033,12962}}, -- Mithril Headed Trout
 [21143]={v={13420,13429,13432,13433,13435}}, -- Gingerbread Cookie
 [21144]={v={13420,13429,13432,13433,13435}}, -- Egg Nog
-[22480]={v={4782,7733,8125},u={255894}}, -- Tender Wolf Steak
+[22480]={v={4782,7733,8125,255894}}, -- Tender Wolf Steak
 [22711]={v={2699}}, -- Shadowskin Gloves
 [22902]={v={14371}}, -- Mooncloth Robe
 [23066]={v={3413}}, -- Red Firework

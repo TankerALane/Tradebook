@@ -8,6 +8,13 @@
 ### Fixed
 - Some profession trainers' windows were never read (Slagg, Cooking; Buzzek Bracketswing, Engineering), so recipes they don't teach still listed them as "Trainer, unconfirmed". Tradebook now reads every trainer window and keeps it when it lists profession training. Open those trainers once more to update.
 
+### Data
+- New vendors: Koru (Orgrimmar), Dalria and Nantar (Ashenvale), Innkeeper Hearthstove (Loch Modan), Innkeeper Vizzie, Wixxrak, Qia and Zippie Fizzbolt (Winterspring). 833 vendors, 11,627 items.
+- New trainers: Rotgath Stonebeard (Blacksmithing, Ironforge) and Timothy Worthington (Tailoring, Dustwallow Marsh). 222 trainers, 4,285 services.
+- Seen selling in game: Tender Wolf Steak (Innkeeper Zizplink), Undermine Clam Chowder (Grizzek) and Scorpid Surprise (Naluk).
+- Disenchanting: 645 disenchants in 26 bands.
+- NPC factions confirmed in game: 68 more. 324 confirmed.
+
 ## v1.17.0
 
 ### Added
