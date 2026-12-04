@@ -81,6 +81,9 @@ Net.INTERVAL = 1.35       -- seconds between messages on one channel (0.75/s, te
 Net.LANES = 5             -- channels used at most (lane 1 = CHANNEL)
 Net.MAX_CHAT_CHANNELS = 20 -- chat channels a character can be in (measured)
 Net.CHANNEL_RESERVE = 5   -- channels always left free for the player
+Net.MIN_CHANNEL = 6       -- Tradebook's channels get this number or higher: 1-5 stay free for
+                          -- the game's own (General, Trade, LocalDefense, LookingForGroup...)
+Net.HOLD = "TradebookHold" -- placeholder channels that fill 1-5 for a moment while joining
 Net.BACKOFF = 15          -- seconds a refused channel waits
 Net.TICK = 0.1            -- seconds between looks at the lanes (at most one message each)
 Net.BACKLOG_DAYS = 30     -- scans this recent are re-announced after login, slowly
@@ -564,6 +567,13 @@ function Net.LaneOfChannel(name)
     return n and n >= 2 and n <= Net.LANES and n or nil
 end
 
+-- PURE. The free channel numbers below `min`: { n, ... }. used: { [number] = true }.
+function Net.FreeBelow(used, min)
+    local out = {}
+    for n = 1, min - 1 do if not used[n] then out[#out + 1] = n end end
+    return out
+end
+
 -- PURE. How many extra lanes (beyond lane 1) to join: `inUse` = chat channels the player is in,
 -- lane 1 counted, the extra lanes not.
 function Net.ExtraLanes(inUse, max, reserve, lanes)
@@ -885,8 +895,9 @@ local function joinLanes()
     local list = { Compat.Call("GetChannelList") }
     local inUse = 0
     for i = 1, #list, 3 do
-        local lane = Net.LaneOfChannel(tostring(list[i + 1]))
-        if not (lane and lane > 1) then inUse = inUse + 1 end
+        local name = tostring(list[i + 1])
+        local lane = Net.LaneOfChannel(name)
+        if not (lane and lane > 1) and not name:find("^" .. Net.HOLD) then inUse = inUse + 1 end
     end
     local want = 1 + Net.ExtraLanes(inUse, Net.MAX_CHAT_CHANNELS, Net.CHANNEL_RESERVE, Net.LANES)
     for i = 2, Net.LANES do
@@ -913,28 +924,69 @@ local function joinLanes()
     end)
 end
 
+-- After joining: hide the channel, add the extra lanes, ask to catch up (once a session).
+local function joined()
+    if findChannel() then
+        hideChannel(Net.CHANNEL)
+        ns.Debug("net: in channel", channelID)
+        -- Ask the players online for what you missed (once a session), saying how many
+        -- lanes you listen on.
+        if not syncAsked then
+            syncAsked = true
+            C_Timer.After(Net.SYNC_ASK_AFTER, function()
+                if enabled() and channelID then
+                    control("SYNC", tostring(laneCount()))
+                    ns.Debug("net: asked to catch up")
+                end
+            end)
+        end
+    else
+        ns.Debug("net: could not join the channel")
+    end
+end
+
+-- Joining Tradebook's channels so they get number MIN_CHANNEL (6) or higher, never one of the
+-- game's own (General 1, Trade 2...). The game gives a new channel the lowest free number, so:
+-- a Tradebook channel below 6 is left; each free number below 6 is filled for a moment with a
+-- placeholder (HOLD1, HOLD2...); Tradebook's channels are joined (6 or higher); the
+-- placeholders are left, so General, Trade and the rest can take 1-5 again. Leaving a channel
+-- doesn't renumber the others.
 local function join()
     if not enabled() then return end
-    if not findChannel() then Compat.Call("JoinTemporaryChannel", Net.CHANNEL) end
-    C_Timer.After(2, function()
-        if findChannel() then
-            hideChannel(Net.CHANNEL)
-            ns.Debug("net: in channel", channelID)
-            joinLanes()
-            -- Ask the players online for what you missed (once a session), saying how many
-            -- lanes you listen on.
-            if not syncAsked then
-                syncAsked = true
-                C_Timer.After(Net.SYNC_ASK_AFTER, function()
-                    if enabled() and channelID then
-                        control("SYNC", tostring(laneCount()))
-                        ns.Debug("net: asked to catch up")
-                    end
-                end)
+    local list = { Compat.Call("GetChannelList") }
+    local used, low = {}, false
+    for i = 1, #list, 3 do
+        local n, name = tonumber(list[i]), tostring(list[i + 1])
+        if n then
+            if Net.LaneOfChannel(name) and n < Net.MIN_CHANNEL then
+                Compat.Call("LeaveChannelByName", name)
+                low = true
+            elseif not name:find("^" .. Net.HOLD) then
+                used[n] = true
             end
-        else
-            ns.Debug("net: could not join the channel")
         end
+    end
+    if findChannel() and not low then
+        joinLanes()
+        joined()
+        return
+    end
+    lanes[1].id, channelID = nil, nil
+    C_Timer.After(low and 1 or 0, function()
+        local holds = {}
+        for k in ipairs(Net.FreeBelow(used, Net.MIN_CHANNEL)) do
+            holds[k] = Net.HOLD .. k
+            Compat.Call("JoinTemporaryChannel", holds[k])
+            hideChannel(holds[k])
+        end
+        C_Timer.After(#holds > 0 and 1.5 or 0, function()
+            Compat.Call("JoinTemporaryChannel", Net.CHANNEL)
+            joinLanes()
+            C_Timer.After(2.5, function()
+                for _, name in ipairs(holds) do Compat.Call("LeaveChannelByName", name) end
+                joined()
+            end)
+        end)
     end)
 end
 

@@ -1748,6 +1748,9 @@ test("net: channels (lanes), their prefixes, how many to join, send results", fu
     eq(N.ExtraLanes(7, 20, 5, 5), 4)
     eq(N.ExtraLanes(13, 20, 5, 5), 2)
     eq(N.ExtraLanes(16, 20, 5, 5), 0)
+    -- Free numbers below 6 get a placeholder while joining: General 1 and Trade 2 in use
+    eq(table.concat(N.FreeBelow({ [1] = true, [2] = true, [7] = true }, 6), ","), "3,4,5")
+    eq(#N.FreeBelow({ [1] = true, [2] = true, [3] = true, [4] = true, [5] = true }, 6), 0)
     local E = { AddonMessageThrottle = 3, ChannelThrottle = 8, InvalidChannel = 7, Success = 0, GeneralError = 9 }
     eq(N.SendOutcome(nil, E), "sent", "older clients return nothing")
     eq(N.SendOutcome(0, E), "sent")
