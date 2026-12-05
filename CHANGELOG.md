@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.18.0
 
 ### Added
 - **Pins to recipe quests.** A recipe you get from a quest ("Quest: Recipe of the Kaldorei") is now clickable in the recipe details: it shows where the quest starts and sets a waypoint to the nearest quest giver. Needs Questie.
@@ -13,7 +13,7 @@
 
 ### Data
 - New vendors: Koru (Orgrimmar), Dalria and Nantar (Ashenvale), Innkeeper Hearthstove (Loch Modan), Innkeeper Vizzie, Wixxrak, Qia, Zippie Fizzbolt, Nixxrak and Xizzer Fizzbolt (Winterspring), Pratt McGrubben and Jangdor Swiftstrider (Feralas), Harggan (the Hinterlands), Anthony Durain (Alterac Mountains), Henry Chapal and Gerald Crawley (Redridge Mountains), Marin Noggenfogger (Tanaris), Lorelae Wintersong (Moonglade), Calandrath, Khur Hornstriker and Mishta (Silithus) and Kerelle. 847 vendors, 11,861 items.
-- New trainers: Rotgath Stonebeard (Blacksmithing, Ironforge), Timothy Worthington (Tailoring, Dustwallow Marsh), Slagg (Cooking, Arathi Highlands), Donald Rabonne (Fishing, Hillsbrad Foothills), Kulleg Stonehorn (Skinning, Feralas), Linzy Blackbolt and Patricia Egan (Alchemy, Alterac Mountains) and Kaylaena Springwhisper (Engineering). 228 trainers, 4,418 services.
+- New trainers: Rotgath Stonebeard (Blacksmithing, Ironforge), Timothy Worthington (Tailoring, Dustwallow Marsh), Slagg (Cooking, Arathi Highlands), Donald Rabonne (Fishing, Hillsbrad Foothills), Kulleg Stonehorn (Skinning, Feralas), Linzy Blackbolt and Patricia Egan (Alchemy, Alterac Mountains) and Kaylaena Springwhisper (Engineering). 228 trainers, 4,419 services.
 - Seen selling in game: Tender Wolf Steak (Innkeeper Zizplink), Undermine Clam Chowder (Grizzek) and Scorpid Surprise (Naluk).
 - Disenchanting: 708 disenchants in 28 bands.
 - NPC factions confirmed in game: 163 more. 419 confirmed.
