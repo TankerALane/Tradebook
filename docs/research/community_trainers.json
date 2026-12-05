@@ -6,7 +6,7 @@
    "y": 23.4
   },
   "name": "Ug'thok",
-  "reports": 48,
+  "reports": 50,
   "seenAt": 1794702587,
   "services": {
    "Apprentice Blacksmith|": [
@@ -226,7 +226,7 @@
    "y": 42.4
   },
   "name": "Rotgath Stonebeard",
-  "reports": 2,
+  "reports": 4,
   "seenAt": 1796341010,
   "services": {
    "Apprentice Blacksmith|": [
@@ -743,7 +743,7 @@
    "y": 42.2
   },
   "name": "Groum Stonebeard",
-  "reports": 46,
+  "reports": 48,
   "seenAt": 1794718035,
   "services": {
    "Apprentice Blacksmith|": [
@@ -957,14 +957,14 @@
   "skill": 164
  },
  "10278": {
-  "confirmations": 38,
+  "confirmations": 40,
   "loc": {
    "m": 1456,
    "x": 39.3,
    "y": 56.0
   },
   "name": "Thrag Stonehoof",
-  "reports": 89,
+  "reports": 93,
   "seenAt": 1796348682,
   "services": {
    "Apprentice Blacksmith|": [
@@ -1187,14 +1187,14 @@
   "skill": 164
  },
  "11017": {
-  "confirmations": 21,
+  "confirmations": 23,
   "loc": {
    "m": 1454,
    "x": 76.0,
    "y": 25.1
   },
   "name": "Roxxik",
-  "reports": 58,
+  "reports": 62,
   "seenAt": 1795650383,
   "services": {
    "Advanced Target Dummy|": [
@@ -1678,14 +1678,14 @@
   "skill": 202
  },
  "11025": {
-  "confirmations": 8,
+  "confirmations": 10,
   "loc": {
    "m": 1411,
    "x": 52.2,
    "y": 40.9
   },
   "name": "Mukdrak",
-  "reports": 28,
+  "reports": 32,
   "seenAt": 1795570956,
   "services": {
    "Apprentice Engineer|": [
@@ -1806,7 +1806,7 @@
    "y": 30.8
   },
   "name": "Sprite Jumpsprocket",
-  "reports": 46,
+  "reports": 48,
   "seenAt": 1796077751,
   "services": {
    "Apprentice Engineer|": [
@@ -1936,7 +1936,7 @@
    "y": 43.7
   },
   "name": "Jemma Quikswitch",
-  "reports": 46,
+  "reports": 48,
   "seenAt": 1794717454,
   "services": {
    "Apprentice Engineer|": [
@@ -2051,14 +2051,14 @@
   "skill": 202
  },
  "1103": {
-  "confirmations": 26,
+  "confirmations": 28,
   "loc": {
    "m": 1429,
    "x": 79.3,
    "y": 69.0
   },
   "name": "Eldrin",
-  "reports": 61,
+  "reports": 65,
   "seenAt": 1794910953,
   "services": {
    "Apprentice Tailoring|": [
@@ -2290,14 +2290,14 @@
   "skill": 197
  },
  "11031": {
-  "confirmations": 6,
+  "confirmations": 8,
   "loc": {
    "m": 1458,
    "x": 76.1,
    "y": 73.6
   },
   "name": "Franklin Lloyd",
-  "reports": 23,
+  "reports": 27,
   "seenAt": 1796189052,
   "services": {
    "Apprentice Engineer|": [
@@ -2616,7 +2616,7 @@
    "y": 41.1
   },
   "name": "Jenna Lemkenilli",
-  "reports": 46,
+  "reports": 48,
   "seenAt": 1794720025,
   "services": {
    "Apprentice Engineer|": [
@@ -2737,7 +2737,7 @@
    "y": 22.6
   },
   "name": "Milla Fairancora",
-  "reports": 46,
+  "reports": 48,
   "seenAt": 1794721894,
   "services": {
    "Apprentice Alchemist|": [
@@ -2831,7 +2831,7 @@
    "y": 24.1
   },
   "name": "Sylvanna Forestmoon",
-  "reports": 10,
+  "reports": 12,
   "seenAt": 1796087279,
   "services": {
    "Apprentice Alchemist|": [
@@ -3018,14 +3018,14 @@
   "skill": 171
  },
  "11044": {
-  "confirmations": 23,
+  "confirmations": 25,
   "loc": {
    "m": 1458,
    "x": 46.7,
    "y": 74.4
   },
   "name": "Doctor Martin Felben",
-  "reports": 59,
+  "reports": 63,
   "seenAt": 1796364220,
   "services": {
    "Apprentice Alchemist|": [
@@ -3119,7 +3119,7 @@
    "y": 33.1
   },
   "name": "Whuut",
-  "reports": 48,
+  "reports": 50,
   "seenAt": 1796189960,
   "services": {
    "Apprentice Alchemist|": [
@@ -3207,14 +3207,14 @@
   "skill": 171
  },
  "11047": {
-  "confirmations": 31,
+  "confirmations": 33,
   "loc": {
    "m": 1456,
    "x": 46.9,
    "y": 34.1
   },
   "name": "Kray",
-  "reports": 82,
+  "reports": 86,
   "seenAt": 1795470401,
   "services": {
    "Apprentice Alchemist|": [
@@ -3302,14 +3302,14 @@
   "skill": 171
  },
  "11048": {
-  "confirmations": 38,
+  "confirmations": 40,
   "loc": {
    "m": 1458,
    "x": 70.5,
    "y": 29.3
   },
   "name": "Victor Ward",
-  "reports": 78,
+  "reports": 82,
   "seenAt": 1796409211,
   "services": {
    "Apprentice Tailoring|": [
@@ -3541,14 +3541,14 @@
   "skill": 197
  },
  "11049": {
-  "confirmations": 38,
+  "confirmations": 40,
   "loc": {
    "m": 1458,
    "x": 70.5,
    "y": 30.5
   },
   "name": "Rhiannon Davis",
-  "reports": 79,
+  "reports": 83,
   "seenAt": 1795519284,
   "services": {
    "Apprentice Tailoring|": [
@@ -4020,7 +4020,7 @@
    "y": 21.5
   },
   "name": "Trianna",
-  "reports": 46,
+  "reports": 48,
   "seenAt": 1794721983,
   "services": {
    "Apprentice Tailoring|": [
@@ -4252,14 +4252,14 @@
   "skill": 197
  },
  "11051": {
-  "confirmations": 23,
+  "confirmations": 25,
   "loc": {
    "m": 1456,
    "x": 43.7,
    "y": 44.5
   },
   "name": "Vhan",
-  "reports": 74,
+  "reports": 78,
   "seenAt": 1795319025,
   "services": {
    "Apprentice Tailoring|": [
@@ -4497,7 +4497,7 @@
    "y": 51.8
   },
   "name": "Timothy Worthington",
-  "reports": 2,
+  "reports": 4,
   "seenAt": 1796350398,
   "services": {
    "Apprentice Tailoring|": [
@@ -5269,14 +5269,15 @@
   "skill": 197
  },
  "11065": {
+  "confirmations": 2,
   "loc": {
    "m": 1455,
    "x": 60.5,
    "y": 44.8
   },
   "name": "Thonys Pillarstone",
-  "reports": 46,
-  "seenAt": 1794718245,
+  "reports": 50,
+  "seenAt": 1796352268,
   "services": {
    "Apprentice Enchanting|": [
     "Apprentice Enchanting",
@@ -5378,7 +5379,7 @@
    "y": 38.3
   },
   "name": "Jhag",
-  "reports": 52,
+  "reports": 54,
   "seenAt": 1796189941,
   "services": {
    "Apprentice Enchanting|": [
@@ -5484,14 +5485,14 @@
   "skill": 333
  },
  "11067": {
-  "confirmations": 38,
+  "confirmations": 40,
   "loc": {
    "m": 1458,
    "x": 62.1,
    "y": 60.4
   },
   "name": "Malcomb Wynn",
-  "reports": 90,
+  "reports": 94,
   "seenAt": 1795314677,
   "services": {
    "Apprentice Enchanting|": [
@@ -5588,14 +5589,14 @@
   "skill": 333
  },
  "11068": {
-  "confirmations": 26,
+  "confirmations": 28,
   "loc": {
    "m": 1453,
    "x": 53.2,
    "y": 73.9
   },
   "name": "Betty Quin",
-  "reports": 72,
+  "reports": 76,
   "seenAt": 1794911338,
   "services": {
    "Apprentice Enchanting|": [
@@ -5698,7 +5699,7 @@
    "y": 13.0
   },
   "name": "Lalina Summermoon",
-  "reports": 46,
+  "reports": 48,
   "seenAt": 1794721927,
   "services": {
    "Apprentice Enchanting|": [
@@ -5795,14 +5796,14 @@
   "skill": 333
  },
  "11071": {
-  "confirmations": 20,
+  "confirmations": 22,
   "loc": {
    "m": 1456,
    "x": 44.6,
    "y": 39.3
   },
   "name": "Mot Dawnstrider",
-  "reports": 71,
+  "reports": 75,
   "seenAt": 1795460561,
   "services": {
    "Apprentice Enchanting|": [
@@ -5899,14 +5900,14 @@
   "skill": 333
  },
  "11074": {
-  "confirmations": 26,
+  "confirmations": 28,
   "loc": {
    "m": 1442,
    "x": 49.2,
    "y": 57.2
   },
   "name": "Hgarth",
-  "reports": 68,
+  "reports": 72,
   "seenAt": 1796402025,
   "services": {
    "Apprentice Enchanting|": [
@@ -6408,14 +6409,14 @@
   "skill": 333
  },
  "11081": {
-  "confirmations": 34,
+  "confirmations": 36,
   "loc": {
    "m": 1457,
    "x": 64.7,
    "y": 21.6
   },
   "name": "Faldron",
-  "reports": 73,
+  "reports": 77,
   "seenAt": 1796185981,
   "services": {
    "Apprentice Leatherworking|": [
@@ -6860,7 +6861,7 @@
    "y": 20.7
   },
   "name": "Darianna",
-  "reports": 46,
+  "reports": 48,
   "seenAt": 1794722003,
   "services": {
    "Apprentice Leatherworking|": [
@@ -7020,14 +7021,14 @@
   "skill": 165
  },
  "11084": {
-  "confirmations": 24,
+  "confirmations": 26,
   "loc": {
    "m": 1456,
-   "x": 42.3,
-   "y": 43.3
+   "x": 42.5,
+   "y": 42.8
   },
   "name": "Tarn",
-  "reports": 53,
+  "reports": 57,
   "seenAt": 1796414610,
   "services": {
    "Apprentice Leatherworking|": [
@@ -7060,7 +7061,7 @@
    "Cured Heavy Hide|": [
     "Cured Heavy Hide",
     "",
-    "used",
+    "unavailable",
     "0",
     "Leatherworking 125",
     "500",
@@ -7231,7 +7232,7 @@
    "Heavy Armor Kit|": [
     "Heavy Armor Kit",
     "",
-    "used",
+    "unavailable",
     "0",
     "Leatherworking 125",
     "750",
@@ -7240,7 +7241,7 @@
    "Heavy Leather Ammo Pouch|": [
     "Heavy Leather Ammo Pouch",
     "",
-    "used",
+    "unavailable",
     "0",
     "Leatherworking 125",
     "500",
@@ -7249,7 +7250,7 @@
    "Heavy Leather|": [
     "Heavy Leather",
     "",
-    "used",
+    "unavailable",
     "0",
     "Leatherworking 125",
     "1000",
@@ -7258,7 +7259,7 @@
    "Heavy Quiver|": [
     "Heavy Quiver",
     "",
-    "used",
+    "unavailable",
     "0",
     "Leatherworking 125",
     "500",
@@ -7267,7 +7268,7 @@
    "Hillman's Cloak|": [
     "Hillman's Cloak",
     "",
-    "used",
+    "unavailable",
     "0",
     "Leatherworking 125",
     "600",
@@ -7276,7 +7277,7 @@
    "Hillman's Leather Gloves|": [
     "Hillman's Leather Gloves",
     "",
-    "used",
+    "unavailable",
     "0",
     "Leatherworking 120",
     "500",
@@ -7285,7 +7286,7 @@
    "Hillman's Shoulders|": [
     "Hillman's Shoulders",
     "",
-    "used",
+    "available",
     "0",
     "Leatherworking 105",
     "500",
@@ -7348,7 +7349,7 @@
    "Mender's Leather Belt|": [
     "Mender's Leather Belt",
     "",
-    "used",
+    "unavailable",
     "0",
     "Leatherworking 150",
     "2000",
@@ -7384,7 +7385,7 @@
    "Prowler's Leather Belt|": [
     "Prowler's Leather Belt",
     "",
-    "used",
+    "unavailable",
     "0",
     "Leatherworking 150",
     "2000",
@@ -7393,7 +7394,7 @@
    "Skirmisher's Leather Belt|": [
     "Skirmisher's Leather Belt",
     "",
-    "used",
+    "unavailable",
     "0",
     "Leatherworking 150",
     "2000",
@@ -7402,7 +7403,7 @@
    "Skulker's Leather Belt|": [
     "Skulker's Leather Belt",
     "",
-    "used",
+    "unavailable",
     "0",
     "Leatherworking 150",
     "2000",
@@ -7411,7 +7412,7 @@
    "Skycaller's Leather Belt|": [
     "Skycaller's Leather Belt",
     "",
-    "used",
+    "unavailable",
     "0",
     "Leatherworking 150",
     "2000",
@@ -7429,7 +7430,7 @@
    "Stalker's Leather Belt|": [
     "Stalker's Leather Belt",
     "",
-    "used",
+    "unavailable",
     "0",
     "Leatherworking 150",
     "2000",
@@ -7447,7 +7448,7 @@
    "Toughened Leather Gloves|": [
     "Toughened Leather Gloves",
     "",
-    "used",
+    "unavailable",
     "0",
     "Leatherworking 110",
     "500",
@@ -7456,7 +7457,7 @@
    "Warden's Leather Belt|": [
     "Warden's Leather Belt",
     "",
-    "used",
+    "unavailable",
     "0",
     "Leatherworking 150",
     "2000",
@@ -7466,14 +7467,14 @@
   "skill": 165
  },
  "11096": {
-  "confirmations": 2,
+  "confirmations": 4,
   "loc": {
    "m": 1453,
    "x": 72.2,
    "y": 62.7
   },
   "name": "Randal Worth",
-  "reports": 48,
+  "reports": 52,
   "seenAt": 1796092306,
   "services": {
    "Apprentice Leatherworking|": [
@@ -7642,14 +7643,14 @@
   "skill": 165
  },
  "11097": {
-  "confirmations": 2,
+  "confirmations": 4,
   "loc": {
    "m": 1425,
    "x": 13.4,
    "y": 43.4
   },
   "name": "Drakk Stonehand",
-  "reports": 5,
+  "reports": 9,
   "seenAt": 1796352786,
   "services": {
    "Apprentice Leatherworking|": [
@@ -8340,14 +8341,14 @@
   "skill": 165
  },
  "12030": {
-  "confirmations": 18,
+  "confirmations": 20,
   "loc": {
    "m": 1443,
    "x": 23.3,
    "y": 69.8
   },
   "name": "Malux",
-  "reports": 39,
+  "reports": 43,
   "seenAt": 1795391576,
   "services": {
    "Apprentice Skinning|": [
@@ -8399,14 +8400,14 @@
   "skill": 393
  },
  "12032": {
-  "confirmations": 18,
+  "confirmations": 20,
   "loc": {
    "m": 1443,
    "x": 22.7,
    "y": 72.5
   },
   "name": "Lui'Mala",
-  "reports": 39,
+  "reports": 43,
   "seenAt": 1795648407,
   "services": {
    "Apprentice Fishing|": [
@@ -8440,14 +8441,14 @@
   "skill": 356
  },
  "1215": {
-  "confirmations": 29,
+  "confirmations": 31,
   "loc": {
    "m": 1429,
    "x": 39.8,
    "y": 48.3
   },
   "name": "Alchemist Mallory",
-  "reports": 62,
+  "reports": 66,
   "seenAt": 1795009167,
   "services": {
    "Apprentice Alchemist|": [
@@ -8535,14 +8536,14 @@
   "skill": 171
  },
  "1218": {
-  "confirmations": 29,
+  "confirmations": 31,
   "loc": {
    "m": 1429,
    "x": 39.9,
    "y": 48.4
   },
   "name": "Herbalist Pomeroy",
-  "reports": 62,
+  "reports": 66,
   "seenAt": 1795009097,
   "services": {
    "Apprentice Herbalism|": [
@@ -8600,7 +8601,7 @@
    "y": 52.0
   },
   "name": "Tognus Flintfire",
-  "reports": 46,
+  "reports": 48,
   "seenAt": 1794718937,
   "services": {
    "Apprentice Blacksmith|": [
@@ -8820,7 +8821,7 @@
    "y": 55.1
   },
   "name": "Vosur Brakthel",
-  "reports": 46,
+  "reports": 48,
   "seenAt": 1794717438,
   "services": {
    "Apprentice Alchemist|": [
@@ -8914,7 +8915,7 @@
    "y": 62.3
   },
   "name": "Maris Granger",
-  "reports": 11,
+  "reports": 13,
   "seenAt": 1796077402,
   "services": {
    "Apprentice Skinning|": [
@@ -8972,7 +8973,7 @@
    "y": 81.6
   },
   "name": "Lawrence Schneider",
-  "reports": 25,
+  "reports": 27,
   "seenAt": 1796355838,
   "services": {
    "Apprentice Tailoring|": [
@@ -9204,14 +9205,14 @@
   "skill": 197
  },
  "1317": {
-  "confirmations": 18,
+  "confirmations": 20,
   "loc": {
    "m": 1453,
    "x": 53.0,
    "y": 74.3
   },
   "name": "Lucan Cordell",
-  "reports": 38,
+  "reports": 42,
   "seenAt": 1796266388,
   "services": {
    "Apprentice Enchanting|": [
@@ -9485,7 +9486,7 @@
    "y": 81.4
   },
   "name": "Georgio Bolero",
-  "reports": 6,
+  "reports": 8,
   "seenAt": 1796313034,
   "services": {
    "Apprentice Tailoring|": [
@@ -10167,15 +10168,15 @@
   "skill": 197
  },
  "1382": {
-  "confirmations": 17,
+  "confirmations": 19,
   "loc": {
    "m": 1434,
    "x": 31.4,
    "y": 28.0
   },
   "name": "Mudduk",
-  "reports": 35,
-  "seenAt": 1795656465,
+  "reports": 39,
+  "seenAt": 1796437024,
   "services": {
    "Apprentice Cook|": [
     "Apprentice Cook",
@@ -10234,7 +10235,7 @@
    "Goblin Deviled Clams|": [
     "Goblin Deviled Clams",
     "",
-    "used",
+    "unavailable",
     "0",
     "Cooking 125",
     "300",
@@ -10261,7 +10262,7 @@
    "Spider Sausage|": [
     "Spider Sausage",
     "",
-    "used",
+    "unavailable",
     "0",
     "Cooking 200",
     "4000",
@@ -10271,14 +10272,14 @@
   "skill": 185
  },
  "1383": {
-  "confirmations": 21,
+  "confirmations": 23,
   "loc": {
    "m": 1454,
    "x": 79.6,
    "y": 23.3
   },
   "name": "Snarl",
-  "reports": 57,
+  "reports": 61,
   "seenAt": 1795343658,
   "services": {
    "Apprentice Blacksmith|": [
@@ -10789,14 +10790,14 @@
   "skill": 164
  },
  "1430": {
-  "confirmations": 35,
+  "confirmations": 37,
   "loc": {
    "m": 1429,
    "x": 44.3,
    "y": 66.0
   },
   "name": "Tomas",
-  "reports": 81,
+  "reports": 85,
   "seenAt": 1796135762,
   "services": {
    "Apprentice Cook|": [
@@ -10899,7 +10900,7 @@
    "y": 55.9
   },
   "name": "Telurinon Moonshadow",
-  "reports": 23,
+  "reports": 25,
   "seenAt": 1795302563,
   "services": {
    "Apprentice Herbalism|": [
@@ -10951,14 +10952,14 @@
   "skill": 182
  },
  "1466": {
-  "confirmations": 2,
+  "confirmations": 4,
   "loc": {
    "m": 1455,
    "x": 39.0,
    "y": 32.8
   },
   "name": "Gretta Finespindle",
-  "reports": 48,
+  "reports": 52,
   "seenAt": 1795932160,
   "services": {
    "Apprentice Leatherworking|": [
@@ -11118,14 +11119,14 @@
   "skill": 165
  },
  "1473": {
-  "confirmations": 2,
+  "confirmations": 4,
   "loc": {
    "m": 1432,
    "x": 36.5,
    "y": 48.3
   },
   "name": "Kali Healtouch",
-  "reports": 5,
+  "reports": 9,
   "seenAt": 1796254003,
   "services": {
    "Apprentice Herbalism|": [
@@ -11177,14 +11178,14 @@
   "skill": 182
  },
  "14740": {
-  "confirmations": 10,
+  "confirmations": 12,
   "loc": {
    "m": 1425,
    "x": 80.3,
    "y": 81.4
   },
   "name": "Katoom the Angler",
-  "reports": 24,
+  "reports": 28,
   "seenAt": 1796059162,
   "services": {
    "Apprentice Fishing|": [
@@ -11224,7 +11225,7 @@
    "y": 62.2
   },
   "name": "Adele Fielder",
-  "reports": 46,
+  "reports": 48,
   "seenAt": 1794715147,
   "services": {
    "Apprentice Leatherworking|": [
@@ -11384,14 +11385,14 @@
   "skill": 165
  },
  "1651": {
-  "confirmations": 35,
+  "confirmations": 37,
   "loc": {
    "m": 1429,
    "x": 47.5,
    "y": 62.3
   },
   "name": "Lee Brown",
-  "reports": 81,
+  "reports": 85,
   "seenAt": 1794886857,
   "services": {
    "Apprentice Fishing|": [
@@ -11425,14 +11426,14 @@
   "skill": 356
  },
  "1699": {
-  "confirmations": 29,
+  "confirmations": 31,
   "loc": {
    "m": 1426,
    "x": 47.6,
    "y": 52.4
   },
   "name": "Gremlock Pilsnor",
-  "reports": 75,
+  "reports": 79,
   "seenAt": 1795333313,
   "services": {
    "Apprentice Cook|": [
@@ -11535,7 +11536,7 @@
    "y": 50.4
   },
   "name": "Bronk Guzzlegear",
-  "reports": 10,
+  "reports": 12,
   "seenAt": 1795435311,
   "services": {
    "Apprentice Engineer|": [
@@ -11656,7 +11657,7 @@
    "y": 28.4
   },
   "name": "Uthrar Threx",
-  "reports": 46,
+  "reports": 48,
   "seenAt": 1794718151,
   "services": {
    "Apprentice Tailoring|": [
@@ -11888,14 +11889,14 @@
   "skill": 197
  },
  "2114": {
-  "confirmations": 17,
+  "confirmations": 19,
   "loc": {
    "m": 1420,
    "x": 59.9,
    "y": 52.1
   },
   "name": "Faruza",
-  "reports": 67,
+  "reports": 71,
   "seenAt": 1795744624,
   "services": {
    "Apprentice Herbalism|": [
@@ -11947,14 +11948,14 @@
   "skill": 182
  },
  "2132": {
-  "confirmations": 38,
+  "confirmations": 40,
   "loc": {
    "m": 1420,
    "x": 59.5,
    "y": 52.3
   },
   "name": "Carolai Anise",
-  "reports": 88,
+  "reports": 92,
   "seenAt": 1795984095,
   "services": {
    "Apprentice Alchemist|": [
@@ -12042,14 +12043,14 @@
   "skill": 171
  },
  "223": {
-  "confirmations": 17,
+  "confirmations": 19,
   "loc": {
    "m": 1458,
    "x": 71.0,
    "y": 59.0
   },
   "name": "Dan Golthas",
-  "reports": 66,
+  "reports": 70,
   "seenAt": 1795990672,
   "services": {
    "Apprentice Leatherworking|": [
@@ -12209,14 +12210,14 @@
   "skill": 165
  },
  "2326": {
-  "confirmations": 26,
+  "confirmations": 28,
   "loc": {
    "m": 1426,
    "x": 47.2,
    "y": 52.5
   },
   "name": "Thamner Pol",
-  "reports": 72,
+  "reports": 76,
   "seenAt": 1795084244,
   "services": {
    "Anti-Venom|": [
@@ -12340,14 +12341,14 @@
   "skill": 129
  },
  "2327": {
-  "confirmations": 35,
+  "confirmations": 37,
   "loc": {
    "m": 1453,
    "x": 52.9,
    "y": 44.9
   },
   "name": "Shaina Fuller",
-  "reports": 81,
+  "reports": 85,
   "seenAt": 1796102089,
   "services": {
    "Anti-Venom|": [
@@ -12471,14 +12472,14 @@
   "skill": 129
  },
  "2329": {
-  "confirmations": 26,
+  "confirmations": 28,
   "loc": {
    "m": 1429,
    "x": 43.4,
    "y": 65.7
   },
   "name": "Michelle Belle",
-  "reports": 72,
+  "reports": 76,
   "seenAt": 1794906296,
   "services": {
    "Anti-Venom|": [
@@ -12608,7 +12609,7 @@
    "y": 64.3
   },
   "name": "Donald Rabonne",
-  "reports": 1,
+  "reports": 3,
   "seenAt": 1796368336,
   "services": {
    "Apprentice Fishing|": [
@@ -12642,14 +12643,14 @@
   "skill": 356
  },
  "2390": {
-  "confirmations": 28,
+  "confirmations": 30,
   "loc": {
    "m": 1424,
    "x": 61.8,
    "y": 19.6
   },
   "name": "Aranae Venomblood",
-  "reports": 70,
+  "reports": 74,
   "seenAt": 1796071680,
   "services": {
    "Apprentice Herbalism|": [
@@ -12701,14 +12702,14 @@
   "skill": 182
  },
  "2399": {
-  "confirmations": 18,
+  "confirmations": 20,
   "loc": {
    "m": 1424,
    "x": 63.7,
    "y": 20.8
   },
   "name": "Daryl Stack",
-  "reports": 38,
+  "reports": 42,
   "seenAt": 1796051255,
   "services": {
    "Apprentice Tailoring|": [
@@ -13486,7 +13487,7 @@
    "y": 62.4
   },
   "name": "Linzy Blackbolt",
-  "reports": 1,
+  "reports": 3,
   "seenAt": 1796236100,
   "services": {
    "Apprentice Alchemist|": [
@@ -13772,14 +13773,14 @@
   "skill": 171
  },
  "247226": {
-  "confirmations": 11,
+  "confirmations": 13,
   "loc": {
    "m": 1429,
    "x": 47.2,
    "y": 32.3
   },
   "name": "Kelsey Fargo",
-  "reports": 57,
+  "reports": 61,
   "seenAt": 1795486587,
   "services": {
    "Apprentice Mining|": [
@@ -13801,7 +13802,7 @@
    "y": 40.0
   },
   "name": "Riley Peltskinner",
-  "reports": 46,
+  "reports": 48,
   "seenAt": 1794714940,
   "services": {
    "Apprentice Skinning|": [
@@ -13823,7 +13824,7 @@
    "y": 61.4
   },
   "name": "Kaylaena Springwhisper",
-  "reports": 1,
+  "reports": 3,
   "seenAt": 1796386609,
   "services": {
    "Advanced Target Dummy|": [
@@ -14379,14 +14380,14 @@
   "skill": 202
  },
  "251684": {
-  "confirmations": 28,
+  "confirmations": 30,
   "loc": {
    "m": 2521,
    "x": 54.0,
    "y": 38.9
   },
   "name": "Strange Hermit",
-  "reports": 64,
+  "reports": 68,
   "seenAt": 1795589779,
   "services": {
    "Apprentice Engineer|": [
@@ -14501,14 +14502,14 @@
   "skill": 202
  },
  "251905": {
-  "confirmations": 36,
+  "confirmations": 38,
   "loc": {
    "m": 2521,
    "x": 43.8,
    "y": 43.9
   },
   "name": "Zerril Softbreeze",
-  "reports": 87,
+  "reports": 91,
   "seenAt": 1796058607,
   "services": {
    "Apprentice Cook|": [
@@ -14614,14 +14615,14 @@
   "skill": 185
  },
  "251913": {
-  "confirmations": 26,
+  "confirmations": 28,
   "loc": {
    "m": 2521,
    "x": 44.8,
    "y": 44.3
   },
   "name": "Aedi Thriceforged",
-  "reports": 77,
+  "reports": 81,
   "seenAt": 1796058631,
   "services": {
    "Apprentice Blacksmith|": [
@@ -14844,14 +14845,14 @@
   "skill": 164
  },
  "251977": {
-  "confirmations": 3,
+  "confirmations": 5,
   "loc": {
    "m": 1416,
    "x": 17.2,
    "y": 61.1
   },
   "name": "Angelique Butler",
-  "reports": 9,
+  "reports": 13,
   "seenAt": 1796205786,
   "services": {
    "Anti-Venom|": [
@@ -14981,7 +14982,7 @@
    "y": 44.2
   },
   "name": "Taleen Shimmerthread",
-  "reports": 51,
+  "reports": 53,
   "seenAt": 1796058626,
   "services": {
    "Apprentice Tailoring|": [
@@ -15456,14 +15457,14 @@
   "skill": 197
  },
  "251992": {
-  "confirmations": 32,
+  "confirmations": 34,
   "loc": {
    "m": 2521,
    "x": 45.0,
    "y": 48.3
   },
   "name": "Fenn Fairweather",
-  "reports": 79,
+  "reports": 83,
   "seenAt": 1795331204,
   "services": {
    "Apprentice Fishing|": [
@@ -15497,14 +15498,14 @@
   "skill": 356
  },
  "251993": {
-  "confirmations": 24,
+  "confirmations": 26,
   "loc": {
    "m": 2521,
    "x": 44.7,
    "y": 44.5
   },
   "name": "Indari Sunseam",
-  "reports": 75,
+  "reports": 79,
   "seenAt": 1796058645,
   "services": {
    "Apprentice Leatherworking|": [
@@ -15675,7 +15676,7 @@
  "252376": {
   "loc": null,
   "name": "Emerii Tallgust",
-  "reports": 52,
+  "reports": 54,
   "seenAt": 1794680634,
   "services": {
    "Apprentice Leatherworking|": [
@@ -16116,7 +16117,7 @@
  "252380": {
   "loc": null,
   "name": "Othesia Evengale",
-  "reports": 52,
+  "reports": 54,
   "seenAt": 1794680648,
   "services": {
    "Apprentice Tailoring|": [
@@ -16588,7 +16589,7 @@
    "y": 80.4
   },
   "name": "Halavuul Cragwind",
-  "reports": 52,
+  "reports": 54,
   "seenAt": 1796097378,
   "services": {
    "Apprentice Mining|": [
@@ -16844,7 +16845,7 @@
    "y": 79.9
   },
   "name": "Daeann Steelwind",
-  "reports": 52,
+  "reports": 54,
   "seenAt": 1796097369,
   "services": {
    "Apprentice Blacksmith|": [
@@ -17361,7 +17362,7 @@
    "y": 79.5
   },
   "name": "Iaadaria Bitterwind",
-  "reports": 10,
+  "reports": 12,
   "seenAt": 1796097397,
   "services": {
    "Apprentice Alchemist|": [
@@ -17451,7 +17452,7 @@
  "254345": {
   "loc": null,
   "name": "Syriel Nightrain",
-  "reports": 52,
+  "reports": 54,
   "seenAt": 1794681132,
   "services": {
    "Apprentice Herbalism|": [
@@ -17503,14 +17504,14 @@
   "skill": 182
  },
  "255891": {
-  "confirmations": 14,
+  "confirmations": 16,
   "loc": {
    "m": 2548,
    "x": 77.8,
    "y": 52.0
   },
   "name": "Grungle",
-  "reports": 31,
+  "reports": 35,
   "seenAt": 1796346628,
   "services": {
    "Apprentice Mining|": [
@@ -17667,7 +17668,7 @@
    "y": 44.7
   },
   "name": "Gorg",
-  "reports": 17,
+  "reports": 19,
   "seenAt": 1796346808,
   "services": {
    "Apprentice Cook|": [
@@ -17773,14 +17774,14 @@
   "skill": 185
  },
  "257003": {
-  "confirmations": 1,
+  "confirmations": 3,
   "loc": {
    "m": 2521,
    "x": 59.6,
    "y": 76.0
   },
   "name": "Ishlee Breezewhisper",
-  "reports": 53,
+  "reports": 57,
   "seenAt": 1796189319,
   "services": {
    "Apprentice Skinning|": [
@@ -17834,7 +17835,7 @@
  "257004": {
   "loc": null,
   "name": "Eaysaa Brightgust",
-  "reports": 52,
+  "reports": 54,
   "seenAt": 1794681178,
   "services": {
    "Apprentice Enchanting|": [
@@ -17933,7 +17934,7 @@
  "257005": {
   "loc": null,
   "name": "Valiena Swiftgale",
-  "reports": 52,
+  "reports": 54,
   "seenAt": 1794681170,
   "services": {
    "Apprentice Alchemist|": [
@@ -18027,7 +18028,7 @@
    "y": 72.7
   },
   "name": "Nyalah Brightfire",
-  "reports": 52,
+  "reports": 54,
   "seenAt": 1796097078,
   "services": {
    "Apprentice Cook|": [
@@ -18133,10 +18134,10 @@
   "skill": 185
  },
  "257007": {
-  "confirmations": 36,
+  "confirmations": 38,
   "loc": null,
   "name": "Melasa Fairmend",
-  "reports": 88,
+  "reports": 92,
   "seenAt": 1794728407,
   "services": {
    "Anti-Venom|": [
@@ -18260,14 +18261,14 @@
   "skill": 129
  },
  "257008": {
-  "confirmations": 2,
+  "confirmations": 4,
   "loc": {
    "m": 2521,
    "x": 63.2,
    "y": 75.8
   },
   "name": "Baelann Swiftcurrent",
-  "reports": 54,
+  "reports": 58,
   "seenAt": 1796097147,
   "services": {
    "Apprentice Fishing|": [
@@ -18301,14 +18302,14 @@
   "skill": 356
  },
  "257018": {
-  "confirmations": 33,
+  "confirmations": 35,
   "loc": {
    "m": 2521,
    "x": 43.1,
    "y": 46.4
   },
   "name": "Naleeia Tattermend",
-  "reports": 84,
+  "reports": 88,
   "seenAt": 1795323791,
   "services": {
    "Anti-Venom|": [
@@ -18432,14 +18433,14 @@
   "skill": 129
  },
  "257019": {
-  "confirmations": 38,
+  "confirmations": 40,
   "loc": {
    "m": 2521,
    "x": 43.7,
    "y": 43.5
   },
   "name": "Nyassa Swiftdraught",
-  "reports": 89,
+  "reports": 93,
   "seenAt": 1796058613,
   "services": {
    "Apprentice Alchemist|": [
@@ -18536,14 +18537,14 @@
   "skill": 171
  },
  "257020": {
-  "confirmations": 26,
+  "confirmations": 28,
   "loc": {
    "m": 2521,
    "x": 43.2,
    "y": 43.2
   },
   "name": "Nasalanna Windsinger",
-  "reports": 77,
+  "reports": 81,
   "seenAt": 1796058583,
   "services": {
    "Apprentice Enchanting|": [
@@ -18649,14 +18650,14 @@
   "skill": 333
  },
  "257021": {
-  "confirmations": 33,
+  "confirmations": 35,
   "loc": {
    "m": 2521,
    "x": 43.0,
    "y": 43.5
   },
   "name": "Halassa Fernbreeze",
-  "reports": 84,
+  "reports": 88,
   "seenAt": 1796058596,
   "services": {
    "Apprentice Herbalism|": [
@@ -18723,7 +18724,7 @@
    "y": 44.4
   },
   "name": "Messana Crestwind",
-  "reports": 51,
+  "reports": 53,
   "seenAt": 1796058636,
   "services": {
    "Apprentice Mining|": [
@@ -18937,14 +18938,14 @@
   "skill": 186
  },
  "257024": {
-  "confirmations": 24,
+  "confirmations": 26,
   "loc": {
    "m": 2521,
    "x": 43.2,
    "y": 43.3
   },
   "name": "Mendalass Tattermend",
-  "reports": 75,
+  "reports": 79,
   "seenAt": 1796058591,
   "services": {
    "Apprentice Skinning|": [
@@ -19005,14 +19006,14 @@
   "skill": 393
  },
  "259250": {
-  "confirmations": 2,
+  "confirmations": 4,
   "loc": {
    "m": 2548,
    "x": 64.4,
    "y": 82.0
   },
   "name": "Alphonse Dumas",
-  "reports": 12,
+  "reports": 16,
   "seenAt": 1795995547,
   "services": {
    "Apprentice Blacksmith|": [
@@ -19226,14 +19227,14 @@
   "skill": 164
  },
  "260558": {
-  "confirmations": 14,
+  "confirmations": 16,
   "loc": {
    "m": 2548,
    "x": 79.3,
    "y": 54.7
   },
   "name": "Krix",
-  "reports": 31,
+  "reports": 35,
   "seenAt": 1796346505,
   "services": {
    "Apprentice Fishing|": [
@@ -19267,14 +19268,14 @@
   "skill": 356
  },
  "260562": {
-  "confirmations": 2,
+  "confirmations": 4,
   "loc": {
    "m": 2548,
    "x": 77.7,
    "y": 50.9
   },
   "name": "Melbin Powderfuse",
-  "reports": 16,
+  "reports": 20,
   "seenAt": 1796346608,
   "services": {
    "Goblin Bomb Dispenser|": [
@@ -19371,14 +19372,14 @@
   "skill": 202
  },
  "2627": {
-  "confirmations": 21,
+  "confirmations": 23,
   "loc": {
    "m": 1434,
    "x": 28.7,
    "y": 76.8
   },
   "name": "Grarnik Goodstitch",
-  "reports": 45,
+  "reports": 49,
   "seenAt": 1796210262,
   "services": {
    "Apprentice Tailoring|": [
@@ -19844,15 +19845,15 @@
   "skill": 197
  },
  "265944": {
-  "confirmations": 41,
+  "confirmations": 43,
   "loc": {
    "m": 1420,
    "x": 61.8,
    "y": 51.5
   },
   "name": "William Pickman",
-  "reports": 91,
-  "seenAt": 1795989393,
+  "reports": 95,
+  "seenAt": 1796417890,
   "services": {
    "Apprentice Cook|": [
     "Apprentice Cook",
@@ -19954,7 +19955,7 @@
    "y": 73.7
   },
   "name": "Pa'zula",
-  "reports": 20,
+  "reports": 22,
   "seenAt": 1795456005,
   "services": {
    "Apprentice Enchanting|": [
@@ -20051,14 +20052,14 @@
   "skill": 333
  },
  "267324": {
-  "confirmations": 24,
+  "confirmations": 26,
   "loc": {
    "m": 1420,
    "x": 32.6,
    "y": 65.7
   },
   "name": "Margaret Weaver",
-  "reports": 71,
+  "reports": 75,
   "seenAt": 1795733448,
   "services": {
    "Apprentice Skinning|": [
@@ -20074,14 +20075,14 @@
   "skill": 393
  },
  "267325": {
-  "confirmations": 24,
+  "confirmations": 26,
   "loc": {
    "m": 1420,
    "x": 32.2,
    "y": 65.7
   },
   "name": "Walter Mason",
-  "reports": 71,
+  "reports": 75,
   "seenAt": 1796381480,
   "services": {
    "Apprentice Mining|": [
@@ -20103,7 +20104,7 @@
    "y": 65.2
   },
   "name": "Florence Nightshade",
-  "reports": 47,
+  "reports": 49,
   "seenAt": 1794712307,
   "services": {
    "Apprentice Herbalism|": [
@@ -20119,14 +20120,14 @@
   "skill": 182
  },
  "267327": {
-  "confirmations": 37,
+  "confirmations": 39,
   "loc": {
    "m": 1411,
    "x": 40.8,
    "y": 67.9
   },
   "name": "Kagil",
-  "reports": 85,
+  "reports": 89,
   "seenAt": 1795170755,
   "services": {
    "Apprentice Skinning|": [
@@ -20142,14 +20143,14 @@
   "skill": 393
  },
  "267328": {
-  "confirmations": 37,
+  "confirmations": 39,
   "loc": {
    "m": 1411,
    "x": 40.5,
    "y": 68.1
   },
   "name": "Norzsh",
-  "reports": 85,
+  "reports": 89,
   "seenAt": 1795113065,
   "services": {
    "Apprentice Mining|": [
@@ -20165,14 +20166,14 @@
   "skill": 186
  },
  "267329": {
-  "confirmations": 37,
+  "confirmations": 39,
   "loc": {
    "m": 1411,
    "x": 42.6,
    "y": 67.4
   },
   "name": "Zor'la",
-  "reports": 85,
+  "reports": 89,
   "seenAt": 1795170598,
   "services": {
    "Apprentice Herbalism|": [
@@ -20194,7 +20195,7 @@
    "y": 38.7
   },
   "name": "Terunne Bearshaper",
-  "reports": 45,
+  "reports": 47,
   "seenAt": 1794723381,
   "services": {
    "Apprentice Skinning|": [
@@ -20216,7 +20217,7 @@
    "y": 41.5
   },
   "name": "Fanorran Stilloak",
-  "reports": 45,
+  "reports": 47,
   "seenAt": 1794723308,
   "services": {
    "Apprentice Mining|": [
@@ -20232,14 +20233,14 @@
   "skill": 186
  },
  "267335": {
-  "confirmations": 34,
+  "confirmations": 36,
   "loc": {
    "m": 1438,
    "x": 59.8,
    "y": 41.4
   },
   "name": "Eleyna Duskbreeze",
-  "reports": 79,
+  "reports": 83,
   "seenAt": 1795035241,
   "services": {
    "Apprentice Herbalism|": [
@@ -20255,14 +20256,14 @@
   "skill": 182
  },
  "267336": {
-  "confirmations": 26,
+  "confirmations": 28,
   "loc": {
    "m": 1426,
    "x": 29.2,
    "y": 67.6
   },
   "name": "Brighid Stormflayer",
-  "reports": 72,
+  "reports": 76,
   "seenAt": 1795099938,
   "services": {
    "Apprentice Skinning|": [
@@ -20278,14 +20279,14 @@
   "skill": 393
  },
  "267337": {
-  "confirmations": 29,
+  "confirmations": 31,
   "loc": {
    "m": 1426,
    "x": 28.9,
    "y": 67.8
   },
   "name": "Sally Swiftwrench",
-  "reports": 75,
+  "reports": 79,
   "seenAt": 1795328387,
   "services": {
    "Apprentice Mining|": [
@@ -20307,7 +20308,7 @@
    "y": 66.5
   },
   "name": "Emrys Flintbeard",
-  "reports": 46,
+  "reports": 48,
   "seenAt": 1794719263,
   "services": {
    "Apprentice Herbalism|": [
@@ -20323,14 +20324,14 @@
   "skill": 182
  },
  "275321": {
-  "confirmations": 2,
+  "confirmations": 4,
   "loc": {
    "m": 1416,
    "x": 18.5,
    "y": 63.3
   },
   "name": "Edward Egan",
-  "reports": 5,
+  "reports": 9,
   "seenAt": 1796236072,
   "services": {
    "Apprentice Herbalism|": [
@@ -20388,7 +20389,7 @@
    "y": 62.4
   },
   "name": "Patricia Egan",
-  "reports": 1,
+  "reports": 3,
   "seenAt": 1796236105,
   "services": {
    "Apprentice Alchemist|": [
@@ -20674,14 +20675,14 @@
   "skill": 171
  },
  "276067": {
-  "confirmations": 17,
+  "confirmations": 19,
   "loc": {
    "m": 1420,
    "x": 21.2,
    "y": 45.8
   },
   "name": "Angus Hammerhand",
-  "reports": 64,
+  "reports": 68,
   "seenAt": 1795933832,
   "services": {
    "Apprentice Blacksmith|": [
@@ -21192,14 +21193,14 @@
   "skill": 164
  },
  "2798": {
-  "confirmations": 20,
+  "confirmations": 22,
   "loc": {
    "m": 1456,
    "x": 29.7,
    "y": 21.3
   },
   "name": "Pand Stonebinder",
-  "reports": 72,
+  "reports": 76,
   "seenAt": 1795769522,
   "services": {
    "Anti-Venom|": [
@@ -21329,7 +21330,7 @@
    "y": 33.7
   },
   "name": "Slagg",
-  "reports": 1,
+  "reports": 3,
   "seenAt": 1796393663,
   "services": {
    "Barbecued Buzzard Wing|": [
@@ -21345,15 +21346,15 @@
   "skill": 185
  },
  "2834": {
-  "confirmations": 21,
+  "confirmations": 23,
   "loc": {
    "m": 1434,
    "x": 27.5,
-   "y": 77.0
+   "y": 77.1
   },
   "name": "Myizz Luckycatch",
-  "reports": 44,
-  "seenAt": 1796338973,
+  "reports": 48,
+  "seenAt": 1796451455,
   "services": {
    "Apprentice Fishing|": [
     "Apprentice Fishing",
@@ -21367,7 +21368,7 @@
    "Fish Bowl|Tier 1": [
     "Fish Bowl",
     "Tier 1",
-    "used",
+    "unavailable",
     "0",
     "Fishing 20",
     "100",
@@ -21376,7 +21377,7 @@
    "Journeyman Fishing|": [
     "Journeyman Fishing",
     "",
-    "used",
+    "unavailable",
     "10",
     "Fishing 50",
     "500",
@@ -21386,14 +21387,14 @@
   "skill": 356
  },
  "2855": {
-  "confirmations": 27,
+  "confirmations": 29,
   "loc": {
    "m": 1454,
    "x": 62.8,
    "y": 49.7
   },
   "name": "Snang",
-  "reports": 79,
+  "reports": 83,
   "seenAt": 1796386349,
   "services": {
    "Apprentice Tailoring|": [
@@ -21634,15 +21635,15 @@
   "skill": 197
  },
  "2857": {
-  "confirmations": 21,
+  "confirmations": 23,
   "loc": {
    "m": 1454,
    "x": 76.0,
    "y": 24.5
   },
   "name": "Thund",
-  "reports": 58,
-  "seenAt": 1796012358,
+  "reports": 62,
+  "seenAt": 1796456392,
   "services": {
    "Apprentice Engineer|": [
     "Apprentice Engineer",
@@ -21756,14 +21757,14 @@
   "skill": 202
  },
  "2998": {
-  "confirmations": 17,
+  "confirmations": 19,
   "loc": {
    "m": 1456,
    "x": 39.6,
    "y": 54.7
   },
   "name": "Karn Stonehoof",
-  "reports": 53,
+  "reports": 57,
   "seenAt": 1795973872,
   "services": {
    "Apprentice Blacksmith|": [
@@ -22280,7 +22281,7 @@
    "y": 57.4
   },
   "name": "Brek Stonehoof",
-  "reports": 52,
+  "reports": 54,
   "seenAt": 1796348693,
   "services": {
    "Apprentice Mining|": [
@@ -22512,14 +22513,14 @@
   "skill": 186
  },
  "3004": {
-  "confirmations": 21,
+  "confirmations": 23,
   "loc": {
    "m": 1456,
    "x": 44.3,
    "y": 45.1
   },
   "name": "Tepa",
-  "reports": 45,
+  "reports": 49,
   "seenAt": 1796398525,
   "services": {
    "Apprentice Tailoring|": [
@@ -22994,14 +22995,14 @@
   "skill": 197
  },
  "3007": {
-  "confirmations": 23,
+  "confirmations": 25,
   "loc": {
    "m": 1456,
    "x": 41.7,
    "y": 42.8
   },
   "name": "Una",
-  "reports": 52,
+  "reports": 56,
   "seenAt": 1796390900,
   "services": {
    "Apprentice Leatherworking|": [
@@ -23620,14 +23621,14 @@
   "skill": 165
  },
  "3008": {
-  "confirmations": 24,
+  "confirmations": 26,
   "loc": {
    "m": 1456,
    "x": 42.2,
    "y": 43.0
   },
   "name": "Mak",
-  "reports": 75,
+  "reports": 79,
   "seenAt": 1796414625,
   "services": {
    "Apprentice Leatherworking|": [
@@ -23787,14 +23788,14 @@
   "skill": 165
  },
  "3009": {
-  "confirmations": 26,
+  "confirmations": 28,
   "loc": {
    "m": 1456,
    "x": 46.8,
    "y": 33.6
   },
   "name": "Bena Winterhoof",
-  "reports": 55,
+  "reports": 59,
   "seenAt": 1795721948,
   "services": {
    "Apprentice Alchemist|": [
@@ -23981,14 +23982,14 @@
   "skill": 171
  },
  "3013": {
-  "confirmations": 29,
+  "confirmations": 31,
   "loc": {
    "m": 1456,
    "x": 49.7,
    "y": 39.8
   },
   "name": "Komin Winterhoof",
-  "reports": 80,
+  "reports": 84,
   "seenAt": 1795470426,
   "services": {
    "Apprentice Herbalism|": [
@@ -24040,14 +24041,14 @@
   "skill": 182
  },
  "3026": {
-  "confirmations": 21,
+  "confirmations": 23,
   "loc": {
    "m": 1456,
    "x": 51.0,
    "y": 52.6
   },
   "name": "Aska Mistrunner",
-  "reports": 72,
+  "reports": 76,
   "seenAt": 1796287344,
   "services": {
    "Apprentice Cook|": [
@@ -24144,14 +24145,14 @@
   "skill": 185
  },
  "3028": {
-  "confirmations": 20,
+  "confirmations": 22,
   "loc": {
    "m": 1456,
    "x": 56.3,
    "y": 46.9
   },
   "name": "Kah Mistrunner",
-  "reports": 71,
+  "reports": 75,
   "seenAt": 1796102570,
   "services": {
    "Apprentice Fishing|": [
@@ -24194,14 +24195,14 @@
   "skill": 356
  },
  "3067": {
-  "confirmations": 20,
+  "confirmations": 22,
   "loc": {
    "m": 1412,
    "x": 45.0,
    "y": 61.7
   },
   "name": "Pyall Silentstride",
-  "reports": 41,
+  "reports": 45,
   "seenAt": 1796247606,
   "services": {
    "Apprentice Cook|": [
@@ -24304,7 +24305,7 @@
    "y": 61.6
   },
   "name": "Chaw Stronghide",
-  "reports": 48,
+  "reports": 50,
   "seenAt": 1794699614,
   "services": {
    "Apprentice Leatherworking|": [
@@ -24470,7 +24471,7 @@
    "y": 43.6
   },
   "name": "Crystal Boughman",
-  "reports": 17,
+  "reports": 19,
   "seenAt": 1796096996,
   "services": {
    "Apprentice Cook|": [
@@ -24573,7 +24574,7 @@
    "y": 49.6
   },
   "name": "Matt Johnson",
-  "reports": 10,
+  "reports": 12,
   "seenAt": 1795882561,
   "services": {
    "Apprentice Mining|": [
@@ -24724,14 +24725,14 @@
   "skill": 186
  },
  "3174": {
-  "confirmations": 8,
+  "confirmations": 10,
   "loc": {
    "m": 1411,
    "x": 52.0,
    "y": 40.6
   },
   "name": "Dwukk",
-  "reports": 28,
+  "reports": 32,
   "seenAt": 1795570962,
   "services": {
    "Apprentice Blacksmith|": [
@@ -24945,14 +24946,14 @@
   "skill": 164
  },
  "3175": {
-  "confirmations": 17,
+  "confirmations": 19,
   "loc": {
    "m": 1411,
    "x": 51.9,
    "y": 40.9
   },
   "name": "Krunn",
-  "reports": 37,
+  "reports": 41,
   "seenAt": 1795899749,
   "services": {
    "Apprentice Mining|": [
@@ -25109,7 +25110,7 @@
    "y": 61.3
   },
   "name": "Fremal Doohickey",
-  "reports": 23,
+  "reports": 25,
   "seenAt": 1795302198,
   "services": {
    "Anti-Venom|": [
@@ -25239,7 +25240,7 @@
    "y": 74.0
   },
   "name": "Miao'zan",
-  "reports": 20,
+  "reports": 22,
   "seenAt": 1795455981,
   "services": {
    "Apprentice Alchemist|": [
@@ -25327,14 +25328,14 @@
   "skill": 171
  },
  "3185": {
-  "confirmations": 20,
+  "confirmations": 22,
   "loc": {
    "m": 1411,
    "x": 55.5,
    "y": 75.0
   },
   "name": "Mishiki",
-  "reports": 41,
+  "reports": 45,
   "seenAt": 1795455879,
   "services": {
    "Apprentice Herbalism|": [
@@ -25395,14 +25396,14 @@
   "skill": 182
  },
  "3191": {
-  "confirmations": 26,
+  "confirmations": 28,
   "loc": {
    "m": 1411,
    "x": 51.1,
    "y": 42.5
   },
   "name": "Cook Torka",
-  "reports": 54,
+  "reports": 58,
   "seenAt": 1796013734,
   "services": {
    "Apprentice Cook|": [
@@ -25508,14 +25509,14 @@
   "skill": 185
  },
  "3332": {
-  "confirmations": 21,
+  "confirmations": 23,
   "loc": {
    "m": 1454,
    "x": 69.7,
    "y": 29.1
   },
   "name": "Lumak",
-  "reports": 69,
+  "reports": 73,
   "seenAt": 1796186998,
   "services": {
    "Apprentice Fishing|": [
@@ -25549,15 +25550,15 @@
   "skill": 356
  },
  "3345": {
-  "confirmations": 17,
+  "confirmations": 19,
   "loc": {
    "m": 1454,
    "x": 53.9,
    "y": 38.6
   },
   "name": "Godan",
-  "reports": 69,
-  "seenAt": 1796148877,
+  "reports": 73,
+  "seenAt": 1796459767,
   "services": {
    "Apprentice Enchanting|": [
     "Apprentice Enchanting",
@@ -25824,14 +25825,14 @@
   "skill": 333
  },
  "3347": {
-  "confirmations": 24,
+  "confirmations": 26,
   "loc": {
    "m": 1454,
    "x": 56.6,
    "y": 33.2
   },
   "name": "Yelmak",
-  "reports": 61,
+  "reports": 65,
   "seenAt": 1795759916,
   "services": {
    "Apprentice Alchemist|": [
@@ -26018,14 +26019,14 @@
   "skill": 171
  },
  "3355": {
-  "confirmations": 21,
+  "confirmations": 23,
   "loc": {
    "m": 1454,
    "x": 82.2,
    "y": 22.9
   },
   "name": "Saru Steelfury",
-  "reports": 57,
+  "reports": 61,
   "seenAt": 1796339102,
   "services": {
    "Apprentice Blacksmith|": [
@@ -26704,7 +26705,7 @@
    "y": 26.3
   },
   "name": "Makaru",
-  "reports": 48,
+  "reports": 50,
   "seenAt": 1796012660,
   "services": {
    "Apprentice Mining|": [
@@ -26960,7 +26961,7 @@
    "y": 50.0
   },
   "name": "Magar",
-  "reports": 52,
+  "reports": 54,
   "seenAt": 1794702154,
   "services": {
    "Apprentice Tailoring|": [
@@ -27435,14 +27436,14 @@
   "skill": 197
  },
  "3365": {
-  "confirmations": 21,
+  "confirmations": 23,
   "loc": {
    "m": 1454,
    "x": 62.9,
    "y": 44.5
   },
   "name": "Karolek",
-  "reports": 52,
+  "reports": 56,
   "seenAt": 1796386392,
   "services": {
    "Apprentice Leatherworking|": [
@@ -27881,14 +27882,14 @@
   "skill": 165
  },
  "3373": {
-  "confirmations": 22,
+  "confirmations": 24,
   "loc": {
    "m": 1454,
    "x": 34.1,
    "y": 84.4
   },
   "name": "Arnok",
-  "reports": 46,
+  "reports": 50,
   "seenAt": 1796343178,
   "services": {
    "Anti-Venom|": [
@@ -28014,7 +28015,7 @@
  "3399": {
   "loc": null,
   "name": "Zamja",
-  "reports": 52,
+  "reports": 54,
   "seenAt": 1794674918,
   "services": {
    "Apprentice Cook|": [
@@ -28111,15 +28112,15 @@
   "skill": 185
  },
  "3412": {
-  "confirmations": 21,
+  "confirmations": 23,
   "loc": {
    "m": 1454,
    "x": 75.9,
    "y": 25.2
   },
   "name": "Nogg",
-  "reports": 58,
-  "seenAt": 1796013364,
+  "reports": 62,
+  "seenAt": 1796456600,
   "services": {
    "Apprentice Engineer|": [
     "Apprentice Engineer",
@@ -28431,14 +28432,14 @@
   "skill": 202
  },
  "3484": {
-  "confirmations": 18,
+  "confirmations": 20,
   "loc": {
    "m": 1413,
    "x": 52.2,
    "y": 31.8
   },
   "name": "Kil'hala",
-  "reports": 55,
+  "reports": 59,
   "seenAt": 1796402499,
   "services": {
    "Apprentice Tailoring|": [
@@ -28676,7 +28677,7 @@
    "y": 36.3
   },
   "name": "Tinkerwiz",
-  "reports": 48,
+  "reports": 50,
   "seenAt": 1794701342,
   "services": {
    "Apprentice Engineer|": [
@@ -28791,15 +28792,15 @@
   "skill": 202
  },
  "3523": {
-  "confirmations": 40,
+  "confirmations": 42,
   "loc": {
    "m": 1420,
    "x": 52.6,
    "y": 55.6
   },
   "name": "Bowen Brisboise",
-  "reports": 87,
-  "seenAt": 1795562477,
+  "reports": 91,
+  "seenAt": 1796430109,
   "services": {
    "Apprentice Tailoring|": [
     "Apprentice Tailoring",
@@ -29030,14 +29031,14 @@
   "skill": 197
  },
  "3549": {
-  "confirmations": 26,
+  "confirmations": 28,
   "loc": {
    "m": 1420,
    "x": 65.5,
    "y": 60.1
   },
   "name": "Shelene Rhobart",
-  "reports": 62,
+  "reports": 66,
   "seenAt": 1795223771,
   "services": {
    "Apprentice Leatherworking|": [
@@ -29203,7 +29204,7 @@
    "y": 40.6
   },
   "name": "Johan Focht",
-  "reports": 46,
+  "reports": 48,
   "seenAt": 1794714759,
   "services": {
    "Apprentice Mining|": [
@@ -29354,14 +29355,14 @@
   "skill": 186
  },
  "3557": {
-  "confirmations": 10,
+  "confirmations": 12,
   "loc": {
    "m": 1421,
    "x": 43.2,
    "y": 41.1
   },
   "name": "Guillaume Sorouy",
-  "reports": 56,
+  "reports": 60,
   "seenAt": 1795947674,
   "services": {
    "Apprentice Blacksmith|": [
@@ -29581,7 +29582,7 @@
    "y": 60.7
   },
   "name": "Cyndra Kindwhisper",
-  "reports": 46,
+  "reports": 48,
   "seenAt": 1794723006,
   "services": {
    "Apprentice Alchemist|": [
@@ -29675,7 +29676,7 @@
    "y": 60.6
   },
   "name": "Malorne Bladeleaf",
-  "reports": 46,
+  "reports": 48,
   "seenAt": 1794723007,
   "services": {
    "Apprentice Herbalism|": [
@@ -29727,14 +29728,14 @@
   "skill": 182
  },
  "3605": {
-  "confirmations": 39,
+  "confirmations": 41,
   "loc": {
    "m": 1438,
    "x": 41.8,
    "y": 49.5
   },
   "name": "Nadyia Maneweaver",
-  "reports": 85,
+  "reports": 89,
   "seenAt": 1795335646,
   "services": {
    "Apprentice Leatherworking|": [
@@ -29900,7 +29901,7 @@
    "y": 93.5
   },
   "name": "Androl Oakhand",
-  "reports": 46,
+  "reports": 48,
   "seenAt": 1794721637,
   "services": {
    "Apprentice Fishing|": [
@@ -29934,14 +29935,14 @@
   "skill": 356
  },
  "3703": {
-  "confirmations": 2,
+  "confirmations": 4,
   "loc": {
    "m": 1413,
    "x": 44.8,
    "y": 59.4
   },
   "name": "Krulmoo Fullmoon",
-  "reports": 20,
+  "reports": 24,
   "seenAt": 1796285026,
   "services": {
    "Apprentice Leatherworking|": [
@@ -30380,14 +30381,14 @@
   "skill": 165
  },
  "3704": {
-  "confirmations": 2,
+  "confirmations": 4,
   "loc": {
    "m": 1413,
    "x": 44.9,
    "y": 59.4
   },
   "name": "Mahani",
-  "reports": 19,
+  "reports": 23,
   "seenAt": 1795906043,
   "services": {
    "Apprentice Tailoring|": [
@@ -30853,14 +30854,14 @@
   "skill": 197
  },
  "4156": {
-  "confirmations": 10,
+  "confirmations": 12,
   "loc": {
    "m": 1457,
    "x": 47.4,
    "y": 56.5
   },
   "name": "Astaia",
-  "reports": 56,
+  "reports": 60,
   "seenAt": 1796094733,
   "services": {
    "Apprentice Fishing|": [
@@ -30894,15 +30895,15 @@
   "skill": 356
  },
  "4159": {
-  "confirmations": 29,
+  "confirmations": 31,
   "loc": {
    "m": 1457,
-   "x": 63.7,
-   "y": 22.0
+   "x": 63.3,
+   "y": 22.5
   },
   "name": "Me'lynn",
-  "reports": 64,
-  "seenAt": 1796312339,
+  "reports": 68,
+  "seenAt": 1796424048,
   "services": {
    "Apprentice Tailoring|": [
     "Apprentice Tailoring",
@@ -30910,34 +30911,34 @@
     "used",
     "1",
     "0",
-    "9",
+    "10",
     "prof"
    ],
    "Azure Silk Hood|": [
     "Azure Silk Hood",
     "",
-    "available",
+    "used",
     "0",
     "Tailoring 120",
-    "540",
+    "600",
     ""
    ],
    "Azure Silk Pants|": [
     "Azure Silk Pants",
     "",
-    "available",
+    "used",
     "0",
     "Tailoring 115",
-    "540",
+    "600",
     ""
    ],
    "Azure Silk Vest|": [
     "Azure Silk Vest",
     "",
-    "available",
+    "used",
     "0",
     "Tailoring 125",
-    "675",
+    "750",
     ""
    ],
    "Barbaric Linen Vest|": [
@@ -30946,16 +30947,16 @@
     "used",
     "0",
     "Tailoring 40",
-    "270",
+    "300",
     ""
    ],
    "Black Slippers|": [
     "Black Slippers",
     "",
-    "unavailable",
+    "used",
     "0",
     "Tailoring 150",
-    "1305",
+    "1450",
     ""
    ],
    "Blue Linen Shirt|": [
@@ -30964,7 +30965,7 @@
     "used",
     "0",
     "Tailoring 25",
-    "45",
+    "50",
     ""
    ],
    "Bolt of Silk Cloth|": [
@@ -30973,7 +30974,7 @@
     "used",
     "0",
     "Tailoring 100",
-    "450",
+    "500",
     ""
    ],
    "Bolt of Woolen Cloth|": [
@@ -30982,7 +30983,7 @@
     "used",
     "0",
     "Tailoring 55",
-    "90",
+    "100",
     ""
    ],
    "Brown Linen Pants|": [
@@ -30991,7 +30992,7 @@
     "used",
     "0",
     "Tailoring 25",
-    "45",
+    "50",
     ""
    ],
    "Brown Linen Robe|": [
@@ -31000,7 +31001,7 @@
     "used",
     "0",
     "Tailoring 25",
-    "45",
+    "50",
     ""
    ],
    "Brown Linen Vest|": [
@@ -31009,7 +31010,7 @@
     "used",
     "0",
     "Tailoring 10",
-    "45",
+    "50",
     ""
    ],
    "Double-Stitched Woolen Shoulders|": [
@@ -31018,7 +31019,7 @@
     "used",
     "0",
     "Tailoring 85",
-    "450",
+    "500",
     ""
    ],
    "Faction Banner|Tier 1": [
@@ -31027,34 +31028,34 @@
     "used",
     "0",
     "Tailoring 20",
-    "90",
+    "100",
     ""
    ],
    "Fiery Slippers|": [
     "Fiery Slippers",
     "",
-    "unavailable",
+    "used",
     "0",
     "Tailoring 150",
-    "1305",
+    "1450",
     ""
    ],
    "Frothing Slippers|": [
     "Frothing Slippers",
     "",
-    "unavailable",
+    "used",
     "0",
     "Tailoring 150",
-    "1305",
+    "1450",
     ""
    ],
    "Gilded Slippers|": [
     "Gilded Slippers",
     "",
-    "unavailable",
+    "used",
     "0",
     "Tailoring 150",
-    "1305",
+    "1450",
     ""
    ],
    "Gloves of Meditation|": [
@@ -31063,16 +31064,16 @@
     "used",
     "0",
     "Tailoring 105",
-    "675",
+    "750",
     ""
    ],
    "Golden Slippers|": [
     "Golden Slippers",
     "",
-    "unavailable",
+    "used",
     "0",
     "Tailoring 150",
-    "1305",
+    "1450",
     ""
    ],
    "Gray Woolen Shirt|": [
@@ -31081,7 +31082,7 @@
     "used",
     "0",
     "Tailoring 80",
-    "180",
+    "200",
     ""
    ],
    "Green Linen Bracers|": [
@@ -31090,7 +31091,7 @@
     "used",
     "0",
     "Tailoring 35",
-    "180",
+    "200",
     ""
    ],
    "Green Linen Shirt|": [
@@ -31099,7 +31100,7 @@
     "used",
     "0",
     "Tailoring 40",
-    "180",
+    "200",
     ""
    ],
    "Green Woolen Vest|": [
@@ -31108,7 +31109,7 @@
     "used",
     "0",
     "Tailoring 60",
-    "270",
+    "300",
     ""
    ],
    "Handstitched Linen Britches|": [
@@ -31117,7 +31118,7 @@
     "used",
     "0",
     "Tailoring 45",
-    "270",
+    "300",
     ""
    ],
    "Heavy Linen Gloves|": [
@@ -31126,7 +31127,7 @@
     "used",
     "0",
     "Tailoring 25",
-    "90",
+    "100",
     ""
    ],
    "Heavy Woolen Gloves|": [
@@ -31135,7 +31136,7 @@
     "used",
     "0",
     "Tailoring 60",
-    "360",
+    "400",
     ""
    ],
    "Heavy Woolen Pants|": [
@@ -31144,7 +31145,7 @@
     "used",
     "0",
     "Tailoring 85",
-    "450",
+    "500",
     ""
    ],
    "Journeyman Tailoring|": [
@@ -31153,7 +31154,7 @@
     "used",
     "10",
     "Tailoring 50",
-    "450",
+    "500",
     ""
    ],
    "Lesser Wizard's Robe|": [
@@ -31162,7 +31163,7 @@
     "used",
     "0",
     "Tailoring 110",
-    "900",
+    "1000",
     ""
    ],
    "Linen Bag|": [
@@ -31171,7 +31172,7 @@
     "used",
     "0",
     "Tailoring 5",
-    "90",
+    "100",
     ""
    ],
    "Linen Belt|": [
@@ -31180,7 +31181,7 @@
     "used",
     "0",
     "Tailoring 15",
-    "45",
+    "50",
     ""
    ],
    "Linen Boots|": [
@@ -31189,7 +31190,7 @@
     "used",
     "0",
     "Tailoring 40",
-    "180",
+    "200",
     ""
    ],
    "Novice Arcanist's Sash|": [
@@ -31198,7 +31199,7 @@
     "used",
     "0",
     "Tailoring 35",
-    "450",
+    "500",
     ""
    ],
    "Novice Ardent's Sash|": [
@@ -31207,7 +31208,7 @@
     "used",
     "0",
     "Tailoring 35",
-    "450",
+    "500",
     ""
    ],
    "Pearl-clasped Cloak|": [
@@ -31216,16 +31217,16 @@
     "used",
     "0",
     "Tailoring 70",
-    "360",
+    "400",
     ""
    ],
    "Radiant Slippers|": [
     "Radiant Slippers",
     "",
-    "unavailable",
+    "used",
     "0",
     "Tailoring 150",
-    "1305",
+    "1450",
     ""
    ],
    "Red Linen Shirt|": [
@@ -31234,7 +31235,7 @@
     "used",
     "0",
     "Tailoring 25",
-    "45",
+    "50",
     ""
    ],
    "Reinforced Linen Cape|": [
@@ -31243,7 +31244,7 @@
     "used",
     "0",
     "Tailoring 35",
-    "180",
+    "200",
     ""
    ],
    "Simple Dress|": [
@@ -31252,7 +31253,7 @@
     "used",
     "0",
     "Tailoring 25",
-    "45",
+    "50",
     ""
    ],
    "Simple Kilt|": [
@@ -31261,7 +31262,7 @@
     "used",
     "0",
     "Tailoring 50",
-    "270",
+    "300",
     ""
    ],
    "Simple Linen Boots|": [
@@ -31270,7 +31271,7 @@
     "used",
     "0",
     "Tailoring 20",
-    "45",
+    "50",
     ""
    ],
    "Small Silk Pack|": [
@@ -31279,7 +31280,7 @@
     "used",
     "0",
     "Tailoring 125",
-    "720",
+    "800",
     ""
    ],
    "Soft-soled Linen Boots|": [
@@ -31288,7 +31289,7 @@
     "used",
     "0",
     "Tailoring 55",
-    "270",
+    "300",
     ""
    ],
    "Spidersilk Boots|": [
@@ -31297,7 +31298,7 @@
     "used",
     "0",
     "Tailoring 100",
-    "675",
+    "750",
     ""
    ],
    "Stylish Red Shirt|": [
@@ -31306,7 +31307,7 @@
     "used",
     "0",
     "Tailoring 85",
-    "225",
+    "250",
     ""
    ],
    "White Linen Robe|": [
@@ -31315,7 +31316,7 @@
     "used",
     "0",
     "Tailoring 25",
-    "45",
+    "50",
     ""
    ],
    "White Linen Shirt|": [
@@ -31324,7 +31325,7 @@
     "used",
     "0",
     "Tailoring 1",
-    "22",
+    "25",
     ""
    ],
    "White Woolen Dress|": [
@@ -31333,7 +31334,7 @@
     "used",
     "0",
     "Tailoring 85",
-    "225",
+    "250",
     ""
    ],
    "Woolen Bag|": [
@@ -31342,7 +31343,7 @@
     "used",
     "0",
     "Tailoring 50",
-    "180",
+    "200",
     ""
    ],
    "Woolen Boots|": [
@@ -31351,7 +31352,7 @@
     "used",
     "0",
     "Tailoring 70",
-    "270",
+    "300",
     ""
    ],
    "Woolen Cape|": [
@@ -31360,21 +31361,21 @@
     "used",
     "0",
     "Tailoring 55",
-    "225",
+    "250",
     ""
    ]
   },
   "skill": 197
  },
  "4160": {
-  "confirmations": 2,
+  "confirmations": 4,
   "loc": {
    "m": 1457,
    "x": 55.2,
    "y": 23.8
   },
   "name": "Ainethil",
-  "reports": 12,
+  "reports": 16,
   "seenAt": 1796088149,
   "services": {
    "Apprentice Alchemist|": [
@@ -31666,7 +31667,7 @@
    "y": 40.5
   },
   "name": "Grondal Moonbreeze",
-  "reports": 46,
+  "reports": 48,
   "seenAt": 1794720045,
   "services": {
    "Apprentice Tailoring|": [
@@ -31904,7 +31905,7 @@
    "y": 68.3
   },
   "name": "Firodren Mooncaller",
-  "reports": 46,
+  "reports": 48,
   "seenAt": 1794722325,
   "services": {
    "Apprentice Herbalism|": [
@@ -31962,7 +31963,7 @@
    "y": 21.3
   },
   "name": "Alegorn",
-  "reports": 46,
+  "reports": 48,
   "seenAt": 1794721868,
   "services": {
    "Apprentice Cook|": [
@@ -32059,14 +32060,14 @@
   "skill": 185
  },
  "4212": {
-  "confirmations": 22,
+  "confirmations": 24,
   "loc": {
    "m": 1457,
    "x": 64.6,
    "y": 21.7
   },
   "name": "Telonis",
-  "reports": 49,
+  "reports": 53,
   "seenAt": 1796185970,
   "services": {
    "Apprentice Leatherworking|": [
@@ -32691,7 +32692,7 @@
    "y": 26.1
   },
   "name": "Geofram Bouldertoe",
-  "reports": 46,
+  "reports": 48,
   "seenAt": 1794718192,
   "services": {
    "Apprentice Mining|": [
@@ -32848,7 +32849,7 @@
    "y": 41.8
   },
   "name": "Bengus Deepforge",
-  "reports": 3,
+  "reports": 5,
   "seenAt": 1796341020,
   "services": {
    "Apprentice Blacksmith|": [
@@ -33521,15 +33522,15 @@
   "skill": 164
  },
  "4552": {
-  "confirmations": 42,
+  "confirmations": 44,
   "loc": {
    "m": 1458,
    "x": 62.5,
    "y": 44.5
   },
   "name": "Eunice Burch",
-  "reports": 94,
-  "seenAt": 1796319612,
+  "reports": 98,
+  "seenAt": 1796432646,
   "services": {
    "Apprentice Cook|": [
     "Apprentice Cook",
@@ -33625,14 +33626,14 @@
   "skill": 185
  },
  "4573": {
-  "confirmations": 41,
+  "confirmations": 43,
   "loc": {
    "m": 1458,
    "x": 80.9,
    "y": 31.2
   },
   "name": "Armand Cromwell",
-  "reports": 88,
+  "reports": 92,
   "seenAt": 1796200072,
   "services": {
    "Apprentice Fishing|": [
@@ -33666,14 +33667,14 @@
   "skill": 356
  },
  "4576": {
-  "confirmations": 36,
+  "confirmations": 38,
   "loc": {
    "m": 1458,
    "x": 70.4,
    "y": 30.3
   },
   "name": "Josef Gregorian",
-  "reports": 67,
+  "reports": 71,
   "seenAt": 1796175174,
   "services": {
    "Apprentice Tailoring|": [
@@ -34355,14 +34356,14 @@
   "skill": 197
  },
  "4586": {
-  "confirmations": 38,
+  "confirmations": 40,
   "loc": {
    "m": 1458,
    "x": 75.3,
    "y": 72.9
   },
   "name": "Graham Van Talen",
-  "reports": 85,
+  "reports": 89,
   "seenAt": 1796012823,
   "services": {
    "Apprentice Engineer|": [
@@ -34477,14 +34478,14 @@
   "skill": 202
  },
  "4588": {
-  "confirmations": 23,
+  "confirmations": 25,
   "loc": {
    "m": 1458,
    "x": 70.3,
    "y": 57.6
   },
   "name": "Arthur Moore",
-  "reports": 52,
+  "reports": 56,
   "seenAt": 1795799455,
   "services": {
    "Apprentice Leatherworking|": [
@@ -34923,15 +34924,15 @@
   "skill": 165
  },
  "4591": {
-  "confirmations": 26,
+  "confirmations": 28,
   "loc": {
    "m": 1458,
    "x": 73.4,
    "y": 55.8
   },
   "name": "Mary Edras",
-  "reports": 75,
-  "seenAt": 1796093642,
+  "reports": 79,
+  "seenAt": 1796416499,
   "services": {
    "Anti-Venom|": [
     "Anti-Venom",
@@ -35054,14 +35055,14 @@
   "skill": 129
  },
  "4596": {
-  "confirmations": 21,
+  "confirmations": 23,
   "loc": {
    "m": 1458,
    "x": 61.4,
    "y": 30.3
   },
   "name": "James Van Brunt",
-  "reports": 44,
+  "reports": 48,
   "seenAt": 1796405795,
   "services": {
    "Apprentice Blacksmith|": [
@@ -35572,14 +35573,14 @@
   "skill": 164
  },
  "4598": {
-  "confirmations": 38,
+  "confirmations": 40,
   "loc": {
    "m": 1458,
    "x": 56.1,
    "y": 36.8
   },
   "name": "Brom Killian",
-  "reports": 88,
+  "reports": 92,
   "seenAt": 1795938308,
   "services": {
    "Apprentice Mining|": [
@@ -35730,14 +35731,14 @@
   "skill": 186
  },
  "4605": {
-  "confirmations": 38,
+  "confirmations": 40,
   "loc": {
    "m": 1458,
    "x": 60.0,
    "y": 28.5
   },
   "name": "Basil Frye",
-  "reports": 88,
+  "reports": 92,
   "seenAt": 1795938278,
   "services": {
    "Apprentice Blacksmith|": [
@@ -35951,14 +35952,14 @@
   "skill": 164
  },
  "4609": {
-  "confirmations": 23,
+  "confirmations": 25,
   "loc": {
    "m": 1458,
    "x": 51.4,
    "y": 74.3
   },
   "name": "Doctor Marsh",
-  "reports": 59,
+  "reports": 63,
   "seenAt": 1796122076,
   "services": {
    "Apprentice Alchemist|": [
@@ -36145,14 +36146,14 @@
   "skill": 171
  },
  "4611": {
-  "confirmations": 21,
+  "confirmations": 23,
   "loc": {
    "m": 1458,
    "x": 47.6,
    "y": 73.2
   },
   "name": "Doctor Herbert Halsey",
-  "reports": 50,
+  "reports": 54,
   "seenAt": 1796290610,
   "services": {
    "Apprentice Alchemist|": [
@@ -36438,14 +36439,14 @@
   "skill": 171
  },
  "4614": {
-  "confirmations": 10,
+  "confirmations": 12,
   "loc": {
    "m": 1458,
    "x": 54.3,
    "y": 49.6
   },
   "name": "Martha Alliestar",
-  "reports": 62,
+  "reports": 66,
   "seenAt": 1795606162,
   "services": {
    "Apprentice Herbalism|": [
@@ -36499,7 +36500,7 @@
  "4616": {
   "loc": null,
   "name": "Lavinia Crowe",
-  "reports": 52,
+  "reports": 54,
   "seenAt": 1794619697,
   "services": {
    "Apprentice Enchanting|": [
@@ -36767,14 +36768,14 @@
   "skill": 333
  },
  "5137": {
-  "confirmations": 25,
+  "confirmations": 27,
   "loc": {
    "m": 1455,
    "x": 55.6,
    "y": 58.9
   },
   "name": "Reyna Stonebranch",
-  "reports": 71,
+  "reports": 75,
   "seenAt": 1795566981,
   "services": {
    "Apprentice Herbalism|": [
@@ -36826,14 +36827,14 @@
   "skill": 182
  },
  "514": {
-  "confirmations": 23,
+  "confirmations": 25,
   "loc": {
    "m": 1429,
    "x": 41.8,
    "y": 65.6
   },
   "name": "Smith Argus",
-  "reports": 69,
+  "reports": 73,
   "seenAt": 1796135348,
   "services": {
    "Apprentice Blacksmith|": [
@@ -37047,14 +37048,14 @@
   "skill": 164
  },
  "5150": {
-  "confirmations": 26,
+  "confirmations": 28,
   "loc": {
    "m": 1455,
    "x": 54.7,
    "y": 58.7
   },
   "name": "Nissa Firestone",
-  "reports": 72,
+  "reports": 76,
   "seenAt": 1795337853,
   "services": {
    "Anti-Venom|": [
@@ -37178,14 +37179,14 @@
   "skill": 129
  },
  "5159": {
-  "confirmations": 10,
+  "confirmations": 12,
   "loc": {
    "m": 1455,
    "x": 60.0,
    "y": 36.9
   },
   "name": "Daryl Riknussun",
-  "reports": 56,
+  "reports": 60,
   "seenAt": 1796272212,
   "services": {
    "Apprentice Cook|": [
@@ -37282,14 +37283,14 @@
   "skill": 185
  },
  "5161": {
-  "confirmations": 17,
+  "confirmations": 19,
   "loc": {
    "m": 1455,
    "x": 48.2,
    "y": 6.6
   },
   "name": "Grimnur Stonebrand",
-  "reports": 37,
+  "reports": 41,
   "seenAt": 1795337976,
   "services": {
    "Apprentice Fishing|": [
@@ -37323,14 +37324,14 @@
   "skill": 356
  },
  "5392": {
-  "confirmations": 20,
+  "confirmations": 22,
   "loc": {
    "m": 1426,
    "x": 50.1,
    "y": 50.3
   },
   "name": "Yarr Hammerstone",
-  "reports": 49,
+  "reports": 53,
   "seenAt": 1795054381,
   "services": {
    "Apprentice Mining|": [
@@ -37481,14 +37482,14 @@
   "skill": 186
  },
  "5482": {
-  "confirmations": 26,
+  "confirmations": 28,
   "loc": {
    "m": 1453,
    "x": 78.0,
    "y": 53.2
   },
   "name": "Stephen Ryback",
-  "reports": 72,
+  "reports": 76,
   "seenAt": 1796095410,
   "services": {
    "Apprentice Cook|": [
@@ -37594,14 +37595,14 @@
   "skill": 185
  },
  "5493": {
-  "confirmations": 35,
+  "confirmations": 37,
   "loc": {
    "m": 1453,
    "x": 55.1,
    "y": 69.4
   },
   "name": "Arnold Leland",
-  "reports": 81,
+  "reports": 85,
   "seenAt": 1795224317,
   "services": {
    "Apprentice Fishing|": [
@@ -37635,14 +37636,14 @@
   "skill": 356
  },
  "5499": {
-  "confirmations": 25,
+  "confirmations": 27,
   "loc": {
    "m": 1453,
    "x": 55.6,
    "y": 85.8
   },
   "name": "Lilyssia Nightbreeze",
-  "reports": 58,
+  "reports": 62,
   "seenAt": 1796049655,
   "services": {
    "Apprentice Alchemist|": [
@@ -37829,14 +37830,14 @@
   "skill": 171
  },
  "5500": {
-  "confirmations": 35,
+  "confirmations": 37,
   "loc": {
    "m": 1453,
    "x": 55.4,
    "y": 85.4
   },
   "name": "Tel'Athir",
-  "reports": 81,
+  "reports": 85,
   "seenAt": 1796048825,
   "services": {
    "Apprentice Alchemist|": [
@@ -37924,14 +37925,14 @@
   "skill": 171
  },
  "5511": {
-  "confirmations": 3,
+  "confirmations": 5,
   "loc": {
    "m": 1453,
    "x": 63.6,
    "y": 36.9
   },
   "name": "Therum Deepforge",
-  "reports": 30,
+  "reports": 34,
   "seenAt": 1796166743,
   "services": {
    "Apprentice Blacksmith|": [
@@ -38442,14 +38443,14 @@
   "skill": 164
  },
  "5513": {
-  "confirmations": 23,
+  "confirmations": 25,
   "loc": {
    "m": 1453,
    "x": 59.1,
    "y": 37.8
   },
   "name": "Gelman Stonehand",
-  "reports": 69,
+  "reports": 73,
   "seenAt": 1796101783,
   "services": {
    "Apprentice Mining|": [
@@ -38600,14 +38601,14 @@
   "skill": 186
  },
  "5564": {
-  "confirmations": 22,
+  "confirmations": 24,
   "loc": {
    "m": 1453,
    "x": 71.6,
    "y": 62.9
   },
   "name": "Simon Tanner",
-  "reports": 50,
+  "reports": 54,
   "seenAt": 1796184897,
   "services": {
    "Apprentice Leatherworking|": [
@@ -39052,7 +39053,7 @@
    "y": 84.4
   },
   "name": "Tannysa",
-  "reports": 46,
+  "reports": 48,
   "seenAt": 1794716588,
   "services": {
    "Apprentice Herbalism|": [
@@ -39104,14 +39105,14 @@
   "skill": 182
  },
  "5567": {
-  "confirmations": 18,
+  "confirmations": 20,
   "loc": {
    "m": 1453,
    "x": 52.3,
    "y": 83.4
   },
   "name": "Sellandus",
-  "reports": 37,
+  "reports": 41,
   "seenAt": 1796355875,
   "services": {
    "Apprentice Tailoring|": [
@@ -39577,14 +39578,14 @@
   "skill": 197
  },
  "5695": {
-  "confirmations": 40,
+  "confirmations": 42,
   "loc": {
    "m": 1420,
    "x": 61.7,
    "y": 51.6
   },
   "name": "Vance Undergloom",
-  "reports": 90,
+  "reports": 94,
   "seenAt": 1795984849,
   "services": {
    "Apprentice Enchanting|": [
@@ -39681,15 +39682,15 @@
   "skill": 333
  },
  "5759": {
-  "confirmations": 40,
+  "confirmations": 42,
   "loc": {
    "m": 1420,
    "x": 61.8,
    "y": 52.8
   },
   "name": "Nurse Neela",
-  "reports": 90,
-  "seenAt": 1795989312,
+  "reports": 94,
+  "seenAt": 1796417851,
   "services": {
    "Anti-Venom|": [
     "Anti-Venom",
@@ -39812,14 +39813,14 @@
   "skill": 129
  },
  "5784": {
-  "confirmations": 20,
+  "confirmations": 22,
   "loc": {
    "m": 1414,
    "x": 51.9,
    "y": 55.5
   },
   "name": "Waldor",
-  "reports": 51,
+  "reports": 55,
   "seenAt": 1796344285,
   "services": {
    "Apprentice Leatherworking|": [
@@ -39985,7 +39986,7 @@
    "y": 45.0
   },
   "name": "Kamari",
-  "reports": 52,
+  "reports": 54,
   "seenAt": 1794702033,
   "services": {
    "Apprentice Leatherworking|": [
@@ -40154,14 +40155,14 @@
   "skill": 165
  },
  "5938": {
-  "confirmations": 10,
+  "confirmations": 12,
   "loc": {
    "m": 1412,
    "x": 44.2,
    "y": 63.8
   },
   "name": "Uthan Stillwater",
-  "reports": 24,
+  "reports": 28,
   "seenAt": 1796021803,
   "services": {
    "Apprentice Fishing|": [
@@ -40201,7 +40202,7 @@
    "y": 63.9
   },
   "name": "Vira Younghoof",
-  "reports": 48,
+  "reports": 50,
   "seenAt": 1794699551,
   "services": {
    "Anti-Venom|": [
@@ -40325,14 +40326,14 @@
   "skill": 129
  },
  "5941": {
-  "confirmations": 8,
+  "confirmations": 10,
   "loc": {
    "m": 1411,
    "x": 53.2,
    "y": 81.7
   },
   "name": "Lau'Tiki",
-  "reports": 25,
+  "reports": 29,
   "seenAt": 1795803914,
   "services": {
    "Apprentice Fishing|": [
@@ -40366,14 +40367,14 @@
   "skill": 356
  },
  "5943": {
-  "confirmations": 26,
+  "confirmations": 28,
   "loc": {
    "m": 1411,
    "x": 54.2,
    "y": 42.0
   },
   "name": "Rawrk",
-  "reports": 54,
+  "reports": 58,
   "seenAt": 1795561041,
   "services": {
    "Anti-Venom|": [
@@ -40512,7 +40513,7 @@
    "y": 56.9
   },
   "name": "Byancie",
-  "reports": 46,
+  "reports": 48,
   "seenAt": 1794722894,
   "services": {
    "Anti-Venom|": [
@@ -40636,14 +40637,14 @@
   "skill": 129
  },
  "6286": {
-  "confirmations": 10,
+  "confirmations": 12,
   "loc": {
    "m": 1438,
    "x": 57.1,
    "y": 61.2
   },
   "name": "Zarrin",
-  "reports": 56,
+  "reports": 60,
   "seenAt": 1795148557,
   "services": {
    "Apprentice Cook|": [
@@ -40740,14 +40741,14 @@
   "skill": 185
  },
  "6287": {
-  "confirmations": 39,
+  "confirmations": 41,
   "loc": {
    "m": 1438,
    "x": 42.0,
    "y": 50.0
   },
   "name": "Radnaal Maneweaver",
-  "reports": 85,
+  "reports": 89,
   "seenAt": 1794862921,
   "services": {
    "Apprentice Skinning|": [
@@ -40799,14 +40800,14 @@
   "skill": 393
  },
  "6288": {
-  "confirmations": 1,
+  "confirmations": 3,
   "loc": {
    "m": 1440,
    "x": 50.1,
    "y": 67.3
   },
   "name": "Jayla",
-  "reports": 21,
+  "reports": 25,
   "seenAt": 1796332736,
   "services": {
    "Apprentice Skinning|": [
@@ -40858,14 +40859,14 @@
   "skill": 393
  },
  "6289": {
-  "confirmations": 24,
+  "confirmations": 26,
   "loc": {
    "m": 1420,
    "x": 65.6,
    "y": 60.2
   },
   "name": "Rand Rhobart",
-  "reports": 51,
+  "reports": 55,
   "seenAt": 1796207263,
   "services": {
    "Apprentice Skinning|": [
@@ -40923,7 +40924,7 @@
    "y": 61.5
   },
   "name": "Yonn Deepcut",
-  "reports": 48,
+  "reports": 50,
   "seenAt": 1794699615,
   "services": {
    "Apprentice Skinning|": [
@@ -40981,7 +40982,7 @@
    "y": 33.2
   },
   "name": "Balthus Stoneflayer",
-  "reports": 46,
+  "reports": 48,
   "seenAt": 1794718131,
   "services": {
    "Apprentice Skinning|": [
@@ -41039,7 +41040,7 @@
    "y": 22.2
   },
   "name": "Eladriel",
-  "reports": 46,
+  "reports": 48,
   "seenAt": 1794722009,
   "services": {
    "Apprentice Skinning|": [
@@ -41097,7 +41098,7 @@
    "y": 41.0
   },
   "name": "Kurdram Stonehammer",
-  "reports": 46,
+  "reports": 48,
   "seenAt": 1794720022,
   "services": {
    "Apprentice Mining|": [
@@ -41254,7 +41255,7 @@
    "y": 41.0
   },
   "name": "Delfrum Flintbeard",
-  "reports": 46,
+  "reports": 48,
   "seenAt": 1794720020,
   "services": {
    "Apprentice Blacksmith|": [
@@ -41474,7 +41475,7 @@
    "y": 62.2
   },
   "name": "Helene Peltskinner",
-  "reports": 46,
+  "reports": 48,
   "seenAt": 1794715149,
   "services": {
    "Apprentice Skinning|": [
@@ -41526,15 +41527,15 @@
   "skill": 393
  },
  "6387": {
-  "confirmations": 20,
+  "confirmations": 22,
   "loc": {
    "m": 1413,
    "x": 45.0,
    "y": 59.1
   },
   "name": "Dranh",
-  "reports": 68,
-  "seenAt": 1795471475,
+  "reports": 72,
+  "seenAt": 1796419543,
   "services": {
    "Apprentice Skinning|": [
     "Apprentice Skinning",
@@ -41585,14 +41586,14 @@
   "skill": 393
  },
  "7087": {
-  "confirmations": 29,
+  "confirmations": 31,
   "loc": {
    "m": 1458,
    "x": 70.3,
    "y": 58.7
   },
   "name": "Killian Hagey",
-  "reports": 78,
+  "reports": 82,
   "seenAt": 1795292633,
   "services": {
    "Apprentice Skinning|": [
@@ -41650,7 +41651,7 @@
    "y": 45.0
   },
   "name": "Thuwd",
-  "reports": 52,
+  "reports": 54,
   "seenAt": 1796189991,
   "services": {
    "Apprentice Skinning|": [
@@ -41711,14 +41712,14 @@
   "skill": 393
  },
  "7089": {
-  "confirmations": 44,
+  "confirmations": 46,
   "loc": {
    "m": 1456,
    "x": 44.7,
    "y": 42.7
   },
   "name": "Mooranta",
-  "reports": 95,
+  "reports": 99,
   "seenAt": 1796414177,
   "services": {
    "Apprentice Skinning|": [
@@ -41770,15 +41771,15 @@
   "skill": 393
  },
  "7948": {
-  "confirmations": 2,
+  "confirmations": 4,
   "loc": {
    "m": 1444,
    "x": 32.6,
    "y": 43.8
   },
   "name": "Kylanna Windwhisper",
-  "reports": 12,
-  "seenAt": 1796241937,
+  "reports": 16,
+  "seenAt": 1796416641,
   "services": {
    "Apprentice Alchemist|": [
     "Apprentice Alchemist",
@@ -41837,7 +41838,7 @@
    "Draught of Detect Demon|": [
     "Draught of Detect Demon",
     "",
-    "available",
+    "used",
     "0",
     "Alchemy 250",
     "14000",
@@ -42135,14 +42136,14 @@
   "skill": 171
  },
  "8128": {
-  "confirmations": 2,
+  "confirmations": 4,
   "loc": {
    "m": 1446,
    "x": 51.1,
    "y": 28.0
   },
   "name": "Pikkle",
-  "reports": 7,
+  "reports": 11,
   "seenAt": 1796251223,
   "services": {
    "Apprentice Mining|": [
@@ -42394,12 +42395,12 @@
  "8144": {
   "loc": {
    "m": 1444,
-   "x": 74.5,
+   "x": 74.4,
    "y": 43.0
   },
   "name": "Kulleg Stonehorn",
-  "reports": 1,
-  "seenAt": 1796371299,
+  "reports": 3,
+  "seenAt": 1796418237,
   "services": {
    "Apprentice Skinning|": [
     "Apprentice Skinning",
@@ -42450,14 +42451,14 @@
   "skill": 393
  },
  "8306": {
-  "confirmations": 8,
+  "confirmations": 10,
   "loc": {
    "m": 1413,
    "x": 55.3,
    "y": 31.8
   },
   "name": "Duhng",
-  "reports": 26,
+  "reports": 30,
   "seenAt": 1796176913,
   "services": {
    "Apprentice Cook|": [
@@ -42554,15 +42555,15 @@
   "skill": 185
  },
  "908": {
-  "confirmations": 26,
+  "confirmations": 28,
   "loc": {
    "m": 1434,
    "x": 27.7,
    "y": 77.8
   },
   "name": "Flora Silverwind",
-  "reports": 61,
-  "seenAt": 1796265908,
+  "reports": 65,
+  "seenAt": 1796451437,
   "services": {
    "Apprentice Herbalism|": [
     "Apprentice Herbalism",
@@ -42591,6 +42592,15 @@
     "5000",
     ""
    ],
+   "Incense Candle|": [
+    "Incense Candle",
+    "",
+    "unavailable",
+    "0",
+    "Herbalism 20",
+    "100",
+    ""
+   ],
    "Incense Candle|Tier 1": [
     "Incense Candle",
     "Tier 1",
@@ -42613,14 +42623,14 @@
   "skill": 182
  },
  "957": {
-  "confirmations": 26,
+  "confirmations": 28,
   "loc": {
    "m": 1453,
    "x": 64.1,
    "y": 37.3
   },
   "name": "Dane Lindgren",
-  "reports": 72,
+  "reports": 76,
   "seenAt": 1796077732,
   "services": {
    "Apprentice Blacksmith|": [

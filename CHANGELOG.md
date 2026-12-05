@@ -12,11 +12,11 @@
 - Some profession trainers' windows were never read (Slagg, Cooking; Buzzek Bracketswing, Engineering), so recipes they don't teach still listed them as "Trainer, unconfirmed". Tradebook now reads every trainer window and keeps it when it lists profession training. Open those trainers once more to update.
 
 ### Data
-- New vendors: Koru (Orgrimmar), Dalria and Nantar (Ashenvale), Innkeeper Hearthstove (Loch Modan), Innkeeper Vizzie, Wixxrak, Qia, Zippie Fizzbolt, Nixxrak and Xizzer Fizzbolt (Winterspring), Pratt McGrubben and Jangdor Swiftstrider (Feralas), Harggan (the Hinterlands) and Anthony Durain (Alterac Mountains). 839 vendors, 11,713 items.
+- New vendors: Koru (Orgrimmar), Dalria and Nantar (Ashenvale), Innkeeper Hearthstove (Loch Modan), Innkeeper Vizzie, Wixxrak, Qia, Zippie Fizzbolt, Nixxrak and Xizzer Fizzbolt (Winterspring), Pratt McGrubben and Jangdor Swiftstrider (Feralas), Harggan (the Hinterlands), Anthony Durain (Alterac Mountains), Henry Chapal and Gerald Crawley (Redridge Mountains), Marin Noggenfogger (Tanaris), Lorelae Wintersong (Moonglade), Calandrath, Khur Hornstriker and Mishta (Silithus) and Kerelle. 847 vendors, 11,861 items.
 - New trainers: Rotgath Stonebeard (Blacksmithing, Ironforge), Timothy Worthington (Tailoring, Dustwallow Marsh), Slagg (Cooking, Arathi Highlands), Donald Rabonne (Fishing, Hillsbrad Foothills), Kulleg Stonehorn (Skinning, Feralas), Linzy Blackbolt and Patricia Egan (Alchemy, Alterac Mountains) and Kaylaena Springwhisper (Engineering). 228 trainers, 4,418 services.
 - Seen selling in game: Tender Wolf Steak (Innkeeper Zizplink), Undermine Clam Chowder (Grizzek) and Scorpid Surprise (Naluk).
-- Disenchanting: 656 disenchants in 26 bands.
-- NPC factions confirmed in game: 113 more. 369 confirmed.
+- Disenchanting: 708 disenchants in 28 bands.
+- NPC factions confirmed in game: 163 more. 419 confirmed.
 
 ## v1.17.0
 
