@@ -42,7 +42,7 @@ read_globals = {
     "C_SpellBook", "C_Texture", "DEFAULT_CHAT_FRAME", "IsInGuild", "GetNumSubgroupMembers", "IsInRaid", "GetChannelList", "C_Timer", "C_TradeSkillUI", "C_Traits", "CLASS_ICON_TCOORDS", "ChatEdit_InsertLink",
     "Constants", "CreateColor", "CreateDataProvider", "CreateFrame", "CreateScrollBoxListLinearView", "Enum",
     "EventRegistry", "GameTooltip", "GameTooltip_Hide", "GetProfessionInfo", "GetProfessions", "GetRealmID",
-    "GetRealmName", "GetServerTime", "GetTime", "HIGHLIGHT_FONT_COLOR", "RED_FONT_COLOR", "PROFESSIONS_REQUIRED_TOOLS", "PROFESSIONS_REQUIREMENT_TABLE", "PROFESSIONS_REQUIREMENT_TOOL", "HideUIPanel", "ITEM_QUALITY_COLORS",
+    "GetRealmName", "GetServerTime", "GetTime", "GetTimePreciseSec", "debugprofilestop", "HIGHLIGHT_FONT_COLOR", "RED_FONT_COLOR", "PROFESSIONS_REQUIRED_TOOLS", "PROFESSIONS_REQUIREMENT_TABLE", "PROFESSIONS_REQUIREMENT_TOOL", "HideUIPanel", "ITEM_QUALITY_COLORS",
     "InCombatLockdown", "UnitExists", "UnitName", "issecretvalue", "SetRaidTarget", "IsModifiedClick", "IsShiftKeyDown", "IsAltKeyDown", "IsControlKeyDown", "GetMouseButtonClicked", "HandleModifiedItemClick", "SendMail", "ItemLocation", "C_AuctionHouse", "ATTACHMENTS_MAX_SEND", "ATTACHMENTS_MAX_RECEIVE", "LEVEL", "LibStub", "MenuUtil", "NO",
     "NUM_BAG_SLOTS", "NUM_TOTAL_EQUIPPED_BAG_SLOTS", "OTHER", "PanelTemplates_SetNumTabs", "PanelTemplates_SetTab",
     "PanelTemplates_TabResize", "PlaySound", "ProfessionsFrame", "ScrollBoxConstants", "ScrollUtil", "Settings",

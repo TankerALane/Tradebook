@@ -1467,6 +1467,10 @@ SlashCmdList.TRADEBOOKDEV = function(msg)
         Dev.RateTest(lower:match("^%s*ratetest%s*(.-)%s*$"))
         return
     end
+    if lower:match("^%s*ah%f[%A]") then
+        Dev.AhProbe(lower:match("^%s*ah%s*(.-)%s*$"))
+        return
+    end
     if lower:match("^%s*sides") then
         local t = Dev.SideTotals(db().sides)
         say(("NPC windows by faction: %d neutral (both sides), %d Alliance only, %d Horde only (%d vendors, %d trainers)."):format(

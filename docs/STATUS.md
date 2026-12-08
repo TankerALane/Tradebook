@@ -10,6 +10,19 @@ Plan: `docs/PLAN.md`. Newest at the top.
 - Found: the API doesn't say which ruleset a house belongs to (5 sets of A/H/B, one set empty).
   The map must be confirmed from in-game listings.
 - Character professions endpoint returns `known_recipes` (verified).
+- Built the in-game AH probe (`/tbdev ah`, dev addon only: dev/TradebookDev/AhProbe.lua) and
+  tools/probe-api/match-house.mjs (tested on samples taken from two API houses: 60/60, right house).
+  **Waiting for the in-game run** at a Horde, an Alliance and a Blackwater auction house (Normal).
+- First in-game run (2026-12-07, Thunder Bluff, auctioneer NPC 8674, Horde, Normal): **ReplicateItems works**;
+  data after 32 s (one REPLICATE_ITEM_LIST_UPDATE), **344,349 rows**, no secret values, ~40% of rows not
+  fully loaded (item info not cached; itemID/count/buyout still there). The read stopped at row 43,998:
+  a joke listing of 11,999,999,999,880 copper overflowed string.format %d (fixed: %.0f). Lesson for the
+  real scanner: prices can pass 2^31, so never format them with %d.
+- ReplicateItems cooldown: >13.75 min, shared by the account's characters (length unknown). Auctionator's
+  Full Scan is a browse scan (no long cooldown), now the planned main scan. Details: docs/research/ah_ingame.md.
+- Browse scan: ~45 s for the whole AH, complete prices, no cooldown. ReplicateItems: cooldown <= ~20 min and
+  rows mostly empty until items load: optional extra only.
+- **House map: Normal = Alliance 111, Horde 114, Blackwater 117** (all confirmed in game). Other rulesets unknown.
 
 ## Verified
 - Forever UI source (Gethe/wow-ui-source, branch `forever`) documents `C_AuctionHouse.ReplicateItems`,

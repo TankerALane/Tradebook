@@ -31,7 +31,8 @@ Checked with `tools/probe-api/probe.mjs` (client "Tradebook Forever", US). Newes
 - **Static namespace:** plain `static-forever-us` works (item 2589 Linen Cloth: 200, quality, sell price).
 
 ## Open
-- **House → ruleset map.** Guess from the sizes: a and b are the two big rulesets (Normal, PvP); d and e
+- **House → ruleset map.** Confirmed in game 2026-12-07/08: **Normal = set b: Alliance 111, Horde 114, Blackwater 117**
+  (docs/research/ah_ingame.md). Guess from the sizes: a and b are the two big rulesets (Normal, PvP); d and e
   are RP and RP-PvP; c (empty) is held back (Hardcore?). **Not confirmed.** Plan: the in-game
   `/tbdev ah` probe records a few exact listings (item, buyout, quantity) at a known ruleset and faction,
   and a script finds which house dump contains them.

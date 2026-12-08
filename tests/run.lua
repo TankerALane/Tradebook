@@ -1601,6 +1601,27 @@ test("dev: heard notifications say what came in, marking new NPCs", function()
     eq(info.deBands[4].n, 1)
 end)
 
+test("dev: AH probe tallies the lowest unit buyout and quantity per item", function()
+    SlashCmdList = SlashCmdList or {}
+    assert(loadfile("dev/TradebookDev/Dev.lua"))()
+    assert(loadfile("dev/TradebookDev/AhProbe.lua"))()
+    local D, items = TradebookDev, {}
+    D.AhAdd(items, 2589, 20, 1000) -- 50 each
+    D.AhAdd(items, 2589, 5, 200)   -- 40 each: lowest
+    D.AhAdd(items, 2589, 3, 0)     -- bid only: counts toward quantity, not the price
+    D.AhAdd(items, 14047, 1, 0)
+    eq(items[2589].min, 40)
+    eq(items[2589].qty, 28)
+    eq(items[2589].n, 3)
+    eq(D.AhItemsString(items), "2589:40:28;14047:0:1")
+    local big = {}
+    D.AhAdd(big, 19225, 120, 11999999999880) -- seen in game: past 2^31, %d overflowed there
+    eq(D.AhItemsString(big), "19225:99999999999:120")
+    eq(D.AhRuleset(false, false), "Normal")
+    eq(D.AhRuleset(true, true), "RP-PvP")
+    eq(D.AhRuleset(nil, nil), "unknown")
+end)
+
 test("dev: counts what came in since the last import", function()
     SlashCmdList = SlashCmdList or {}
     assert(loadfile("dev/TradebookDev/Dev.lua"))()
