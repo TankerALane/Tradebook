@@ -108,7 +108,9 @@ Each item is confirmed with the maintainer before it starts. No beta tags: the w
    server from full API dumps and labelled differently on the site. Pruned on login. Migration vN keeps all
    existing data. The SavedVariables size is reported after a week of use.
 4. **Price source order** in `Core/Prices.lua`: own scan → shared scan → Auctionator → Auctioneer → "No price yet". Source and age are always labelled. Fallback prices are display only.
-5. **Tooltips:** Tradebook's own lines only (house price, age, 7-day arrow; Shift adds Blackwater/other house and Blackwater net after the 15% cut), plus the "History: tradebook.cc/i/<id>" hint. Each line has a setting.
+   Built: own scan → Auctionator (Auctioneer left out: not known for Forever's AH). To do: profit uses the cut of
+   the house the price is from (5% faction, 15% Blackwater), not always 5%.
+5. **Tooltips:** Tradebook's own lines only (every house's lowest price, age, trend vs earlier days; Shift over a stack = stack totals; no "net" line), plus the "History: tradebook.cc/i/<id>" hint. Each line has a setting.
 6. **Price sharing** (`Net.lua`, new message type, low priority):
    - after a completed scan only, claim first (5–30 s; the newest scan wins), then changed items only, base-36 packed (~20 per message);
    - login catch-up: request, then exactly one responder (≤3 at once), whispered if the check passes;

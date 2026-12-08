@@ -96,7 +96,7 @@ function Shopping.Show(entries, title)
     p.list:SetItems(rows)
     p.auctionItems = split.auction.items
     p.empty:SetText(#list == 0 and L.SHOPPING_EMPTY or "")
-    p.export:SetShown(ns.Prices.Available())
+    p.export:SetShown(ns.Prices.HasAuctionator())
     p.export:SetEnabled(#split.auction.items > 0)
     if #list > 0 then
         local text = L.SHOPPING_COST:format(ns.Prices.Money(split.vendor.total + split.auction.total))

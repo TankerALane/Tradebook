@@ -7,6 +7,13 @@
 --   ConvertToSearchString / CreateShoppingList: send a shopping list to Auctionator
 -- Everything is wrapped in pcall: a missing or changed API never breaks Tradebook.
 --
+-- Where an auction price comes from (Tradebook 2.0, docs/PLAN.md section 5, item 4), first found wins:
+--   1. your own scan (Core/Auction.lua; the house you're at, else your faction's), when auction prices are on;
+--   2. (shared scans from other players: item 6, not built yet);
+--   3. Auctionator.
+-- (Auctioneer was planned as a 4th; it isn't known to exist for Forever's auction house, so it isn't used.)
+-- Prices.Get labels each price with its source and age (Prices.AgeNote shows both).
+--
 -- The pure parts (Cheapest, CraftCost, Profit, MoneyText) are tested in tests/run.lua.
 
 local _, ns = ...
@@ -24,7 +31,13 @@ local function api()
     return nil
 end
 
+-- Is there any source of auction prices: Tradebook's own scans (when on) or Auctionator.
 function Prices.Available()
+    return api() ~= nil or (ns.Auction ~= nil and ns.Auction.Enabled())
+end
+
+-- Auctionator itself (its shopping lists).
+function Prices.HasAuctionator()
     return api() ~= nil
 end
 
@@ -33,7 +46,12 @@ end
 -- without its update callback, it changes every PRICE_VERSION_FALLBACK s instead.
 local PRICE_VERSION_FALLBACK = 30
 local priceVersion, registered, hasCallback = 0, false, false
+local ownVersion = 0 -- your own scans (PRICES_UPDATED, Core/Auction.lua)
+function Prices.OwnScanned() ownVersion = ownVersion + 1 end
 function Prices.Version()
+    return Prices.AuctionatorVersion() + ownVersion * 1000003
+end
+function Prices.AuctionatorVersion()
     local v1 = api()
     if v1 and not registered then
         registered = true
@@ -70,17 +88,48 @@ local function soldByVendor(itemID)
 end
 Prices.SoldByVendor = soldByVendor
 
--- { auction = copper or nil, vendor = copper or nil, age = days or nil } for one item.
+-- PURE. The auction price from the first source that has one (see the top of this file).
+-- own: { min, at } from your scan or nil; auctionator: copper or nil, auctionatorDays: its age in days.
+-- Returns copper, source ("scan" | "auctionator"), age in seconds (nil when unknown).
+function Prices.PickAuction(own, auctionator, auctionatorDays, now)
+    if own and own.min and own.min > 0 then return own.min, "scan", math.max(0, now - (own.at or now)) end
+    if auctionator and auctionator > 0 then
+        return auctionator, "auctionator", type(auctionatorDays) == "number" and auctionatorDays * 86400 or nil
+    end
+    return nil
+end
+
+-- { auction, source, ageSeconds, age (days), vendor } for one item: copper or nil each.
 -- vendor: what Auctionator saw at a merchant, else the game's own vendor price for items a
 -- vendor sells (QuestieDB or the vendor database), so thread, dyes, vials and spices have a price without a visit.
 function Prices.Get(itemID)
     if not itemID then return {} end
-    local auction = api() and call("GetAuctionPriceByItemID", itemID)
+    local own = ns.Auction and ns.Auction.Enabled() and ns.Auction.Get(itemID) or nil
+    local aAuction = api() and call("GetAuctionPriceByItemID", itemID)
+    aAuction = type(aAuction) == "number" and aAuction > 0 and aAuction or nil
+    local aDays = aAuction and call("GetAuctionAgeByItemID", itemID) or nil
+    local now = (GetServerTime and GetServerTime()) or os.time()
+    local auction, source, ageSeconds = Prices.PickAuction(own, aAuction, aDays, now)
     local vendor = api() and call("GetVendorPriceByItemID", itemID)
-    auction = type(auction) == "number" and auction > 0 and auction or nil
     vendor = type(vendor) == "number" and vendor > 0 and vendor or nil
     if not vendor then vendor = Prices.GameVendorPrice(itemID, soldByVendor) end
-    return { auction = auction, vendor = vendor, age = auction and call("GetAuctionAgeByItemID", itemID) or nil }
+    return { auction = auction, source = source, ageSeconds = ageSeconds,
+        age = ageSeconds and math.floor(ageSeconds / 86400) or nil, vendor = vendor }
+end
+
+-- PURE. "(your scan, 3 h)" / "(Auctionator, 2 days)" / "(Auctionator)": where an auction price came
+-- from and how old it is.
+function Prices.AgeNote(p)
+    if not (p and p.source) then return "" end
+    local who = p.source == "scan" and L.PRICE_SRC_SCAN or L.PRICE_SRC_AUCTIONATOR
+    if p.ageSeconds and ns.Auction then return ("(%s, %s)"):format(who, ns.Auction.AgeText(p.ageSeconds)) end
+    return ("(%s)"):format(who)
+end
+
+-- "No price yet" with what to do about it.
+function Prices.NoPriceText()
+    if ns.Auction and ns.Auction.Enabled() then return L.PRICE_NONE_SCAN end
+    return L.PRICE_NONE
 end
 
 -- Auctionator's auction price for one item (copper), or nil.
@@ -243,11 +292,10 @@ function Prices.TooltipLines(itemID)
     local p = Prices.Get(itemID)
     local lines = {}
     if p.auction then
-        local age = p.age and p.age > 0 and (" " .. L.PRICE_AGE:format(p.age)) or ""
-        lines[#lines + 1] = { INDENT .. L.PRICE_AUCTION, Prices.Money(p.auction) .. age }
+        lines[#lines + 1] = { INDENT .. L.PRICE_AUCTION, Prices.Money(p.auction) .. " " .. Prices.AgeNote(p) }
     end
     if p.vendor then lines[#lines + 1] = { INDENT .. L.PRICE_VENDOR, Prices.Money(p.vendor) } end
-    if #lines == 0 then return { L.PRICE_NONE } end
+    if #lines == 0 then return { Prices.NoPriceText() } end
     table.insert(lines, 1, ns.W.ColorText(ns.W.GOLD, L.PRICE_PURCHASE_FROM))
     return lines
 end

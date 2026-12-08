@@ -54,6 +54,8 @@ DB.DEFAULTS = {
         prices = false, -- auction prices (Core/Auction.lua): off until Tradebook 2.0 is released
         autoScan = false, -- scan when an auction house opens and its prices are older than autoScanHours
         autoScanHours = 6,
+        priceTooltip = true, -- item tooltips: your scanned price at your house (Core/Auction.lua)
+        priceTooltipOthers = true, -- ...and the other houses of your ruleset
     },
     characters = {},
     trainers = {}, -- [npcID] = what a trainer teaches, read from its window (Core/Trainers.lua)

@@ -15,6 +15,10 @@ Plan: `docs/PLAN.md`. Newest at the top.
   same gap as the AH's tabs, pulsing while scanning. Lessons: the AH window loads on the first AUCTION_HOUSE_SHOW
   (wait for it); Auctionator's tabs are not the AH's direct children; never read positions of frames outside
   the AH (protected frames give secret values). `/tb prices tab` reports where the tab is.
+- Items 4-5 built: `Prices.Get` picks your scan, then Auctionator (labelled "your scan, 3 h"); price features
+  work without Auctionator when prices are on. Tooltip lines (your house, then the other houses: no Shift, it clashes with Auctionator's stack totals; no "net"
+  line (the per-house cut belongs in the profit math: to do); trend vs earlier daily lows). Auctioneer left out (not known to exist for Forever's AH). The
+  tradebook.cc history hint waits for the site. **Waiting for the in-game test.**
 - Second-player checks (`/tbdev nettest`, dev addon; second account on another PC): same faction, whispers and
   the channel work both ways. Sender names arrive as "Name Surname" (space) and whispering that string works.
   Horde and Alliance can't hear each other: the channel is split by faction, whispers fail.

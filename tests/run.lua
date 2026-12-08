@@ -1663,6 +1663,40 @@ test("auction: results per item, the stored string, daily lows and pruning", fun
     eq(house.items[2589] ~= nil, true)
 end)
 
+test("prices: own scan first, then Auctionator, labelled with source and age", function()
+    local P = loadAddon().Prices
+    -- Own scan wins over Auctionator.
+    local price, source, age = P.PickAuction({ min = 27, at = NOW - 7200 }, 20, 1, NOW)
+    eq(price, 27)
+    eq(source, "scan")
+    eq(age, 7200)
+    -- No own price: Auctionator, its age in days turned into seconds.
+    price, source, age = P.PickAuction(nil, 20, 2, NOW)
+    eq(price, 20)
+    eq(source, "auctionator")
+    eq(age, 2 * DAY)
+    price, source = P.PickAuction({ qty = 5, at = NOW }, nil, nil, NOW) -- scanned, but no buyout
+    eq(price, nil)
+    eq(source, nil)
+    eq(P.PickAuction(nil, 20, nil, NOW), 20) -- Auctionator without an age
+    eq(P.AgeNote({ source = "scan", ageSeconds = 3 * 3600 }), "(your scan, 3 h)")
+    eq(P.AgeNote({ source = "auctionator", ageSeconds = 2 * DAY }), "(Auctionator, 2 days)")
+    eq(P.AgeNote({ source = "auctionator" }), "(Auctionator)")
+    eq(P.AgeNote({}), "")
+end)
+
+test("auction: tooltip trend and house order", function()
+    local A = loadAddon().Auction
+    local today = math.floor(NOW / DAY)
+    -- Earlier days average 100; now 120: +20%. Today's own low is left out of the average.
+    eq(A.Trend({ min = 120, at = NOW, days = { { today, 120 }, { today - 1, 90 }, { today - 2, 110 } } }), 20)
+    eq(A.Trend({ min = 120, at = NOW, days = { { today, 120 }, { today - 1, 90 } } }), nil) -- one earlier day
+    eq(A.Trend({ min = 80, at = NOW, days = { { today - 1, 100 }, { today - 3, 100 } } }), -20)
+    eq(table.concat(A.SidesFor("Horde"), ","), "Horde,Alliance,Blackwater")
+    eq(table.concat(A.SidesFor("Alliance"), ","), "Alliance,Horde,Blackwater")
+    eq(table.concat(A.SidesFor("Blackwater"), ","), "Blackwater,Horde,Alliance")
+end)
+
 test("dev: AH probe tallies the lowest unit buyout and quantity per item", function()
     SlashCmdList = SlashCmdList or {}
     assert(loadfile("dev/TradebookDev/Dev.lua"))()

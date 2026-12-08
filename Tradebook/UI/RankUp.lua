@@ -120,12 +120,12 @@ local function addBook(pane, nextRank, c, profName)
         local p = ns.Prices.Get(book)
         pane:Add({ indent = 2, text = L.PRICE_PURCHASE_FROM, color = W.GOLD })
         if p.auction then
-            local age = p.age and p.age > 0 and ("  " .. W.ColorText(W.GREY, L.PRICE_AGE:format(p.age))) or ""
-            pane:Add({ indent = 3, text = L.PRICE_AUCTION, right = ns.Prices.Money(p.auction) .. age })
+            pane:Add({ indent = 3, text = L.PRICE_AUCTION,
+                right = ns.Prices.Money(p.auction) .. "  " .. W.ColorText(W.GREY, ns.Prices.AgeNote(p)) })
         end
         local vendor = p.vendor or nextRank.bookPrice
         if vendor then pane:Add({ indent = 3, text = L.PRICE_VENDOR, right = ns.Prices.Money(vendor) }) end
-        if not p.auction and not vendor then pane:Add({ indent = 3, text = L.PRICE_NONE, color = W.GREY }) end
+        if not p.auction and not vendor then pane:Add({ indent = 3, text = ns.Prices.NoPriceText(), color = W.GREY }) end
     elseif nextRank.bookPrice then
         pane:Add({ indent = 2, text = L.PRICE_PURCHASE_FROM, color = W.GOLD })
         pane:Add({ indent = 3, text = L.PRICE_VENDOR, right = ns.Prices.Money(nextRank.bookPrice) })

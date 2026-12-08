@@ -312,6 +312,7 @@ local function finish(note, discard)
             ns.Print((L.AH_SCAN_STOPPED):format(note, n))
         end
         ns.Debug("auction scan", note, "pages", s.pages, "results", #results, "items", n, "s", secs)
+        if ns.Prices.OwnScanned then ns.Prices.OwnScanned() end -- lists built from prices build again
         ns.Fire("PRICES_UPDATED", s.key)
     end
     step()
@@ -490,6 +491,116 @@ function Auction.ItemLines(itemID)
     end
     if #lines == 0 then lines[1] = L.PRICES_NO_ITEM end
     return lines
+end
+
+---------------------------------------------------------------------------
+-- Tooltips (item 5): Tradebook's own lines, from your scans only (Auctionator adds its own).
+---------------------------------------------------------------------------
+
+Auction.BLACKWATER_CUT = 0.15 -- the neutral houses' cut (the faction houses take 5%; for the profit math)
+
+-- PURE. The latest price against the average of the earlier daily lows (today's left out): a
+-- whole percent, or nil with fewer than 2 earlier days.
+function Auction.Trend(e)
+    if not (e and e.min and e.days) then return nil end
+    local today = math.floor((e.at or 0) / DAY)
+    local sum, n = 0, 0
+    for _, d in ipairs(e.days) do
+        if d[1] < today then sum, n = sum + d[2], n + 1 end
+    end
+    if n < 2 or sum <= 0 then return nil end
+    local avg = sum / n
+    return math.floor((e.min - avg) / avg * 100 + 0.5)
+end
+
+-- PURE. The sides of a ruleset in tooltip order: yours first, then the other faction, then Blackwater.
+function Auction.SidesFor(mySide)
+    local other = mySide == "Horde" and "Alliance" or "Horde"
+    if mySide == "Blackwater" then return { "Blackwater", "Horde", "Alliance" } end
+    return { mySide, other, "Blackwater" }
+end
+
+local function trendText(pct)
+    if not pct or math.abs(pct) < 5 then return "" end
+    local color = pct > 0 and "|cffff6060" or "|cff60ff60"
+    return ("  %s%s%d%%|r"):format(color, pct > 0 and "+" or "", pct)
+end
+
+-- Tooltip lines { left, right } for an item: your house; with `others` the other houses of your
+-- ruleset too. Lowest buyouts only, as every price line (no "after the cut": that belongs in the selling
+-- math, profit, which should use the house's own cut). nil: nothing scanned. (No modifier key:
+-- Auctionator's tooltip lines turn into stack totals while Shift is held.) count > 1: the prices are
+-- for that many (Shift over a stack, as Auctionator does), the label says "x<count>".
+function Auction.TooltipLines(itemID, others, count)
+    count = count or 1
+    local playType = ns.char and ns.char.playType
+    local mine = here and here.side or Compat.Call("UnitFactionGroup", "player")
+    if not (playType and mine) then return nil end
+    local t = now()
+    local lines = {}
+    for i, side in ipairs(Auction.SidesFor(mine)) do
+        local e = Auction.Get(itemID, Auction.HouseKey(playType, side))
+        if e and e.min then
+            if i == 1 or others then
+                local right = ns.Prices.Money(e.min * count) .. "  |cff999999" .. Auction.AgeText(t - (e.at or t)) .. "|r"
+                    .. trendText(Auction.Trend(e))
+                local label = (L.TT_AH):format(L["SIDE_" .. side:upper()] or side)
+                if count > 1 then label = label .. " x" .. count end
+                lines[#lines + 1] = { label, right }
+            end
+        end
+    end
+    if #lines == 0 then return nil end
+    return lines
+end
+
+-- How many are in the hovered bag slot (1 elsewhere, or when the game won't say).
+local function stackCount(tooltip)
+    local owner = tooltip.GetOwner and tooltip:GetOwner()
+    if not (owner and owner.GetBagID and owner.GetID) then return 1 end
+    local ok, bag = pcall(owner.GetBagID, owner)
+    if not ok or type(bag) ~= "number" or Compat.IsSecret(bag) then return 1 end
+    local info = Compat.Call("C_Container.GetContainerItemInfo", bag, owner:GetID())
+    local n = info and info.stackCount
+    if type(n) ~= "number" or Compat.IsSecret(n) or n < 1 then return 1 end
+    return n
+end
+
+local function addTooltip(tooltip, id)
+    local s = ns.db and ns.db.settings
+    if not (enabled() and s.priceTooltip ~= false) or not id or Compat.IsSecret(id) then return end
+    local itemID = tonumber(id) or tonumber(tostring(id):match("item:(%d+)"))
+    if not itemID then return end
+    local count = IsShiftKeyDown() and stackCount(tooltip) or 1
+    local lines = Auction.TooltipLines(itemID, s.priceTooltipOthers ~= false, count)
+    if not lines then return end
+    for _, line in ipairs(lines) do
+        if type(line) == "table" then
+            tooltip:AddDoubleLine(line[1], line[2], 1, 0.82, 0, 1, 1, 1)
+        else
+            tooltip:AddLine(line, 0.6, 0.6, 0.6)
+        end
+    end
+end
+
+-- Hooked before the disenchant lines (Core/Init.lua), so the price comes first.
+function Auction.StartTooltips()
+    local processor = _G.TooltipDataProcessor
+    if processor and processor.AddTooltipPostCall and Enum and Enum.TooltipDataType then
+        processor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tooltip, data)
+            if tooltip ~= GameTooltip and tooltip ~= _G.ItemRefTooltip then return end
+            addTooltip(tooltip, data and data.id)
+        end)
+        return
+    end
+    for _, tt in ipairs({ GameTooltip, _G.ItemRefTooltip }) do
+        if tt and tt.HookScript then
+            tt:HookScript("OnTooltipSetItem", function(self)
+                local _, link = self:GetItem()
+                addTooltip(self, link)
+            end)
+        end
+    end
 end
 
 -- /tb prices [on | off | <item link or id>], /tb scan

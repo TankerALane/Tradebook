@@ -657,7 +657,7 @@ function Pane:AddCost(r, list, times)
     self:Add({ text = L.COST, font = "GameFontNormal", color = W.GOLD, tooltip = { L.COST, L.COST_TIP } })
     local cost, unpriced = Prices.CraftCost(list, Prices.Get)
     if unpriced == #list then
-        self:Add({ indent = 1, text = L.COST_NO_DATA, color = W.GREY })
+        self:Add({ indent = 1, text = ns.Prices.NoPriceText(), color = W.GREY })
         self:Gap()
         return
     end
@@ -1088,8 +1088,7 @@ function Pane:Refresh()
                     if not ns.Prices.Available() then
                         right = W.ColorText(W.GREY, L.SOURCE_AH_NO_AUCTIONATOR)
                     elseif p.auction then
-                        right = ns.Prices.Money(p.auction)
-                            .. (p.age and p.age > 0 and (" " .. W.ColorText(W.GREY, L.PRICE_AGE:format(p.age))) or "")
+                        right = ns.Prices.Money(p.auction) .. " " .. W.ColorText(W.GREY, ns.Prices.AgeNote(p))
                             .. (cheaper == "auction" and mark or "")
                     else
                         right = W.ColorText(W.GREY, L.SOURCE_AH_NO_PRICE)

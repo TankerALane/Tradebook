@@ -32,6 +32,7 @@ local function onLogin()
 
     ns.Scanner.Start()
     ns.Takeover.Start()
+    ns.Auction.StartTooltips() -- before Disenchant: the price line goes above the disenchant lines
     ns.Disenchant.Start()
     ns.LookUp.Start() -- after Disenchant: its tooltip hint goes under the disenchant lines
     ns.Cooldowns.Start()

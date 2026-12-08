@@ -4,6 +4,8 @@
 
 Tradebook 2.0 work in progress (released together as v2.0.0 once tested; off until then, `/tb prices on` to try it):
 - **Auction house prices.** A "Tradebook: Scan" tab on the auction house (after its other tabs, glowing while it scans) reads the lowest price and quantity of every item in about a minute. Tradebook tells your faction's house from Blackwater's by the deposit. Prices are kept per house with the lowest price of each of the last 7 days. `/tb prices` shows what was saved, `/tb prices <item>` one item's prices, `/tb scan` scans.
+- **Your own prices everywhere.** Craft costs, profit, the shopping list and rank-up prices use your latest scan first, then Auctionator's, and say which ("your scan, 3 h" / "Auctionator, 2 days"). They now work without Auctionator too.
+- **Price in item tooltips.** Your house's lowest price, how old it is and how it compares with the last days (+12%). The other auction houses of your ruleset too. Hold Shift over a stack for the whole stack's prices.
 
 ## v1.18.0
 
