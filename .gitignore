@@ -33,3 +33,8 @@ __pycache__/
 
 # CurseForge description page (scripts/curseforge_html.py)
 build/
+
+# Local secrets (server/.env.example is the template)
+.env
+*.env
+!.env.example
