@@ -58,6 +58,7 @@ Core\Crafting.lua
 Core\Takeover.lua
 Core\Questie.lua
 Core\Prices.lua
+Core\Auction.lua
 Core\Disenchant.lua
 Core\Trainers.lua
 Core\Merchants.lua

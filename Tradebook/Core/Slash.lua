@@ -39,6 +39,10 @@ SlashCmdList.TRADEBOOK = function(msg)
             end
         end
         for _, line in ipairs(ns.Net.Status()) do ns.Print(line) end
+    elseif cmd == "prices" then
+        ns.Auction.Command(rest)
+    elseif cmd == "scan" then
+        ns.Auction.Scan()
     elseif cmd == "de" or cmd == "disenchant" then
         ns.Disenchant.PrintSummary()
     elseif cmd == "vendors" then

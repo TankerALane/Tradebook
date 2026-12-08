@@ -42,6 +42,7 @@ local function onLogin()
     ns.Trainers.Start()
     ns.Merchants.Start()
     ns.Net.Start()
+    ns.Auction.Start()
     -- The maintainer's dev addon (dev/TradebookDev, never packaged), if installed.
     local dev = _G.TradebookDev
     if type(dev) == "table" and type(dev.Attach) == "function" then pcall(dev.Attach, ns) end

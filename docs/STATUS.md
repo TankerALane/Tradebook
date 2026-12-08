@@ -3,6 +3,18 @@
 Plan: `docs/PLAN.md`. Newest at the top.
 
 ## 2026-12-08
+- **Phase 2 started.** Decisions: Scan button + optional auto-scan (off by default); Blackwater told by the
+  deposit (5% vs 25%), then auctioneer NPC ids, then the subzone; first build = items 1-3 together.
+- Built `Tradebook/Core/Auction.lua`: house detection, browse scan (button under the AH, `/tb scan`), price
+  store `TradebookDB.prices["<playType>:<side>"]` (latest lowest price/quantity/time + 7 daily lows, pruned
+  after 14 days). Off until 2.0: `/tb prices on`. Tests for the pure parts.
+- In-game test passed: Thunder Bluff → `normal:Horde` #114 (deposit), 7,107 items; Booty Bay → `normal:Blackwater`
+  #117 (deposit), 4,583 items. Against the API dumps (taken ~20 min earlier): same lowest price for 78% / 88% of
+  items, within 10% for 94% / 96%. Size ~290 KB per house now, ~700 KB with 7 days of lows.
+- The Scan button is a tab after the AH's tabs (Auctionator's too), built from the AH's own tab template,
+  same gap as the AH's tabs, pulsing while scanning. Lessons: the AH window loads on the first AUCTION_HOUSE_SHOW
+  (wait for it); Auctionator's tabs are not the AH's direct children; never read positions of frames outside
+  the AH (protected frames give secret values). `/tb prices tab` reports where the tab is.
 - Second-player checks (`/tbdev nettest`, dev addon; second account on another PC): same faction, whispers and
   the channel work both ways. Sender names arrive as "Name Surname" (space) and whispering that string works.
   Horde and Alliance can't hear each other: the channel is split by faction, whispers fail.

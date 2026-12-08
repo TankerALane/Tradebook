@@ -51,6 +51,9 @@ DB.DEFAULTS = {
         netShare = true, -- share NPC data with other Tradebook users in game (Core/Net.lua)
         altLookup = true, -- Alt+click an item in bags or chat: its vendors (Core/LookUp.lua)
         cdRemind = true, -- chat line at login: profession cooldowns ready (Core/Cooldowns.lua)
+        prices = false, -- auction prices (Core/Auction.lua): off until Tradebook 2.0 is released
+        autoScan = false, -- scan when an auction house opens and its prices are older than autoScanHours
+        autoScanHours = 6,
     },
     characters = {},
     trainers = {}, -- [npcID] = what a trainer teaches, read from its window (Core/Trainers.lua)
@@ -58,6 +61,8 @@ DB.DEFAULTS = {
     heard = {}, -- NPC data other players shared in game (Core/Net.lua)
     disenchants = {}, -- [bandID] = what your disenchants gave (Core/Disenchant.lua)
     netSent = {}, -- ["vendor:npcID"] = { seen, at }: your scans already announced
+    prices = {}, -- ["<playType>:<side>"] = auction prices per house (Core/Auction.lua)
+    auctionNpcs = {}, -- [npcID] = "faction" | "Blackwater": auctioneers seen (Core/Auction.lua)
     account = { bank = {} },
     recipes = {},
     categories = {},

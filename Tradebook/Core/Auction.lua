@@ -1,0 +1,567 @@
+-- Core/Auction.lua
+-- Auction house prices (Tradebook 2.0, docs/PLAN.md section 5, items 1-3): which house you are at,
+-- the browse scan, and the price store. Off until 2.0 is tested: settings.prices (/tb prices on).
+--
+-- Houses. Each ruleset has three: Alliance, Horde and Blackwater (the neutral houses in Booty Bay,
+-- Gadgetzan and Everlook). A house is kept as "<playType>:<side>" (playType as in Core/Characters.lua,
+-- side "Alliance" | "Horde" | "Blackwater"). HOUSES maps it to the Blizzard API's house id where it
+-- has been confirmed in game (docs/research/ah_ingame.md); other rulesets work the same, without an id.
+-- Which side: there is no API for it. The deposit tells: for a commodity it is a share of the item's
+-- sell price, 5% at the faction houses and 25% at Blackwater (measured 2026-12-08, 20 Linen Cloth:
+-- 13 vs 65 copper for 12 h). The item's data must be loaded first, so it is asked for and tried again
+-- a few times. If that gives nothing: the auctioneer (NPC id) as seen before, then the subzone.
+--
+-- The browse scan: an empty-text browse query, then RequestMoreBrowseResults each time the AH's
+-- message throttle is ready, until HasFullBrowseResults (measured: ~45 s, ~67 pages, ~33k results for
+-- ~7,250 items, no cooldown). The results (one per item key: lowest buyout per unit, total quantity)
+-- are read in batches across frames. Your own search during the scan replaces its results, so it
+-- stops the scan and nothing is saved. A scan that stalls or is cut short by closing the AH keeps what
+-- it read (each result is complete for its item).
+--
+-- The price store (TradebookDB.prices[house]): per item one string,
+--   "<min>:<qty>:<time>|<day>:<min>,<day>:<min>..."
+-- the latest lowest buyout per unit (copper), total quantity and scan time, then the lowest price of
+-- each of the last HISTORY_DAYS days (day = server time / 86400). Prices can pass 2^31 copper: they
+-- are written with %.0f, never %d. Items not seen for PRUNE_DAYS days are dropped at login.
+-- In game, "price" means the lowest buyout: the browse scan has no other listings. The server's
+-- market price (cheapest 15% of the quantity) comes from Blizzard's full data, on the website.
+
+local _, ns = ...
+local L = ns.L
+local Compat = ns.Compat
+
+local Auction = {}
+ns.Auction = Auction
+
+Auction.HOUSES = { -- confirmed in game (docs/research/ah_ingame.md)
+    ["normal:Alliance"] = 111, ["normal:Horde"] = 114, ["normal:Blackwater"] = 117,
+}
+-- Auctioneers seen with the dev probe (2026-12-07/08): the side when the deposit check gives nothing.
+Auction.NPCS = {
+    [8674] = "faction", [8722] = "faction", [15659] = "faction", [15682] = "faction", -- TB, TB, SW, UC
+    [15681] = "Blackwater", -- Booty Bay
+}
+Auction.BLACKWATER_ZONES = { ["Booty Bay"] = true, ["Gadgetzan"] = true, ["Everlook"] = true } -- enUS only
+Auction.DEPOSIT_ITEM = 2589 -- Linen Cloth
+Auction.DEPOSIT_QTY = 20
+Auction.HISTORY_DAYS = 7
+Auction.PRUNE_DAYS = 14
+Auction.BATCH = 2000 -- results read per frame
+Auction.STALL = 30   -- s without a page before the scan stops
+local DAY = 86400
+
+---------------------------------------------------------------------------
+-- PURE
+---------------------------------------------------------------------------
+
+function Auction.HouseKey(playType, side)
+    if not playType or not side then return nil end
+    return playType .. ":" .. side
+end
+
+function Auction.HouseID(key) return key and Auction.HOUSES[key] or nil end
+
+-- PURE. "faction", "Blackwater" or nil: the deposit for qty of an item as a share of its sell price.
+function Auction.SideFromDeposit(deposit, sell, qty)
+    if type(deposit) ~= "number" or deposit <= 0 or not sell or sell <= 0 or not qty or qty <= 0 then return nil end
+    local share = deposit / (sell * qty)
+    if share >= 0.04 and share <= 0.06 then return "faction" end
+    if share >= 0.2 and share <= 0.3 then return "Blackwater" end
+    return nil
+end
+
+-- PURE. One browse result into items[itemID] = { min, qty } (lowest buyout per unit, total quantity).
+-- Several results can share an item id (item keys differ by level or suffix): lowest and sum.
+function Auction.AddResult(items, itemID, minPrice, quantity)
+    if type(itemID) ~= "number" then return end
+    local e = items[itemID]
+    if not e then
+        e = { qty = 0 }
+        items[itemID] = e
+    end
+    e.qty = e.qty + (tonumber(quantity) or 0)
+    if type(minPrice) == "number" and minPrice > 0 and (not e.min or minPrice < e.min) then e.min = minPrice end
+end
+
+-- PURE. The stored string and back. Decode gives { min, qty, at, days = { {day, min}, ... } } (newest
+-- day first) or nil.
+function Auction.Encode(e)
+    local s = ("%.0f:%.0f:%.0f"):format(e.min or 0, e.qty or 0, e.at or 0)
+    local days = {}
+    for i, d in ipairs(e.days or {}) do days[i] = ("%.0f:%.0f"):format(d[1], d[2]) end
+    if #days > 0 then s = s .. "|" .. table.concat(days, ",") end
+    return s
+end
+
+function Auction.Decode(s)
+    if type(s) ~= "string" then return nil end
+    local min, qty, at, rest = s:match("^(%d+):(%d+):(%d+)(.*)$")
+    if not min then return nil end
+    local e = { min = tonumber(min), qty = tonumber(qty), at = tonumber(at), days = {} }
+    if e.min == 0 then e.min = nil end
+    for day, low in (rest or ""):gmatch("(%d+):(%d+)") do e.days[#e.days + 1] = { tonumber(day), tonumber(low) } end
+    return e
+end
+
+-- PURE. A scan into a house record (TradebookDB.prices[key]): latest price, quantity and time per
+-- item, today's low, days older than HISTORY_DAYS dropped. Returns the number of items written.
+function Auction.Record(house, items, now)
+    house.items = house.items or {}
+    local today = math.floor(now / DAY)
+    local n = 0
+    for id, it in pairs(items) do
+        local e = Auction.Decode(house.items[id]) or { days = {} }
+        e.min, e.qty, e.at = it.min, it.qty, now
+        local days = {}
+        local merged = false
+        for _, d in ipairs(e.days) do
+            if d[1] == today then
+                if it.min and it.min < d[2] then d[2] = it.min end
+                merged = true
+            end
+            if d[1] > today - Auction.HISTORY_DAYS then days[#days + 1] = d end
+        end
+        if not merged and it.min then table.insert(days, 1, { today, it.min }) end
+        table.sort(days, function(a, b) return a[1] > b[1] end)
+        e.days = days
+        house.items[id] = Auction.Encode(e)
+        n = n + 1
+    end
+    house.lastScan = now
+    house.scans = (house.scans or 0) + 1
+    house.lastCount = n
+    return n
+end
+
+-- PURE. Drop items not seen for PRUNE_DAYS days. Returns how many were dropped.
+function Auction.Prune(house, now)
+    local cutoff, dropped = now - Auction.PRUNE_DAYS * DAY, 0
+    for id, s in pairs(house.items or {}) do
+        local e = Auction.Decode(s)
+        if not e or (e.at or 0) < cutoff then
+            house.items[id] = nil
+            dropped = dropped + 1
+        end
+    end
+    return dropped
+end
+
+-- PURE. A short age: "5 min", "3 h", "2 days".
+function Auction.AgeText(seconds)
+    seconds = math.max(0, seconds or 0)
+    if seconds < 3600 then return (L.AGE_MIN):format(math.max(1, math.floor(seconds / 60))) end
+    if seconds < 2 * DAY then return (L.AGE_HOURS):format(math.floor(seconds / 3600)) end
+    return (L.AGE_DAYS):format(math.floor(seconds / DAY))
+end
+
+---------------------------------------------------------------------------
+-- In game
+---------------------------------------------------------------------------
+
+local function enabled() return ns.db and ns.db.settings.prices == true end
+function Auction.Enabled() return enabled() end
+
+local ahOpen = false
+local here = nil -- { key, side, npc, how } for the open auction house
+local scan = nil
+local button = nil
+
+local function now() return Compat.Call("GetServerTime") or time() end
+
+local function houseRecord(key)
+    ns.db.prices[key] = ns.db.prices[key] or { items = {} }
+    local h = ns.db.prices[key]
+    h.id = Auction.HouseID(key)
+    return h
+end
+
+local function npcID()
+    local guid = Compat.Call("UnitGUID", "npc")
+    if not guid or Compat.IsSecret(guid) then return nil end
+    local kind, id = guid:match("^(%a+)%-%d+%-%d+%-%d+%-%d+%-(%d+)")
+    if kind == "Creature" then return tonumber(id) end
+end
+
+local function sideName(side)
+    if side == "faction" then return Compat.Call("UnitFactionGroup", "player") end
+    return side
+end
+
+local function setTabText(text)
+    button:SetText(text)
+    if PanelTemplates_TabResize then PanelTemplates_TabResize(button, 20, nil, 70) end -- as the AH's tabs
+end
+
+-- While scanning the tab glows: a layer of its own (the tab's hover highlight art when it has one,
+-- else the classic tab highlight), pulsing.
+local function setGlow(on)
+    if on and not button.glow then
+        local glow = button:CreateTexture(nil, "OVERLAY")
+        local hl = button:GetHighlightTexture()
+        local atlas = hl and hl.GetAtlas and hl:GetAtlas()
+        local file = hl and hl:GetTexture()
+        if atlas then
+            glow:SetAtlas(atlas)
+        else
+            glow:SetTexture(file or "Interface\\PaperDollInfoFrame\\UI-Character-Tab-RealHighlight")
+        end
+        glow:SetBlendMode("ADD")
+        glow:SetPoint("TOPLEFT", 3, 5)
+        glow:SetPoint("BOTTOMRIGHT", -3, 0)
+        glow:Hide()
+        local g = glow:CreateAnimationGroup()
+        g:SetLooping("BOUNCE")
+        local a = g:CreateAnimation("Alpha")
+        a:SetFromAlpha(1)
+        a:SetToAlpha(0.2)
+        a:SetDuration(0.6)
+        button.glow, button.pulse = glow, g
+    end
+    if not button.glow then return end
+    if on then
+        button.glow:Show()
+        if not button.pulse:IsPlaying() then button.pulse:Play() end
+    else
+        button.pulse:Stop()
+        button.glow:Hide()
+    end
+end
+
+local function updateButton()
+    if not button then return end
+    button:SetShown(enabled() and ahOpen)
+    setGlow(scan ~= nil)
+    if scan then
+        setTabText((L.AH_SCANNING):format(scan.pages))
+    elseif not here then
+        setTabText(L.AH_CHECKING)
+    else
+        setTabText(L.AH_SCAN)
+    end
+end
+
+-- The side of the open house, then what follows (auto-scan).
+local function decided(side, npc, how)
+    local key = Auction.HouseKey(ns.char and ns.char.playType, sideName(side))
+    if not key then return end
+    here = { key = key, side = sideName(side), npc = npc, how = how }
+    if npc then ns.db.auctionNpcs[npc] = side end
+    ns.Debug("auction house:", key, "id", tostring(Auction.HouseID(key)), "by", how, "npc", tostring(npc))
+    updateButton()
+    local s = ns.db.settings
+    if s.autoScan then
+        local h = ns.db.prices[key]
+        local age = now() - (h and h.lastScan or 0)
+        if age >= (s.autoScanHours or 6) * 3600 then
+            C_Timer.After(1, function() if ahOpen and not scan then Auction.Scan() end end)
+        end
+    end
+end
+
+local function detect(npc, try)
+    if not ahOpen then return end
+    local deposit = Compat.Call("C_AuctionHouse.CalculateCommodityDeposit", Auction.DEPOSIT_ITEM, 1, Auction.DEPOSIT_QTY)
+    local side = Auction.SideFromDeposit(deposit, ns.SellPrice and ns.SellPrice[Auction.DEPOSIT_ITEM], Auction.DEPOSIT_QTY)
+    if side then return decided(side, npc, "deposit") end
+    if try < 5 then
+        C_Timer.After(2, function() detect(npc, try + 1) end)
+        return
+    end
+    local known = npc and (ns.db.auctionNpcs[npc] or Auction.NPCS[npc])
+    if known then return decided(known, npc, "auctioneer") end
+    local sub = Compat.Call("GetSubZoneText")
+    if sub and Auction.BLACKWATER_ZONES[sub] then return decided("Blackwater", npc, "zone") end
+    if sub and sub ~= "" then return decided("faction", npc, "zone") end
+    ns.Print(L.AH_UNKNOWN_HOUSE)
+end
+
+---------------------------------------------------------------------------
+-- The scan
+---------------------------------------------------------------------------
+
+local sending = false -- our own SendBrowseQuery (any other one stops the scan)
+
+-- discard: the browse list no longer holds the scan's results (your own search replaced them).
+local function finish(note, discard)
+    local s = scan
+    if not s then return end
+    s.finishing = true
+    local ok, results = pcall(C_AuctionHouse.GetBrowseResults)
+    if discard or not ok or type(results) ~= "table" then results = {} end
+    local items, i = {}, 1
+    local function step()
+        local last = math.min(#results, i + Auction.BATCH - 1)
+        for k = i, last do
+            local r = results[k]
+            local id = r and r.itemKey and r.itemKey.itemID
+            if id and not Compat.IsSecret(id) and not Compat.IsSecret(r.minPrice) then
+                Auction.AddResult(items, id, r.minPrice, r.totalQuantity)
+            end
+        end
+        i = last + 1
+        if i <= #results then return C_Timer.After(0, step) end
+        local t = now()
+        local n = 0
+        if s.key and #results > 0 then n = Auction.Record(houseRecord(s.key), items, t) end
+        local secs = (GetTime() - s.t0)
+        scan = nil
+        updateButton()
+        if note == "done" then
+            ns.Print((L.AH_SCAN_DONE):format(n, secs))
+        else
+            ns.Print((L.AH_SCAN_STOPPED):format(note, n))
+        end
+        ns.Debug("auction scan", note, "pages", s.pages, "results", #results, "items", n, "s", secs)
+        ns.Fire("PRICES_UPDATED", s.key)
+    end
+    step()
+end
+
+local function nextPage()
+    local s = scan
+    if not s or s.finishing then return end
+    if Compat.Call("C_AuctionHouse.HasFullBrowseResults") then return finish("done") end
+    if Compat.Call("C_AuctionHouse.IsThrottledMessageSystemReady") then
+        s.waiting = false
+        Compat.Call("C_AuctionHouse.RequestMoreBrowseResults")
+    else
+        s.waiting = true -- AUCTION_HOUSE_THROTTLED_SYSTEM_READY asks again
+    end
+end
+
+local function watch(s)
+    C_Timer.After(1, function()
+        if scan ~= s or s.finishing then return end
+        if GetTime() - s.lastAt >= Auction.STALL then return finish(L.AH_STOP_STALL) end
+        watch(s)
+    end)
+end
+
+function Auction.Scan()
+    if not enabled() then return ns.Print(L.PRICES_OFF) end
+    if not ahOpen then return ns.Print(L.AH_OPEN_FIRST) end
+    if scan then return end
+    if not here then return ns.Print(L.AH_CHECKING) end
+    scan = { key = here.key, t0 = GetTime(), lastAt = GetTime(), pages = 0 }
+    sending = true
+    local ok = pcall(C_AuctionHouse.SendBrowseQuery, { searchString = "", sorts = {}, filters = {}, itemClassFilters = {} })
+    sending = false
+    if not ok then
+        scan = nil
+        updateButton()
+        return ns.Print(L.AH_SCAN_FAILED)
+    end
+    ns.Print(L.AH_SCAN_START)
+    updateButton()
+    watch(scan)
+end
+
+local function onPage()
+    local s = scan
+    if not s or s.finishing then return end
+    s.pages = s.pages + 1
+    s.lastAt = GetTime()
+    updateButton()
+    nextPage()
+end
+
+-- The Scan button is a tab like the AH's own (Buy, Sell, Auctions), always unselected, placed after
+-- the last tab shown (other addons', e.g. Auctionator's, too), again on every show, because other
+-- addons add their tabs late.
+local function num(v) -- a position, or nil when missing or secret (protected frames give secret values)
+    if v == nil or Compat.IsSecret(v) then return nil end
+    return v
+end
+
+local function placeButton()
+    local ah = _G.AuctionHouseFrame
+    if not (button and ah) then return end
+    local bottom, left, rightEdge = num(ah:GetBottom()), num(ah:GetLeft()), num(ah:GetRight())
+    if not (bottom and left and rightEdge) then return end
+    -- The rightmost tab-sized frame in the tab row (its middle between the AH's bottom edge and 40
+    -- below it), among the AH's frames and theirs, down a few levels: other addons' tabs (Auctionator)
+    -- may sit inside a frame of their own. Only the AH's frames: the game's protected frames elsewhere
+    -- give secret positions.
+    local last, right = nil, nil
+    local function visit(frame, depth)
+        for _, f in ipairs({ frame:GetChildren() }) do
+            if f ~= button and f:IsVisible() then
+                local fb, ft, fr, fl = num(f:GetBottom()), num(f:GetTop()), num(f:GetRight()), num(f:GetLeft())
+                if fb and ft and fr and fl and ft - fb >= 20 and ft - fb <= 45 and fr - fl < 250 then
+                    local mid = (fb + ft) / 2
+                    if mid < bottom and mid > bottom - 40 and fr > left and fr < rightEdge + 50
+                        and (not right or fr > right) then
+                        last, right = f, fr
+                    end
+                end
+                if depth < 3 then visit(f, depth + 1) end
+            end
+        end
+    end
+    visit(ah, 1)
+    button:ClearAllPoints()
+    if last then
+        -- the same gap as between the AH's own Sell and Auctions tabs
+        local gap = 6
+        local sell, auctions = ah.SellTab, ah.AuctionsTab
+        local sr, al = sell and num(sell:GetRight()), auctions and num(auctions:GetLeft())
+        if sr and al and al - sr > -30 and al - sr < 30 then gap = al - sr end
+        button:SetPoint("LEFT", last, "RIGHT", gap, 0)
+    else
+        button:SetPoint("BOTTOMRIGHT", ah, "BOTTOMRIGHT", -20, -28)
+    end
+    button:SetFrameStrata(last and last:GetFrameStrata() or ah:GetFrameStrata())
+    button:SetFrameLevel((last and last:GetFrameLevel() or ah:GetFrameLevel()) + 1)
+    ns.Debug("scan tab after", last and (last:GetName() or "a frame") or "nothing (right end)")
+end
+
+local function placeButtonSafely()
+    local ok, err = pcall(placeButton)
+    if not ok then ns.Debug("scan tab placing failed:", err) end
+end
+
+local function createButton()
+    local ah = _G.AuctionHouseFrame
+    if button or not ah then return end
+    -- The AH's own tab template (Forever's tab art, whatever it is). Its parent is a holder frame, not
+    -- the AH: the template puts each tab in its parent's Tabs list, and the AH's tab code must never
+    -- count this one. The holder covers the AH, so the tab shows and hides with it.
+    local holder = CreateFrame("Frame", nil, ah)
+    holder:SetAllPoints(ah)
+    button = CreateFrame("Button", "TradebookAuctionScanTab", holder, "AuctionHouseFrameTabTemplate")
+    if PanelTemplates_DeselectTab then PanelTemplates_DeselectTab(button) end -- always the unselected look
+    button:SetScript("OnClick", function()
+        if PlaySound and SOUNDKIT then PlaySound(SOUNDKIT.IG_CHARACTER_INFO_TAB) end
+        if not scan then Auction.Scan() end
+    end)
+    button:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:AddLine(L.AH_SCAN)
+        GameTooltip:AddLine(L.AH_SCAN_TIP, 1, 1, 1, true)
+        local h = here and ns.db.prices[here.key]
+        if h and h.lastScan then
+            GameTooltip:AddLine((L.AH_LAST_SCAN):format(Auction.AgeText(now() - h.lastScan), h.lastCount or 0), 0.8, 0.8, 0.8)
+        end
+        GameTooltip:Show()
+    end)
+    button:SetScript("OnLeave", function() GameTooltip:Hide() end)
+end
+
+---------------------------------------------------------------------------
+-- Lookups and status
+---------------------------------------------------------------------------
+
+-- The house you'd use here and now: the open one, else your faction's on your ruleset.
+function Auction.CurrentKey()
+    if here then return here.key end
+    return Auction.HouseKey(ns.char and ns.char.playType, Compat.Call("UnitFactionGroup", "player"))
+end
+
+-- { min, qty, at, days } for an item at a house (default: the current one), or nil.
+function Auction.Get(itemID, key)
+    key = key or Auction.CurrentKey()
+    local h = key and ns.db and ns.db.prices[key]
+    return h and h.items and Auction.Decode(h.items[itemID]) or nil
+end
+
+function Auction.StatusLines()
+    local lines = {}
+    lines[#lines + 1] = enabled() and L.PRICES_ON_TEXT or L.PRICES_OFF
+    local t = now()
+    for key, h in pairs(ns.db.prices) do
+        lines[#lines + 1] = (L.PRICES_HOUSE_LINE):format(key, h.id and ("#" .. h.id) or "-", ns.util.Count(h.items or {}),
+            h.lastScan and Auction.AgeText(t - h.lastScan) or "-", h.scans or 0)
+    end
+    if here then lines[#lines + 1] = (L.PRICES_HERE):format(here.key, here.how) end
+    return lines
+end
+
+function Auction.ItemLines(itemID)
+    local lines = {}
+    local t = now()
+    for key in pairs(ns.db.prices) do
+        local e = Auction.Get(itemID, key)
+        if e then
+            local days = {}
+            for _, d in ipairs(e.days) do days[#days + 1] = ns.Prices.MoneyText(d[2]) end
+            lines[#lines + 1] = (L.PRICES_ITEM_LINE):format(key, e.min and ns.Prices.MoneyText(e.min) or "-", e.qty or 0,
+                Auction.AgeText(t - (e.at or 0)), #days > 0 and table.concat(days, ", ") or "-")
+        end
+    end
+    if #lines == 0 then lines[1] = L.PRICES_NO_ITEM end
+    return lines
+end
+
+-- /tb prices [on | off | <item link or id>], /tb scan
+function Auction.Command(rest)
+    rest = rest or ""
+    local word = rest:lower():match("^(%S*)")
+    if word == "on" or word == "off" then
+        ns.db.settings.prices = word == "on"
+        updateButton()
+        return ns.Print(word == "on" and L.PRICES_ON_TEXT or L.PRICES_OFF)
+    end
+    if word == "tab" then -- where the Scan tab is (debugging its placement)
+        if not button then return ns.Print("Scan tab: not made" .. (_G.AuctionHouseFrame and "" or " (no AH window yet)")) end
+        local function n(v) return v == nil and "nil" or Compat.IsSecret(v) and "secret" or tostring(math.floor(v + 0.5)) end
+        local p1, rel, p2, x, y = button:GetPoint(1)
+        ns.Print(("Scan tab: shown %s visible %s alpha %s size %sx%s at L%s B%s, strata %s level %s, text %q"):format(
+            tostring(button:IsShown()), tostring(button:IsVisible()), tostring(button:GetAlpha()), n(button:GetWidth()),
+            n(button:GetHeight()), n(button:GetLeft()), n(button:GetBottom()), tostring(button:GetFrameStrata()),
+            tostring(button:GetFrameLevel()), tostring(button:GetText())))
+        ns.Print(("  anchored %s to %s %s %s,%s; parent visible %s; AH L%s B%s R%s"):format(tostring(p1),
+            rel and (rel:GetName() or "a frame") or "nil", tostring(p2), tostring(x), tostring(y),
+            tostring(button:GetParent() and button:GetParent():IsVisible()), n(_G.AuctionHouseFrame:GetLeft()),
+            n(_G.AuctionHouseFrame:GetBottom()), n(_G.AuctionHouseFrame:GetRight())))
+        return
+    end
+    local id = tonumber(rest:match("item:(%d+)") or rest:match("^%s*(%d+)%s*$"))
+    if id then
+        for _, line in ipairs(Auction.ItemLines(id)) do ns.Print(line) end
+        return
+    end
+    for _, line in ipairs(Auction.StatusLines()) do ns.Print(line) end
+end
+
+function Auction.Start()
+    local t = now()
+    for _, h in pairs(ns.db.prices) do Auction.Prune(h, t) end
+    ns.On("AUCTION_HOUSE_SHOW", function()
+        ahOpen = true
+        here = nil
+        if not enabled() then return end
+        -- The AH window (Blizzard_AuctionHouseUI) loads on the first AUCTION_HOUSE_SHOW, possibly after
+        -- this handler runs: wait for it (a few tries), then add the tab.
+        local function addTab(try)
+            if not ahOpen then return end
+            if not _G.AuctionHouseFrame then
+                if try < 20 then C_Timer.After(0.1, function() addTab(try + 1) end) end
+                return
+            end
+            local ok, err = pcall(createButton)
+            if not ok then ns.Print("couldn't add the Scan tab (" .. tostring(err) .. "). /tb scan still works.") end
+            updateButton()
+            placeButtonSafely()
+            C_Timer.After(0.5, placeButtonSafely) -- after other addons' tabs
+        end
+        addTab(1)
+        Compat.Call("C_Item.RequestLoadItemDataByID", Auction.DEPOSIT_ITEM)
+        detect(npcID(), 1)
+    end)
+    ns.On("AUCTION_HOUSE_CLOSED", function()
+        ahOpen = false
+        if scan and not scan.finishing then finish(L.AH_STOP_CLOSED) end
+        here = nil
+        updateButton()
+    end)
+    ns.On("AUCTION_HOUSE_BROWSE_RESULTS_UPDATED", onPage)
+    ns.On("AUCTION_HOUSE_BROWSE_RESULTS_ADDED", onPage)
+    ns.On("AUCTION_HOUSE_THROTTLED_SYSTEM_READY", function()
+        if scan and scan.waiting then nextPage() end
+    end)
+    if C_AuctionHouse and C_AuctionHouse.SendBrowseQuery then
+        hooksecurefunc(C_AuctionHouse, "SendBrowseQuery", function()
+            if scan and not sending and not scan.finishing then finish(L.AH_STOP_SEARCH, true) end
+        end)
+    end
+end

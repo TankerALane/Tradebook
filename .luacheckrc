@@ -45,7 +45,7 @@ read_globals = {
     "GetRealmName", "GetServerTime", "GetTime", "GetTimePreciseSec", "debugprofilestop", "HIGHLIGHT_FONT_COLOR", "RED_FONT_COLOR", "PROFESSIONS_REQUIRED_TOOLS", "PROFESSIONS_REQUIREMENT_TABLE", "PROFESSIONS_REQUIREMENT_TOOL", "HideUIPanel", "ITEM_QUALITY_COLORS",
     "InCombatLockdown", "UnitExists", "UnitName", "issecretvalue", "SetRaidTarget", "IsModifiedClick", "IsShiftKeyDown", "IsAltKeyDown", "IsControlKeyDown", "GetMouseButtonClicked", "HandleModifiedItemClick", "SendMail", "ItemLocation", "C_AuctionHouse", "ATTACHMENTS_MAX_SEND", "ATTACHMENTS_MAX_RECEIVE", "LEVEL", "LibStub", "MenuUtil", "NO",
     "NUM_BAG_SLOTS", "NUM_TOTAL_EQUIPPED_BAG_SLOTS", "OTHER", "PanelTemplates_SetNumTabs", "PanelTemplates_SetTab",
-    "PanelTemplates_TabResize", "PlaySound", "ProfessionsFrame", "ScrollBoxConstants", "ScrollUtil", "Settings",
+    "PanelTemplates_TabResize", "PanelTemplates_DeselectTab", "PlaySound", "ProfessionsFrame", "ScrollBoxConstants", "ScrollUtil", "Settings",
     "SettingsPanel", "ShowProfessionsFrame", "SOUNDKIT", "StaticPopup_Show", "StaticPopup_Hide", "StaticPopup_FindVisible", "UIParent", "UnitClass",
     "UnitFactionGroup", "UnitFullName", "UnitGUID", "UnitLevel", "UnitRace", "YES", "date", "issecretvalue",
     "tinsert", "unpack", "UpdateUIPanelPositions", "hooksecurefunc", "Professions", "CreateVector2D", "UiMapPoint", "Screenshot", "time",

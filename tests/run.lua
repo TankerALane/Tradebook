@@ -34,6 +34,7 @@ local PURE_FILES = {
     "Tradebook/Data/Disenchant.lua",
     "Tradebook/Data/CommunityDisenchants.lua",
     "Tradebook/Core/Prices.lua",
+    "Tradebook/Core/Auction.lua",
     "Tradebook/Core/Disenchant.lua",
     "Tradebook/Core/Trainers.lua",
     "Tradebook/Core/Merchants.lua",
@@ -1599,6 +1600,67 @@ test("dev: heard notifications say what came in, marking new NPCs", function()
     eq(info.vendors[3005].map, 1456)
     eq(info.disenchants, 1)
     eq(info.deBands[4].n, 1)
+end)
+
+test("auction: house keys, the side from the deposit, and Blackwater auctioneers", function()
+    local A = loadAddon().Auction
+    eq(A.HouseKey("normal", "Horde"), "normal:Horde")
+    eq(A.HouseID("normal:Horde"), 114)
+    eq(A.HouseID("normal:Alliance"), 111)
+    eq(A.HouseID("normal:Blackwater"), 117)
+    eq(A.HouseID("pvp:Horde"), nil) -- not confirmed yet
+    eq(A.HouseKey(nil, "Horde"), nil)
+    -- Measured 2026-12-08, 20 Linen Cloth (sell 13): 13 at the faction houses, 65 at Blackwater.
+    eq(A.SideFromDeposit(13, 13, 20), "faction")
+    eq(A.SideFromDeposit(65, 13, 20), "Blackwater")
+    eq(A.SideFromDeposit(-1, 13, 20), nil) -- item not loaded yet
+    eq(A.SideFromDeposit(nil, 13, 20), nil)
+    eq(A.SideFromDeposit(30, 13, 20), nil) -- neither
+    eq(A.NPCS[15681], "Blackwater")
+end)
+
+test("auction: results per item, the stored string, daily lows and pruning", function()
+    local A = loadAddon().Auction
+    local items = {}
+    A.AddResult(items, 2589, 50, 100)
+    A.AddResult(items, 2589, 40, 20) -- another item key of the same item: lowest, summed
+    A.AddResult(items, 4306, nil, 5) -- no buyout: quantity only
+    A.AddResult(items, "x", 1, 1)
+    eq(items[2589].min, 40)
+    eq(items[2589].qty, 120)
+    eq(items[4306].min, nil)
+    eq(items[4306].qty, 5)
+    -- Big prices survive (past 2^31; %d overflowed in game).
+    local big = A.Decode(A.Encode({ min = 11999999999880, qty = 1, at = NOW }))
+    eq(big.min, 11999999999880)
+    eq(A.Decode("junk"), nil)
+    eq(A.Decode(A.Encode({ qty = 5, at = NOW })).min, nil) -- no price stays no price
+
+    local house = {}
+    eq(A.Record(house, { [2589] = { min = 50, qty = 10 } }, NOW), 1)
+    A.Record(house, { [2589] = { min = 45, qty = 12 } }, NOW + 3600) -- same day: the low drops
+    local e = A.Decode(house.items[2589])
+    eq(e.min, 45)
+    eq(e.qty, 12)
+    eq(e.at, NOW + 3600)
+    eq(#e.days, 1)
+    eq(e.days[1][2], 45)
+    A.Record(house, { [2589] = { min = 60, qty = 3 } }, NOW + DAY) -- next day: a new point, newest first
+    e = A.Decode(house.items[2589])
+    eq(#e.days, 2)
+    eq(e.days[1][2], 60)
+    eq(e.days[2][2], 45)
+    A.Record(house, { [2589] = { min = 70, qty = 3 } }, NOW + 8 * DAY) -- older than 7 days: dropped
+    e = A.Decode(house.items[2589])
+    eq(#e.days, 1)
+    eq(e.days[1][2], 70)
+    eq(house.scans, 4)
+    eq(house.lastCount, 1)
+    -- Not seen for 14 days: pruned; seen lately: kept.
+    house.items[4306] = A.Encode({ min = 5, qty = 1, at = NOW })
+    eq(A.Prune(house, NOW + 15 * DAY), 1)
+    eq(house.items[4306], nil)
+    eq(house.items[2589] ~= nil, true)
 end)
 
 test("dev: AH probe tallies the lowest unit buyout and quantity per item", function()
