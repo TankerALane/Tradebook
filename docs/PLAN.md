@@ -75,15 +75,38 @@ Then `tools/probe-api` reports (status codes and counts only, never secrets) int
 - do whispers reach "Name-Surname" (bare names failed in 2026-11)?
 - are custom channels split by faction (affects Blackwater sharing)?
 
+**Results (2026-12-08):** API check passed; `known_recipes` present; the AH API exists. `ReplicateItems` works but
+has a cooldown (~14–20 min, shared by the account) and rows are mostly empty until items load. A **browse scan**
+(empty search, page by page, waiting for the throttle) reads the whole AH in ~45 s with no cooldown: it becomes the
+main scan. Normal ruleset = houses 111/114/117 (Alliance/Horde/Blackwater), confirmed in game; other rulesets
+unknown. Blackwater deposit is 5× the faction houses' (65/260/780 vs 13/52/156 copper for 20 Linen Cloth).
+Details: `docs/research/ah_ingame.md`. **Phase 1 is done.**
+
+**Sharing checks (2026-12-08, `/tbdev nettest`, two accounts on two PCs):** same faction, addon whispers and the
+channel work both ways. The game writes the sender as **"Name Surname" (a space, no dash)**, and whispering to
+exactly that string works; that is why bare names failed in 2026-11. **Across factions nothing gets through:** the
+channel is split by faction (each side got only its own echo) and whispers fail. So prices (Blackwater included)
+are shared within one faction only; each faction's players fill in their own Blackwater prices.
+
 **If a check fails, stop and decide together.** Examples: if there's no AH API, the server phase changes; if `ReplicateItems` fails, the scanner uses targeted searches only; if whispers fail, catch-up goes over the channel at a lower rate.
 
 ## 5. Phase 2: addon, Tradebook v2.0.0
 
 Each item is confirmed with the maintainer before it starts. No beta tags: the work stays on `main` unreleased (or behind a setting that is off) until the whole of 2.0 is tested.
 
-1. **House detection** (`Core/Auction.lua`): the auctioneer NPC id from the probe, with the zone as a backup → (ruleset from `C_GameRules`, faction or Blackwater).
-2. **Scanner:** full scan on AH open when `ReplicateItems` is off cooldown, read in batches across frames. Otherwise targeted searches for the reagents and craftables the player cares about. It never fights Auctionator for the cooldown. Setting: scanner off.
-3. **Price store** (`TradebookDB.prices[house]`): latest `min`/`market` (cheapest 15% of quantity, same math as the server, shared test vectors)/`qty`/time/source, plus 7 daily points per item. Pruned on login. Migration vN keeps all existing data. The SavedVariables size is reported after a week of use.
+1. **House detection** (`Core/Auction.lua`): house = (ruleset, side), side = the player's faction or Blackwater
+   (auctioneer NPC id from the probe, zone as backup). A small table maps it to the API house id where confirmed
+   (Normal: 111/114/117); unknown rulesets still work locally and are keyed by (ruleset, side) until confirmed.
+2. **Scanner: browse scan.** A "Scan" button on the AH frame (and `/tb scan`): empty browse search, then the next
+   page each time the throttle says ready, results read in batches across frames, ~45 s for the whole AH; progress
+   shown, stops cleanly if the AH closes. No cooldown, so no auto-scan fight with other addons. Optional extras:
+   reading the results of another addon's browse or `ReplicateItems` scan passively (no extra queries), and an
+   opt-in `ReplicateItems` scan that only runs off cooldown. Setting: scanner off.
+3. **Price store** (`TradebookDB.prices[house]`): per item the latest lowest unit buyout, total quantity, time and
+   source, plus 7 daily points (daily low). In game "price" means **lowest buyout**: the browse scan gives the
+   lowest price and total quantity per item, not every listing, so the cheapest-15% average is computed only on the
+   server from full API dumps and labelled differently on the site. Pruned on login. Migration vN keeps all
+   existing data. The SavedVariables size is reported after a week of use.
 4. **Price source order** in `Core/Prices.lua`: own scan → shared scan → Auctionator → Auctioneer → "No price yet". Source and age are always labelled. Fallback prices are display only.
 5. **Tooltips:** Tradebook's own lines only (house price, age, 7-day arrow; Shift adds Blackwater/other house and Blackwater net after the 15% cut), plus the "History: tradebook.cc/i/<id>" hint. Each line has a setting.
 6. **Price sharing** (`Net.lua`, new message type, low priority):

@@ -2,6 +2,15 @@
 
 Plan: `docs/PLAN.md`. Newest at the top.
 
+## 2026-12-08
+- Second-player checks (`/tbdev nettest`, dev addon; second account on another PC): same faction, whispers and
+  the channel work both ways. Sender names arrive as "Name Surname" (space) and whispering that string works.
+  Horde and Alliance can't hear each other: the channel is split by faction, whispers fail.
+- Blackwater deposit (Booty Bay): 65/260/780 copper for 20 Linen Cloth, 5× the faction houses' 13/52/156.
+  **Phase 1 done.**
+- The dev addon only collects passed-along reports on an account where it already had saved data
+  (`/tbdev collector on|off`), so a test account doesn't take the main account's reports.
+
 ## 2026-12-07
 - Step 0 review done; answers to 7 design questions recorded in PLAN.md section 2.
 - PLAN.md approved. Release decision: no betas, one v2.0.0 when everything is tested.

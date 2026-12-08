@@ -1622,6 +1622,30 @@ test("dev: AH probe tallies the lowest unit buyout and quantity per item", funct
     eq(D.AhRuleset(nil, nil), "unknown")
 end)
 
+test("dev: net test pings pack and parse", function()
+    SlashCmdList = SlashCmdList or {}
+    assert(loadfile("dev/TradebookDev/Dev.lua"))()
+    assert(loadfile("dev/TradebookDev/AhProbe.lua"))()
+    assert(loadfile("dev/TradebookDev/NetTest.lua"))()
+    local D = TradebookDev
+    local ping = { session = "a1b2", kind = "C", n = 3, faction = "Horde", ruleset = "Normal" }
+    eq(D.NetTestPack(ping), "a1b2~C~3~Horde~Normal")
+    local back = D.NetTestParse("a1b2~C~3~Horde~Normal")
+    eq(back.kind, "C")
+    eq(back.n, 3)
+    eq(back.faction, "Horde")
+    local reply = { session = "ffff", kind = "R", n = 3, faction = "Alliance", ruleset = "Normal",
+        toSession = "a1b2", toKind = "C" }
+    local r = D.NetTestParse(D.NetTestPack(reply))
+    eq(r.toSession, "a1b2")
+    eq(r.toKind, "C")
+    eq(D.NetTestParse("a1b2~R~3~Horde~Normal"), nil) -- a reply must name the ping
+    eq(D.NetTestParse("a1b2~C~3~Horde~Normal~x"), nil)
+    eq(D.NetTestParse("hello"), nil)
+    eq(D.NetTestParse(nil), nil)
+    eq(#D.NetTestLines({ log = {} }), 1)
+end)
+
 test("dev: counts what came in since the last import", function()
     SlashCmdList = SlashCmdList or {}
     assert(loadfile("dev/TradebookDev/Dev.lua"))()

@@ -10,4 +10,5 @@ LastImport.lua
 Dev.lua
 RateTest.lua
 AhProbe.lua
+NetTest.lua
 Minimap.lua

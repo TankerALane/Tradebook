@@ -37,8 +37,8 @@ From the dev addon's AH probe (`/tbdev ah`, dev/TradebookDev/AhProbe.lua). Newes
 - **Auctioneers:** Thunder Bluff: Stampi 8674 (map 1456, 40.3, 52.1), Gullem 8722 (39.1, 50.5). Stormwind:
   Jaxon 15659 (map 1453, 61.1, 70.7). Booty Bay (Blackwater): Auctioneer O'reely 15681 (map 1434, 26.6, 76.4).
 - **Deposit** for 20 Linen Cloth (12/24/48 h): 13/52/156 at the Horde and Alliance houses. The first call
-  returned nothing (item not cached yet). Blackwater: not recorded yet (the Booty Bay visit hit the same
-  uncached-item case); retry on the next visit.
+  returned nothing (item not cached yet). Blackwater (Booty Bay, 2026-12-08, after the probe
+  learned to load the item and retry): **65/260/780, exactly 5× the faction houses**, as in classic (25% vs 5%).
 
 ## House map (2026-12-07)
 

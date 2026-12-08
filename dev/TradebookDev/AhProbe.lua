@@ -116,6 +116,9 @@ local function rule(name)
     return call("C_GameRules.IsGameRuleActive", enum)
 end
 
+-- The player's ruleset ("Normal", "PvP", "RP", "RP-PvP"; NetTest.lua uses it too).
+function Dev.CurrentRuleset() return Dev.AhRuleset(rule("PvPRuleset"), rule("RPRuleset")) end
+
 local function npcOf(unit)
     local guid = UnitGUID(unit)
     if not guid or secret(guid) then return nil end
@@ -131,7 +134,7 @@ local function noteVisit()
     local name = UnitName("npc")
     if name and not secret(name) then v.name = name end
     v.faction = UnitFactionGroup("player")
-    v.ruleset = Dev.AhRuleset(rule("PvPRuleset"), rule("RPRuleset"))
+    v.ruleset = Dev.CurrentRuleset()
     local map = call("C_Map.GetBestMapForUnit", "player")
     if map then
         v.map = map
@@ -145,10 +148,26 @@ local function noteVisit()
             if world then v.wx, v.wy = math.floor(world.x + 0.5), math.floor(world.y + 0.5) end
         end
     end
+    -- The deposit needs the item's data loaded: the first call on a fresh login gave nothing, so ask
+    -- the game to load it and try again a few times (the record is updated in place).
+    call("C_Item.RequestLoadItemDataByID", DEPOSIT_ITEM)
     v.deposit = {}
-    for duration = 1, 3 do
-        v.deposit[duration] = call("C_AuctionHouse.CalculateCommodityDeposit", DEPOSIT_ITEM, duration, DEPOSIT_QTY) or -1
+    local function deposit(try)
+        local missing = false
+        for duration = 1, 3 do
+            local d = call("C_AuctionHouse.CalculateCommodityDeposit", DEPOSIT_ITEM, duration, DEPOSIT_QTY)
+            v.deposit[duration] = d or -1
+            if not d or d < 0 then missing = true end
+        end
+        if not missing then
+            say(("deposit for 20 Linen Cloth (12/24/48 h): %s/%s/%s copper."):format(v.deposit[1], v.deposit[2], v.deposit[3]))
+        elseif try < 5 then
+            C_Timer.After(2, function() if ahOpen then deposit(try + 1) end end)
+        else
+            say("deposit: the game gave nothing after 5 tries. Close and reopen the auction house to try again.")
+        end
     end
+    deposit(1)
     v.apis = {}
     for _, path in ipairs(APIS) do v.apis[path] = type(get(path)) == "function" end
     v.auctionator = get("Auctionator.API.v1") ~= nil

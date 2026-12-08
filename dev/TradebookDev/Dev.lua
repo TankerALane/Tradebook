@@ -1353,10 +1353,15 @@ end
 function Dev.Attach(tradebookNS)
     ns = tradebookNS
     ns.Listen("NET_HEARD", onHeard)
-    -- You collect: other players pass along what they heard until you have received it.
-    if ns.Net and ns.Net.SetCollector then ns.Net.SetCollector(true) end
-    -- Entries from before the last import are already in the data: drop them.
+    -- You collect: other players pass along what they heard until you have received it. Only the
+    -- maintainer's own account: on an account where this addon is new (no TradebookDevDB yet, e.g. a
+    -- second PC for /tbdev nettest) collecting starts off, so passed-along reports still reach the
+    -- main account. /tbdev collector on|off changes it.
+    local fresh = TradebookDevDB == nil
     local d, cutoff = db(), lastImport()
+    if d.collector == nil then d.collector = not fresh end
+    if ns.Net and ns.Net.SetCollector then ns.Net.SetCollector(d.collector) end
+    -- Entries from before the last import are already in the data: drop them.
     if d.heardLog and cutoff > 0 then
         local keep = {}
         for _, e in ipairs(d.heardLog) do if (e.at or 0) > cutoff then keep[#keep + 1] = e end end
@@ -1465,6 +1470,20 @@ SlashCmdList.TRADEBOOKDEV = function(msg)
     local lower = (msg or ""):lower()
     if lower:match("^%s*ratetest") then
         Dev.RateTest(lower:match("^%s*ratetest%s*(.-)%s*$"))
+        return
+    end
+    if lower:match("^%s*collector") then
+        local want = lower:match("^%s*collector%s+(%a+)")
+        local d = db()
+        if want == "on" or want == "off" then
+            d.collector = want == "on"
+            if ns and ns.Net and ns.Net.SetCollector then ns.Net.SetCollector(d.collector) end
+        end
+        say("Collecting passed-along reports: " .. (d.collector and "on" or "off") .. " on this account (/reload to apply fully).")
+        return
+    end
+    if lower:match("^%s*nettest") then
+        Dev.NetTest((msg or ""):match("^%s*%a+%s*(.-)%s*$")) -- keeps the case (player names)
         return
     end
     if lower:match("^%s*ah%f[%A]") then

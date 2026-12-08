@@ -53,8 +53,10 @@
 -- All parts of one text go on one lane. Your own scans and control messages go on lane 1 (older
 -- copies hear them); passed-along reports and catch-ups go on any lane whose queue is empty, up
 -- to the lanes the receiver listens on (HELLO~<lanes>, SYNC~<lanes>; none given = 1).
--- Dungeons tested 2026-11-14 (/tb net test: paused inside, all sent after). Not yet tested: a second
--- player actually hearing the messages.
+-- Dungeons tested 2026-11-14 (/tb net test: paused inside, all sent after).
+-- Two players tested 2026-12-08 (dev /tbdev nettest): same faction, channel and whispers work both ways;
+-- CHAT_MSG_ADDON gives the sender as "Name Surname" (a space) and whispering that string works. Horde and
+-- Alliance don't hear each other: the channel is split by faction, so is everything shared here.
 --
 -- Wire format: one share text, its line breaks turned into "^", cut into messages of
 --   <msgID>~<part>~<parts>~<payload>
