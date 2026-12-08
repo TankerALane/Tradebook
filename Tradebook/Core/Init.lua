@@ -44,6 +44,7 @@ local function onLogin()
     ns.Merchants.Start()
     ns.Net.Start()
     ns.Auction.Start()
+    ns.PriceShare.Start()
     -- The maintainer's dev addon (dev/TradebookDev, never packaged), if installed.
     local dev = _G.TradebookDev
     if type(dev) == "table" and type(dev.Attach) == "function" then pcall(dev.Attach, ns) end

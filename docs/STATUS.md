@@ -18,7 +18,12 @@ Plan: `docs/PLAN.md`. Newest at the top.
 - Items 4-5 built: `Prices.Get` picks your scan, then Auctionator (labelled "your scan, 3 h"); price features
   work without Auctionator when prices are on. Tooltip lines (your house, then the other houses: no Shift, it clashes with Auctionator's stack totals; no "net"
   line (the per-house cut belongs in the profit math: to do); trend vs earlier daily lows). Auctioneer left out (not known to exist for Forever's AH). The
-  tradebook.cc history hint waits for the site. **Waiting for the in-game test.**
+  tradebook.cc history hint waits for the site. Tested in game; committed (b30b3f0).
+- Profit cut per house (Prices.Cut: 15% at an open Blackwater AH, else 5%).
+- Item 6 step 1 built: `Core/PriceShare.lua` (claim, changed items, profession first, base-36 messages on idle
+  lanes, checks, `TradebookDB.sharedPrices`, "shared scan" in the source order and tooltips, `/tb prices sim`).
+  Step 2 (catch-up by whisper, parts by item ID mod 8) after measuring the whisper rate.
+  **Waiting for the in-game test** (sim alone, then two accounts on one faction).
 - Second-player checks (`/tbdev nettest`, dev addon; second account on another PC): same faction, whispers and
   the channel work both ways. Sender names arrive as "Name Surname" (space) and whispering that string works.
   Horde and Alliance can't hear each other: the channel is split by faction, whispers fail.

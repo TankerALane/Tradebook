@@ -108,9 +108,16 @@ Each item is confirmed with the maintainer before it starts. No beta tags: the w
    server from full API dumps and labelled differently on the site. Pruned on login. Migration vN keeps all
    existing data. The SavedVariables size is reported after a week of use.
 4. **Price source order** in `Core/Prices.lua`: own scan → shared scan → Auctionator → Auctioneer → "No price yet". Source and age are always labelled. Fallback prices are display only.
-   Built: own scan → Auctionator (Auctioneer left out: not known for Forever's AH). To do: profit uses the cut of
-   the house the price is from (5% faction, 15% Blackwater), not always 5%.
+   Built: own scan → Auctionator (Auctioneer left out: not known for Forever's AH). Profit and disenchant
+   value use the cut of the house you'd sell at (Prices.Cut: 15% at an open Blackwater AH, else 5%).
 5. **Tooltips:** Tradebook's own lines only (every house's lowest price, age, trend vs earlier days; Shift over a stack = stack totals; no "net" line), plus the "History: tradebook.cc/i/<id>" hint. Each line has a setting.
+6. **Price sharing** (decided 2026-12-08): share **every item**, profession items (materials, crafted items, recipe
+   scrolls, Trade Goods/Recipe classes) **first**. Each player keeps only the latest shared price per item for the
+   houses they play (local SavedVariables). Catch-up: the asker says how new its data is per house; players with
+   newer data claim **parts (item ID mod 8)**, freshest scan first, one part each, whispering them at once; parts
+   unclaimed after ~10 s go to the first claimer; one player alone sends all. Whisper rate measured first.
+   Own scans keep 7 daily lows for every item (about 9 MB worst case for 12 houses; trim later if needed).
+   Original notes:
 6. **Price sharing** (`Net.lua`, new message type, low priority):
    - after a completed scan only, claim first (5–30 s; the newest scan wins), then changed items only, base-36 packed (~20 per message);
    - login catch-up: request, then exactly one responder (≤3 at once), whispered if the check passes;

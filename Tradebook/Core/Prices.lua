@@ -9,7 +9,7 @@
 --
 -- Where an auction price comes from (Tradebook 2.0, docs/PLAN.md section 5, item 4), first found wins:
 --   1. your own scan (Core/Auction.lua; the house you're at, else your faction's), when auction prices are on;
---   2. (shared scans from other players: item 6, not built yet);
+--   2. other players' shared scans (Core/PriceShare.lua): instead of yours when more than an hour newer;
 --   3. Auctionator.
 -- (Auctioneer was planned as a 4th; it isn't known to exist for Forever's auction house, so it isn't used.)
 -- Prices.Get labels each price with its source and age (Prices.AgeNote shows both).
@@ -89,10 +89,12 @@ end
 Prices.SoldByVendor = soldByVendor
 
 -- PURE. The auction price from the first source that has one (see the top of this file).
--- own: { min, at } from your scan or nil; auctionator: copper or nil, auctionatorDays: its age in days.
--- Returns copper, source ("scan" | "auctionator"), age in seconds (nil when unknown).
-function Prices.PickAuction(own, auctionator, auctionatorDays, now)
-    if own and own.min and own.min > 0 then return own.min, "scan", math.max(0, now - (own.at or now)) end
+-- own / shared: { min, at } from your scan / other players' (Core/PriceShare.lua) or nil: yours unless the
+-- shared one is more than an hour newer (Auction.Pick); auctionator: copper or nil, auctionatorDays: its age
+-- in days. Returns copper, source ("scan" | "shared" | "auctionator"), age in seconds (nil when unknown).
+function Prices.PickAuction(own, shared, auctionator, auctionatorDays, now)
+    local e, isShared = ns.Auction.Pick(own, shared)
+    if e and e.min and e.min > 0 then return e.min, isShared and "shared" or "scan", math.max(0, now - (e.at or now)) end
     if auctionator and auctionator > 0 then
         return auctionator, "auctionator", type(auctionatorDays) == "number" and auctionatorDays * 86400 or nil
     end
@@ -104,12 +106,14 @@ end
 -- vendor sells (QuestieDB or the vendor database), so thread, dyes, vials and spices have a price without a visit.
 function Prices.Get(itemID)
     if not itemID then return {} end
-    local own = ns.Auction and ns.Auction.Enabled() and ns.Auction.Get(itemID) or nil
+    local on = ns.Auction and ns.Auction.Enabled()
+    local own = on and ns.Auction.Get(itemID) or nil
+    local shared = on and ns.PriceShare and ns.PriceShare.Get(itemID, ns.Auction.CurrentKey()) or nil
     local aAuction = api() and call("GetAuctionPriceByItemID", itemID)
     aAuction = type(aAuction) == "number" and aAuction > 0 and aAuction or nil
     local aDays = aAuction and call("GetAuctionAgeByItemID", itemID) or nil
     local now = (GetServerTime and GetServerTime()) or os.time()
-    local auction, source, ageSeconds = Prices.PickAuction(own, aAuction, aDays, now)
+    local auction, source, ageSeconds = Prices.PickAuction(own, shared, aAuction, aDays, now)
     local vendor = api() and call("GetVendorPriceByItemID", itemID)
     vendor = type(vendor) == "number" and vendor > 0 and vendor or nil
     if not vendor then vendor = Prices.GameVendorPrice(itemID, soldByVendor) end
@@ -121,7 +125,8 @@ end
 -- from and how old it is.
 function Prices.AgeNote(p)
     if not (p and p.source) then return "" end
-    local who = p.source == "scan" and L.PRICE_SRC_SCAN or L.PRICE_SRC_AUCTIONATOR
+    local who = p.source == "scan" and L.PRICE_SRC_SCAN or p.source == "shared" and L.PRICE_SRC_SHARED
+        or L.PRICE_SRC_AUCTIONATOR
     if p.ageSeconds and ns.Auction then return ("(%s, %s)"):format(who, ns.Auction.AgeText(p.ageSeconds)) end
     return ("(%s)"):format(who)
 end
@@ -165,11 +170,12 @@ function Prices.CraftCost(materials, lookup)
 end
 
 -- PURE. What the made items sell for at auction and the profit after cost.
--- Auctionator's price is the buyout; the auction house cut (5%) is taken off.
+-- The price is the buyout; the auction house cut is taken off: `cut`, else AH_CUT (the faction
+-- houses' 5%; Blackwater takes 15%: Prices.Cut).
 Prices.AH_CUT = 0.05
-function Prices.Profit(cost, auctionUnit, count)
+function Prices.Profit(cost, auctionUnit, count, cut)
     if not auctionUnit then return nil end
-    local value = math.floor(auctionUnit * (count or 1) * (1 - Prices.AH_CUT) + 0.5)
+    local value = math.floor(auctionUnit * (count or 1) * (1 - (cut or Prices.AH_CUT)) + 0.5)
     return value, value - cost
 end
 
@@ -178,13 +184,13 @@ end
 -- item's vendor sell price) or at auction (mode "auction": the auction price less the cut).
 -- saleUnit: that price for one made item. Returns profit, cost, value; nil when the sale
 -- price or any material price is unknown (a profit from part of the materials would mislead).
-function Prices.ListProfit(materials, made, mode, saleUnit, lookup)
+function Prices.ListProfit(materials, made, mode, saleUnit, lookup, cut)
     if not saleUnit or saleUnit <= 0 or #materials == 0 then return nil end
     local cost, unpriced = Prices.CraftCost(materials, lookup)
     if unpriced > 0 then return nil end
     local value
     if mode == "auction" then
-        value = math.floor(saleUnit * made * (1 - Prices.AH_CUT) + 0.5)
+        value = math.floor(saleUnit * made * (1 - (cut or Prices.AH_CUT)) + 0.5)
     elseif mode == "vendor" or mode == "disenchant" then
         -- disenchant: saleUnit is already the materials' auction value after the cut
         value = math.floor(saleUnit * made + 0.5)
@@ -240,7 +246,14 @@ function Prices.RecipeProfit(r, mode)
     local materials = {}
     for _, m in ipairs(ns.Recipes.Reagents(r)) do materials[#materials + 1] = { itemID = m.itemID, need = m.count } end
     local made = ((r.q1 or 1) + (r.q2 or r.q1 or 1)) / 2
-    return Prices.ListProfit(materials, made, mode, saleUnit, Prices.Get)
+    return Prices.ListProfit(materials, made, mode, saleUnit, Prices.Get, Prices.Cut())
+end
+
+-- The auction house cut where you'd sell: the house whose prices you see (Core/Auction.lua: the
+-- open one, else your faction's): 15% at Blackwater, else 5%.
+function Prices.Cut()
+    if ns.Auction and ns.Auction.Enabled() then return ns.Auction.CutFor(ns.Auction.CurrentKey()) end
+    return Prices.AH_CUT
 end
 
 -- PURE. Split a shopping list { { itemID, missing, ... } } by where to buy each item, at its

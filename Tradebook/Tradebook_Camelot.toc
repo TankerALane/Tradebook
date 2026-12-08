@@ -65,6 +65,7 @@ Core\Merchants.lua
 Core\VendorDB.lua
 Core\Share.lua
 Core\Net.lua
+Core\PriceShare.lua
 Core\Web.lua
 Core\LookUp.lua
 Core\Cooldowns.lua

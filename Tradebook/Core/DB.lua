@@ -56,6 +56,8 @@ DB.DEFAULTS = {
         autoScanHours = 6,
         priceTooltip = true, -- item tooltips: your scanned price at your house (Core/Auction.lua)
         priceTooltipOthers = true, -- ...and the other houses of your ruleset
+        priceShareSend = true, -- share your scans with other Tradebook users (Core/PriceShare.lua)
+        priceShareReceive = true, -- take in theirs
     },
     characters = {},
     trainers = {}, -- [npcID] = what a trainer teaches, read from its window (Core/Trainers.lua)
@@ -65,6 +67,8 @@ DB.DEFAULTS = {
     netSent = {}, -- ["vendor:npcID"] = { seen, at }: your scans already announced
     prices = {}, -- ["<playType>:<side>"] = auction prices per house (Core/Auction.lua)
     auctionNpcs = {}, -- [npcID] = "faction" | "Blackwater": auctioneers seen (Core/Auction.lua)
+    sharedPrices = {}, -- [house] = { items }: other players' latest prices (Core/PriceShare.lua)
+    pricesSent = {}, -- [house][itemID] = what you shared last (Core/PriceShare.lua)
     account = { bank = {} },
     recipes = {},
     categories = {},

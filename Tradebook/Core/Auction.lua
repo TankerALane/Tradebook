@@ -308,6 +308,7 @@ local function finish(note, discard)
         updateButton()
         if note == "done" then
             ns.Print((L.AH_SCAN_DONE):format(n, secs))
+            if n > 0 and ns.PriceShare then ns.PriceShare.AfterScan(s.key, t) end
         else
             ns.Print((L.AH_SCAN_STOPPED):format(note, n))
         end
@@ -465,6 +466,22 @@ function Auction.Get(itemID, key)
     return h and h.items and Auction.Decode(h.items[itemID]) or nil
 end
 
+-- PURE. Your scan or the shared one, whichever to show: yours unless the shared one is more than
+-- PREFER_OWN s newer. Returns the entry and whether it is the shared one.
+Auction.PREFER_OWN = 3600
+function Auction.Pick(own, shared)
+    if own and own.min and not (shared and shared.min and (shared.at or 0) > (own.at or 0) + Auction.PREFER_OWN) then
+        return own, false
+    end
+    if shared and shared.min then return shared, true end
+    return own, false
+end
+
+function Auction.Best(itemID, key)
+    key = key or Auction.CurrentKey()
+    return Auction.Pick(Auction.Get(itemID, key), ns.PriceShare and ns.PriceShare.Get(itemID, key))
+end
+
 function Auction.StatusLines()
     local lines = {}
     lines[#lines + 1] = enabled() and L.PRICES_ON_TEXT or L.PRICES_OFF
@@ -474,6 +491,9 @@ function Auction.StatusLines()
             h.lastScan and Auction.AgeText(t - h.lastScan) or "-", h.scans or 0)
     end
     if here then lines[#lines + 1] = (L.PRICES_HERE):format(here.key, here.how) end
+    if ns.PriceShare then
+        for _, line in ipairs(ns.PriceShare.StatusLines()) do lines[#lines + 1] = line end
+    end
     return lines
 end
 
@@ -498,6 +518,12 @@ end
 ---------------------------------------------------------------------------
 
 Auction.BLACKWATER_CUT = 0.15 -- the neutral houses' cut (the faction houses take 5%; for the profit math)
+
+-- PURE. A house's cut: 15% at Blackwater, else the faction houses' 5%.
+function Auction.CutFor(key)
+    if key and key:match(":Blackwater$") then return Auction.BLACKWATER_CUT end
+    return ns.Prices.AH_CUT
+end
 
 -- PURE. The latest price against the average of the earlier daily lows (today's left out): a
 -- whole percent, or nil with fewer than 2 earlier days.
@@ -539,13 +565,14 @@ function Auction.TooltipLines(itemID, others, count)
     local t = now()
     local lines = {}
     for i, side in ipairs(Auction.SidesFor(mine)) do
-        local e = Auction.Get(itemID, Auction.HouseKey(playType, side))
+        local key = Auction.HouseKey(playType, side)
+        local e, shared = Auction.Best(itemID, key)
         if e and e.min then
             if i == 1 or others then
-                local right = ns.Prices.Money(e.min * count) .. "  |cff999999" .. Auction.AgeText(t - (e.at or t)) .. "|r"
-                    .. trendText(Auction.Trend(e))
+                local right = ns.Prices.Money(e.min * count) .. "  |cff999999" .. Auction.AgeText(t - (e.at or t))
+                    .. (shared and (" " .. L.TT_SHARED) or "") .. "|r" .. (shared and "" or trendText(Auction.Trend(e)))
                 local label = (L.TT_AH):format(L["SIDE_" .. side:upper()] or side)
-                if count > 1 then label = label .. " x" .. count end
+                if count > 1 then label = label .. " |cff66bbffx" .. count .. "|r" end -- light blue, as Auctionator's
                 lines[#lines + 1] = { label, right }
             end
         end
@@ -612,6 +639,7 @@ function Auction.Command(rest)
         updateButton()
         return ns.Print(word == "on" and L.PRICES_ON_TEXT or L.PRICES_OFF)
     end
+    if word == "sim" then return ns.PriceShare.Simulate(rest:match("^%S+%s+(%d+)")) end
     if word == "tab" then -- where the Scan tab is (debugging its placement)
         if not button then return ns.Print("Scan tab: not made" .. (_G.AuctionHouseFrame and "" or " (no AH window yet)")) end
         local function n(v) return v == nil and "nil" or Compat.IsSecret(v) and "secret" or tostring(math.floor(v + 0.5)) end

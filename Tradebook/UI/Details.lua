@@ -666,7 +666,7 @@ function Pane:AddCost(r, list, times)
         self:Add({ indent = 1, text = L.COST_UNPRICED:format(unpriced), color = W.GREY })
     end
     local made = ((r.q1 or 1) + (r.q2 or r.q1 or 1)) / 2 * times
-    local value = Prices.Profit(cost, r.o and Prices.Get(r.o).auction, made)
+    local value = Prices.Profit(cost, r.o and Prices.Get(r.o).auction, made, Prices.Cut())
     if value then self:Add({ indent = 1, text = L.COST_SELLS_FOR, right = Prices.Money(value) }) end
     self:Gap()
     -- Profit section: selling at auction (after the cut) and to a vendor. None from part of

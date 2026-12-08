@@ -331,13 +331,13 @@ function Disenchant.CantDisenchant(item)
     return Disenchant.Band(ns.DisenchantBands, classID, quality, itemLevel) == nil
 end
 
--- Auction value of one disenchant after the auction house cut (needs Auctionator), or nil.
+-- Auction value of one disenchant after the auction house cut (Prices.Cut), or nil.
 function Disenchant.ValueOf(item)
     if not ns.Prices.Available() then return nil end
     local de = Disenchant.ForItem(item)
     if not de then return nil end
     local value = Disenchant.Value(de.results, function(id) return ns.Prices.Get(id).auction end)
-    return value and math.floor(value * (1 - ns.Prices.AH_CUT) + 0.5) or nil
+    return value and math.floor(value * (1 - ns.Prices.Cut()) + 0.5) or nil
 end
 
 local function icon(itemID)
@@ -354,7 +354,7 @@ local BEST_TEXT = { disenchant = "DE_BEST_DISENCHANT", vendor = "DE_BEST_VENDOR"
 local function verdictLine(item, value)
     local vendor = ns.Prices.SellPrice(itemIDOf(item))
     local auction = ns.Prices.Get(itemIDOf(item)).auction
-    auction = auction and math.floor(auction * (1 - ns.Prices.AH_CUT) + 0.5) or nil
+    auction = auction and math.floor(auction * (1 - ns.Prices.Cut()) + 0.5) or nil
     local best, close, second = Disenchant.Best(value, vendor, auction)
     if not best or not second then return nil end
     if close then return { "    " .. L.DE_BEST, ns.W.ColorText(ns.W.GOLD, L.DE_ROUGHLY_EQUAL) } end

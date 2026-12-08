@@ -622,6 +622,7 @@ local syncPending = {}  -- [requester session] = true while waiting to answer it
 local syncAnsweredAt    -- GetTime() of the last catch-up this copy answered
 local syncAnswered = {} -- [who] = GetTime() they were last caught up by this copy
 local syncAsked = false -- this session asked to catch up
+local priceQueue = {}   -- auction price messages (Core/PriceShare.lua): idle lanes 2.., lane 1 only when alone
 
 local function enabled()
     return ns.db and ns.db.settings and ns.db.settings.netShare ~= false and not ns.fake
@@ -718,6 +719,21 @@ local function control(what, arg)
     table.insert(queue, 1, session .. "~CTL~" .. what .. (arg and ("~" .. arg) or ""))
 end
 
+-- Auction prices (Core/PriceShare.lua): messages that need no reassembly, sent on idle lanes after
+-- everything else; a control message for its claims; a message id for own-echo detection.
+function Net.NewMsgID()
+    msgCounter = msgCounter + 1
+    return session .. ("%x"):format(msgCounter)
+end
+function Net.QueuePrices(msgs)
+    for _, m in ipairs(msgs) do priceQueue[#priceQueue + 1] = m end
+    return #priceQueue
+end
+function Net.PricesWaiting() return #priceQueue end
+function Net.ClearPrices() priceQueue = {} end
+function Net.SendControl(what, arg) if enabled() and channelID then control(what, arg) end end
+function Net.Ready() return enabled() and channelID ~= nil end
+
 -- Queue one of your scans for sending: only when it says something you haven't sent yet (a
 -- first visit, or something new or changed at the NPC; Net.Fingerprint). force: a collector
 -- said hello, so also what went out while no collector was online.
@@ -806,6 +822,9 @@ local function fillBulk(i)
         local parts = Net.Chunk(bulkText(ref, true), session .. ("%x"):format(msgCounter))
         for _, p in ipairs(parts or {}) do lane.queue[#lane.queue + 1] = p end
         stats.synced = stats.synced + 1
+    elseif #priceQueue > 0 and i >= 2 then
+        lane.queue[#lane.queue + 1] = table.remove(priceQueue, 1)
+        stats.prices = (stats.prices or 0) + 1
     end
 end
 
@@ -827,6 +846,11 @@ local function pump()
         lastBacklog = now
         local job = table.remove(backlog, 1)
         announce(job.kind, job.npc, job.force)
+    end
+    -- Only lane 1: prices go there when nothing else waits.
+    if laneCount() <= 1 and #queue == 0 and #backlog == 0 and #priceQueue > 0 then
+        queue[1] = table.remove(priceQueue, 1)
+        stats.prices = (stats.prices or 0) + 1
     end
     -- One message at a time, the lanes taking turns: at most one every INTERVAL / LANES s in
     -- all, on schedule (never catching up after a pause or a loading screen), and at most one
@@ -1068,6 +1092,8 @@ local function onAddonMessage(_, prefix, text, chatType, sender)
                     ns.Debug("net: catching a player up,", #syncQueue, "reports")
                 end)
             end
+        elseif what == "PRICE" or what == "PCATCH" or what == "PCLAIM" then
+            if ns.PriceShare then ns.PriceShare.OnControl(what, arg, who, sender) end
         elseif what == "SYNCFOR" then
             syncPending[arg] = nil -- someone else is answering that player
         elseif what == "ACK" and Net.IsOwn(arg, session) and sentRelay[arg] then
@@ -1086,6 +1112,11 @@ local function onAddonMessage(_, prefix, text, chatType, sender)
     s.n = s.n + 1
     if s.n > Net.SENDER_LIMIT then s.blocked = true end
     if s.blocked then return end
+    -- Auction prices: one message each, no reassembly (Core/PriceShare.lua).
+    if tostring(text):match("^%w+~P~") then
+        if ns.PriceShare then ns.PriceShare.OnMessage(text, who) end
+        return
+    end
     local full, msgID = Net.Feed(asm, who, text, GetTime())
     if not full then return end
     ns.db.heard = ns.db.heard or {}

@@ -41,6 +41,7 @@ local PURE_FILES = {
     "Tradebook/Core/VendorDB.lua",
     "Tradebook/Core/Share.lua",
     "Tradebook/Core/Net.lua",
+    "Tradebook/Core/PriceShare.lua",
     "Tradebook/Core/Web.lua",
     "Tradebook/Core/LookUp.lua",
     "Tradebook/Core/Cooldowns.lua",
@@ -1666,23 +1667,116 @@ end)
 test("prices: own scan first, then Auctionator, labelled with source and age", function()
     local P = loadAddon().Prices
     -- Own scan wins over Auctionator.
-    local price, source, age = P.PickAuction({ min = 27, at = NOW - 7200 }, 20, 1, NOW)
+    local price, source, age = P.PickAuction({ min = 27, at = NOW - 7200 }, nil, 20, 1, NOW)
     eq(price, 27)
     eq(source, "scan")
     eq(age, 7200)
     -- No own price: Auctionator, its age in days turned into seconds.
-    price, source, age = P.PickAuction(nil, 20, 2, NOW)
+    price, source, age = P.PickAuction(nil, nil, 20, 2, NOW)
     eq(price, 20)
     eq(source, "auctionator")
     eq(age, 2 * DAY)
-    price, source = P.PickAuction({ qty = 5, at = NOW }, nil, nil, NOW) -- scanned, but no buyout
+    price, source = P.PickAuction({ qty = 5, at = NOW }, nil, nil, nil, NOW) -- scanned, but no buyout
     eq(price, nil)
     eq(source, nil)
-    eq(P.PickAuction(nil, 20, nil, NOW), 20) -- Auctionator without an age
+    eq(P.PickAuction(nil, nil, 20, nil, NOW), 20) -- Auctionator without an age
+    -- A shared scan: instead of yours only when more than an hour newer; before Auctionator.
+    eq(select(2, P.PickAuction({ min = 27, at = NOW - 7200 }, { min = 30, at = NOW - 3600 }, 20, 0, NOW)), "scan")
+    price, source = P.PickAuction({ min = 27, at = NOW - 3 * 3600 }, { min = 30, at = NOW - 600 }, 20, 0, NOW)
+    eq(price, 30)
+    eq(source, "shared")
+    eq(select(2, P.PickAuction(nil, { min = 30, at = NOW }, 20, 0, NOW)), "shared")
+    eq(P.AgeNote({ source = "shared", ageSeconds = 600 }), "(shared scan, 10 min)")
     eq(P.AgeNote({ source = "scan", ageSeconds = 3 * 3600 }), "(your scan, 3 h)")
     eq(P.AgeNote({ source = "auctionator", ageSeconds = 2 * DAY }), "(Auctionator, 2 days)")
     eq(P.AgeNote({ source = "auctionator" }), "(Auctionator)")
     eq(P.AgeNote({}), "")
+end)
+
+test("prices: the auction house cut of the house you sell at", function()
+    local A = loadAddon()
+    eq(A.Auction.CutFor("normal:Blackwater"), 0.15)
+    eq(A.Auction.CutFor("normal:Horde"), 0.05)
+    eq(A.Auction.CutFor(nil), 0.05)
+    eq(A.Prices.Profit(0, 1000, 1), 950) -- the faction houses' 5% by default
+    eq(A.Prices.Profit(0, 1000, 1, 0.15), 850)
+    local lookup = function() return { vendor = 100 } end
+    local _, _, value = A.Prices.ListProfit({ { itemID = 1, need = 1 } }, 1, "auction", 1000, lookup, 0.15)
+    eq(value, 850)
+end)
+
+test("price sharing: base 36, messages and what to send", function()
+    local PS = loadAddon().PriceShare
+    eq(PS.B36(0), "0")
+    eq(PS.B36(35), "z")
+    eq(PS.B36(36), "10")
+    eq(PS.FromB36(PS.B36(11999999999880)), 11999999999880) -- past 2^31 and 2^32
+    eq(PS.FromB36("A1"), nil)
+    eq(PS.FromB36(""), nil)
+    local n = 0
+    local function newID() n = n + 1; return "ab12" .. n end
+    local entries = {}
+    for i = 1, 60 do entries[i] = { 2000 + i, 27 * i, 100 + i } end
+    local msgs = PS.Pack("normal:Horde", NOW, entries, newID)
+    eq(#msgs > 1, true)
+    local back = {}
+    for _, m in ipairs(msgs) do
+        eq(#m <= 255, true)
+        local house, at, items = PS.Unpack(m)
+        eq(house, "normal:Horde")
+        eq(at, NOW)
+        for _, it in ipairs(items) do back[#back + 1] = it end
+    end
+    eq(#back, 60)
+    eq(back[60][1], 2060)
+    eq(back[60][2], 27 * 60)
+    eq(back[60][3], 160)
+    eq(PS.Unpack("ab12~P~normal:Horde~zz~1.2.3|x"), nil) -- stray characters
+    eq(PS.Unpack("ab12~1~2~TBV1"), nil)
+    -- What to send: changed price, big quantity change, a day old, never sent; profession items first.
+    local own = { [10] = { min = 50, qty = 100 }, [11] = { min = 60, qty = 100 }, [12] = { min = 70, qty = 100 },
+        [13] = { min = 80, qty = 100 }, [14] = { min = 90, qty = 10 }, [15] = { min = 5, qty = 1 } }
+    local sent = { [10] = PS.Encode(50, 100, NOW - 60), [11] = PS.Encode(61, 100, NOW - 60),
+        [12] = PS.Encode(70, 50, NOW - 60), [13] = PS.Encode(80, 100, NOW - 2 * DAY), [14] = PS.Encode(90, 11, NOW - 60) }
+    local shared = { [10] = PS.Encode(40, 100, NOW - 30) } -- the channel heard 40 since: 50 goes out again
+    local list = PS.Select(own, sent, shared, NOW, function(id) return id == 15 end)
+    local ids = {}
+    for _, e in ipairs(list) do ids[#ids + 1] = e[1] end
+    eq(table.concat(ids, ","), "15,10,11,12,13") -- 14: quantity 11 -> 10 is not enough
+end)
+
+test("price sharing: taking prices in", function()
+    local addon = loadAddon()
+    local PS, A = addon.PriceShare, addon.Auction
+    local own = { items = { [1] = A.Encode({ min = 100, qty = 5, at = NOW - 3600 }),
+        [2] = A.Encode({ min = 100, qty = 5, at = NOW }) } }
+    local store, held = { items = {} }, {}
+    -- 1: newer than your scan, normal price: kept. 2: your scan is newer: yours wins. 3: no scan of yours: kept.
+    local kept = PS.Accept(store, own, NOW - 60, { { 1, 110, 4 }, { 2, 120, 4 }, { 3, 7, 1 } }, NOW, "a", held, A.Decode)
+    eq(kept, 2)
+    eq(PS.Decode(store.items[1]).min, 110)
+    eq(store.items[2], nil)
+    -- An older share doesn't replace a newer one.
+    eq(PS.Accept(store, own, NOW - 120, { { 3, 9, 1 } }, NOW, "b", held, A.Decode), 0)
+    eq(PS.Decode(store.items[3]).min, 7)
+    -- 20x off your recent scan: held until a second player says about the same.
+    local k, waiting = PS.Accept(store, own, NOW - 30, { { 1, 2000, 1 } }, NOW, "a", held, A.Decode)
+    eq(k, 0)
+    eq(waiting, 1)
+    eq(PS.Decode(store.items[1]).min, 110)
+    k = PS.Accept(store, own, NOW - 20, { { 1, 2100, 1 } }, NOW, "b", held, A.Decode)
+    eq(k, 1)
+    eq(PS.Decode(store.items[1]).min, 2100)
+    -- From the future, or older than 7 days: dropped.
+    eq(PS.Accept(store, own, NOW + 3600, { { 4, 5, 1 } }, NOW, "c", held, A.Decode), 0)
+    eq(PS.Accept(store, own, NOW - 8 * DAY, { { 4, 5, 1 } }, NOW, "c", held, A.Decode), 0)
+    -- Pruning and claims.
+    store.items[9] = PS.Encode(5, 1, NOW - 8 * DAY)
+    eq(PS.Prune(store, NOW), 1)
+    eq(PS.Loses(NOW, "aaaa", NOW + 1, "zzzz"), true) -- a newer scan wins
+    eq(PS.Loses(NOW, "bbbb", NOW, "aaaa"), true)    -- same scan time: the lower hash
+    eq(PS.Loses(NOW, "aaaa", NOW, "bbbb"), false)
+    eq(PS.Loses(NOW, "aaaa", NOW - 5, "0000"), false)
 end)
 
 test("auction: tooltip trend and house order", function()
