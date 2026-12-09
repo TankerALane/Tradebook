@@ -70,6 +70,7 @@ function W.LevelOptions()
 end
 W.BROWN = CreateColor(0.45, 0.30, 0.16)
 W.GREY = CreateColor(0.5, 0.5, 0.5)
+W.LINK = CreateColor(0.5, 0.75, 1) -- clickable text (website links)
 -- A small clock before a profession cooldown's time left.
 W.CLOCK = "|TInterface\\Icons\\INV_Misc_PocketWatch_01:12:12:0:0:64:64:5:59:5:59|t "
 W.RED = CreateColor(1, 0.3, 0.3)

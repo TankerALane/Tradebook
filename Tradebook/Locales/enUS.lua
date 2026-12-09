@@ -23,6 +23,7 @@ L.HELP_LINES = {
     "/tb search <text> - who can craft it?",
     "/tb vendors - find any item a vendor sells",
     "/tb web [item link or name] - a link to it on the Tradebook website (tradebook.cc)",
+    "/tb link <item link or ID> - its price history address on tradebook.cc (with /tb prices on)",
     "/tb de - what your disenchants gave, by item level band",
     "/tb share - share your vendor and trainer scans with everyone",
     "/tb net - in-game sharing: what was sent and heard (/tb net test: queue 20 test messages)",
@@ -477,6 +478,10 @@ L.WEB_TITLE = "Tradebook website"
 L.WEB_HELP = "Copy this address (Ctrl+C) and open it in your browser:"
 L.WEB_RIGHT_CLICK = "Right-click: link to the Tradebook website"
 L.LOOKUP_HINT = "Alt+click: find vendors (Tradebook)"
+L.LOOKUP_HINT_WEB = "Alt+right-click: price history link (Tradebook)"
+L.PRICE_HISTORY = "Price history on tradebook.cc"
+L.PRICE_HISTORY_TIP = "A link to copy into your browser: this item's prices at your auction house over time."
+L.LINK_USAGE = "Usage: /tb link <item link or item ID> (the item's price history address on tradebook.cc)."
 L.LOOKUP_COMBAT = "Tradebook opens the Vendors tab when combat ends."
 L.OPT_ALT_LOOKUP = "Alt+click items to find their vendors"
 L.OPT_ALT_LOOKUP_TIP = "Alt+click an item in your bags or an item link in chat to open it in the Vendors tab:"

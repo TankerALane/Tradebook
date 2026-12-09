@@ -166,16 +166,8 @@ function Disenchant.Fingerprint(bands)
     return table.concat(parts, "|")
 end
 
--- Bands with exactly the same record in both tables.
+-- Senders with this many bands exactly alike are taken as one player (Disenchant.Combine).
 local SAME_PLAYER_BANDS = 3
-local function sharedBands(a, b)
-    local n = 0
-    for band, rec in pairs(a or {}) do
-        local other = b and b[band]
-        if other and bandText(band, rec) == bandText(band, other) then n = n + 1 end
-    end
-    return n
-end
 
 local function totalN(bands)
     local n = 0
@@ -192,30 +184,45 @@ end
 -- send the totals as they were then; senders with 3+ bands exactly alike are taken as one
 -- player too, and only the biggest of their tables counts.
 function Disenchant.Combine(own, heard)
+    -- Each sender's band texts, fingerprint and total worked out once (with 50+ senders,
+    -- working them out inside the sort and the pairwise check ran too long in game, 2026-12-09).
     local list = {}
     for _, h in pairs(heard or {}) do
-        if next(h.bands or {}) then list[#list + 1] = h end
+        if next(h.bands or {}) then
+            local texts, parts = {}, {}
+            for band, rec in pairs(h.bands) do
+                texts[band] = bandText(band, rec)
+                parts[#parts + 1] = texts[band]
+            end
+            table.sort(parts)
+            list[#list + 1] = { h = h, texts = texts, fp = table.concat(parts, "|"), n = totalN(h.bands) }
+        end
     end
     table.sort(list, function(a, b)
-        local na, nb = totalN(a.bands), totalN(b.bands)
-        if na ~= nb then return na > nb end
-        if (a.at or 0) ~= (b.at or 0) then return (a.at or 0) > (b.at or 0) end
-        return Disenchant.Fingerprint(a.bands) < Disenchant.Fingerprint(b.bands)
+        if a.n ~= b.n then return a.n > b.n end
+        if (a.h.at or 0) ~= (b.h.at or 0) then return (a.h.at or 0) > (b.h.at or 0) end
+        return a.fp < b.fp
     end)
+    local function alike(a, b) -- bands with exactly the same record in both
+        local n = 0
+        for band, text in pairs(a.texts) do
+            if b.texts[band] == text then n = n + 1 end
+        end
+        return n
+    end
     -- Compared with every table looked at so far, kept or not: an older snapshot can match a
     -- middle one but no longer the biggest (seen 2026-11-27: one player's seven characters).
     local unique, looked = {}, {}
-    for _, h in ipairs(list) do
+    for _, e in ipairs(list) do
         local copy = false
         for _, k in ipairs(looked) do
-            if Disenchant.Fingerprint(h.bands) == Disenchant.Fingerprint(k.bands)
-                or sharedBands(h.bands, k.bands) >= SAME_PLAYER_BANDS then
+            if e.fp == k.fp or alike(e, k) >= SAME_PLAYER_BANDS then
                 copy = true
                 break
             end
         end
-        looked[#looked + 1] = h
-        if not copy then unique[#unique + 1] = h end
+        looked[#looked + 1] = e
+        if not copy then unique[#unique + 1] = e.h end
     end
     heard = unique
     local reporters = {}

@@ -48,6 +48,14 @@ SlashCmdList.TRADEBOOK = function(msg)
     elseif cmd == "vendors" then
         ns.UI.Show()
         ns.UI.SelectTab("vendors")
+    elseif cmd == "link" then
+        -- /tb link <item link or ID>: the item's prices address on the website, for your house.
+        local itemID = tonumber(rest:match("item:(%d+)") or rest:match("^%s*(%d+)%s*$"))
+        if itemID then
+            ns.Web.ShowPrices(itemID, rest:match("%[(.-)%]"))
+        else
+            ns.Print(L.LINK_USAGE)
+        end
     elseif cmd == "web" then
         -- An item link: its page; other text: the site's search; nothing: the home page.
         local itemID = tonumber(rest:match("item:(%d+)"))

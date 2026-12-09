@@ -130,7 +130,7 @@ Each item is confirmed with the maintainer before it starts. No beta tags: the w
    - login catch-up: request, then exactly one responder (≤3 at once), whispered if the check passes;
    - checks: future or >7-day times rejected; >10× or <0.1× off your own recent scan is ignored unless several senders agree; your own scan always wins; per-sender caps; houses you don't use are dropped before decoding; decoding is batched and paused in combat;
    - separate send/receive settings; a debug mode that simulates many senders.
-7. **Website links:** "Price history" button and copy box, right-click menu in the Tradebook window, Alt+right-click (configurable) on bags/bank/chat links without overriding the plain right-click, footer line, `/tb link`, and URLs with `?h=<house>`.
+7. **Website links:** "Price history" button and copy box, right-click menu in the Tradebook window, Alt+right-click (configurable) on bags/bank/chat links without overriding the plain right-click, footer line, `/tb link`, and URLs with `?h=<house>`. **Built and tested 2026-12-09** (no footer line; `/i/<id>` on the site forwards until the price pages exist).
 8. **Blackwater directions:** baked auctioneer spots (probe data), nearest by world position, a boat/zeppelin hint across continents, "Show me" → native waypoint (if supported) plus TomTom.
 9. **Auctioneers** join vendor/trainer recording and sharing (role A). Same 2+ player rule.
 10. **Protocol version** in every message, with a gentle "newer Tradebook seen" note.

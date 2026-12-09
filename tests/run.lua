@@ -2660,6 +2660,11 @@ test("website links", function()
     eq(Web.Trainer(trainer, "x"), "https://tradebook.cc/trainer/" .. trainer .. "/")
     local recipe = next(ns.RecipeLevels)
     eq(Web.Recipe(recipe, "x"), "https://tradebook.cc/recipe/" .. recipe .. "/")
+    -- Prices (2.0): any item, with the house
+    eq(Web.HouseParam("normal:Horde"), "normal-horde")
+    eq(Web.HouseParam(""), nil)
+    eq(Web.Prices(2589, "normal:Blackwater"), "https://tradebook.cc/i/2589?h=normal-blackwater")
+    eq(Web.Prices(2589), "https://tradebook.cc/i/2589")
 end)
 
 test("alt+click item lookup", function()

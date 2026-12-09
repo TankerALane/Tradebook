@@ -8,6 +8,8 @@
 --   vendor/<id>/   vendors in the community data;  trainer/<id>/  trainers in it
 --   recipe/<id>/   profession recipes (Data/SkillLevels.lua knows them)
 -- Anything else links to the site's search with its name.
+-- Prices (Tradebook 2.0): i/<id>?h=<house> for any item. Until the site's price pages exist it
+-- forwards to the item's page or the recipe that makes it (scripts/build_site.py, item_links).
 
 local _, ns = ...
 
@@ -52,6 +54,29 @@ function Web.Trainer(npc, name)
     if npc and ns.CommunityTrainers and ns.CommunityTrainers[npc] then return Web.BASE .. "trainer/" .. npc .. "/" end
     return Web.Search(name)
 end
+
+-- PURE. A house key ("normal:Horde") as it goes in an address ("normal-horde").
+function Web.HouseParam(key)
+    if type(key) ~= "string" or key == "" then return nil end
+    return (key:lower():gsub("[^%w]+", "-"))
+end
+
+-- PURE. The address for an item's prices: i/<id>, with ?h=<house> when known.
+function Web.Prices(itemID, house)
+    local url = Web.BASE .. "i/" .. tostring(math.floor(tonumber(itemID) or 0))
+    local h = Web.HouseParam(house)
+    if h then url = url .. "?h=" .. Web.Encode(h) end
+    return url
+end
+
+-- The copy box with an item's prices address, for the house you're at (else your faction's).
+function Web.ShowPrices(itemID, name)
+    local house = ns.Auction and ns.Auction.CurrentKey and ns.Auction.CurrentKey()
+    Web.Show(Web.Prices(itemID, house), name)
+end
+
+-- Price links are part of auction prices (2.0; settings.prices).
+function Web.PricesOn() return ns.Auction ~= nil and ns.Auction.Enabled() end
 
 function Web.Recipe(recipeID, name)
     if recipeID and ns.RecipeLevels and ns.RecipeLevels[recipeID] then return Web.BASE .. "recipe/" .. recipeID .. "/" end

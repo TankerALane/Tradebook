@@ -50,6 +50,7 @@ DB.DEFAULTS = {
         tabLayout = {}, -- tab order and hidden tabs, shared or per character (Core/TabLayout.lua)
         netShare = true, -- share NPC data with other Tradebook users in game (Core/Net.lua)
         altLookup = true, -- Alt+click an item in bags or chat: its vendors (Core/LookUp.lua)
+        webAltRight = true, -- Alt+right-click: its prices address on the website (2.0, Core/LookUp.lua)
         cdRemind = true, -- chat line at login: profession cooldowns ready (Core/Cooldowns.lua)
         prices = false, -- auction prices (Core/Auction.lua): off until Tradebook 2.0 is released
         autoScan = false, -- scan when an auction house opens and its prices are older than autoScanHours

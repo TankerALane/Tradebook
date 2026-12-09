@@ -103,6 +103,7 @@ end
 local function webLink(d)
     if d.kind == "item" then
         local name = d.name or Compat.ItemInfo(d.itemID)
+        if ns.Web.PricesOn() then return ns.Web.ShowPrices(d.itemID, name) end
         ns.Web.Show(ns.Web.Item(d.itemID, name), name)
     elseif d.kind == "vendor" then
         ns.Web.Show(ns.Web.Vendor(d.row.npcID, d.row.name), d.row.name)

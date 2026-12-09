@@ -31,6 +31,12 @@ Plan: `docs/PLAN.md`. Newest at the top.
   `/tb prices catchup` asks now. Two-account test passed (2026-12-09): asked about 2 houses, 11545 of 11545
   whispered prices kept (Blackwater 5398 = the sender's 5398); the sender answered 16 parts in 551 messages.
   **Item 6 done.** `/tb prices` opens a copyable window.
+- Item 7 built (decided 2026-12-09: /i/<id> on the site now, Alt+right-click on by default, placement left to me):
+  `Web.Prices` = tradebook.cc/i/<id>?h=<house> (house key as normal-horde); recipe cost section line, Alt+right-click
+  (bags, chat links; settings.webAltRight; off with AH/mail/trade open), Vendors tab item right-click, `/tb link`.
+  All only with prices on. Site: `data/item-links.js` + `i/index.html` forwarding to the item or recipe page (keeps
+  `?h=`), `_redirects` rewrite `/i/:id /i/ 200`. No footer line (window already busy). Tested in game 2026-12-09: every
+  link works, Alt+right-click shows the box without using the item. `/i/` published live (v1.18.3). **Item 7 done.**
 - Second-player checks (`/tbdev nettest`, dev addon; second account on another PC): same faction, whispers and
   the channel work both ways. Sender names arrive as "Name Surname" (space) and whispering that string works.
   Horde and Alliance can't hear each other: the channel is split by faction, whispers fail.

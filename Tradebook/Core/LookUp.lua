@@ -54,9 +54,21 @@ function LookUp.Open(itemID, name)
     ns.UI.ShowVendorItem(itemID, name)
 end
 
+-- Alt+right-click: the item's prices address on the website (Tradebook 2.0; settings.prices and
+-- webAltRight). The plain right-click is never touched.
+function LookUp.WebActive()
+    return ns.Web and ns.Web.PricesOn() and ns.db.settings.webAltRight ~= false and not busy()
+end
+
 local function onModifiedClick(link)
     if not (IsAltKeyDown() and not IsShiftKeyDown() and not IsControlKeyDown()) then return end
     local button = GetMouseButtonClicked and GetMouseButtonClicked()
+    if button == "RightButton" then
+        if not LookUp.WebActive() then return end
+        local itemID, name = LookUp.FromLink(link)
+        if itemID then ns.Web.ShowPrices(itemID, name) end
+        return
+    end
     if button and button ~= "LeftButton" then return end
     if not LookUp.Active() then return end
     local itemID, name = LookUp.FromLink(link)
@@ -71,10 +83,12 @@ local function bagSlot(owner)
 end
 
 local function addHint(tooltip)
-    if not LookUp.Active() then return end
+    local lookup, web = LookUp.Active(), LookUp.WebActive()
+    if not (lookup or web) then return end
     local owner = tooltip.GetOwner and tooltip:GetOwner()
     if tooltip == _G.ItemRefTooltip or bagSlot(owner) then
-        tooltip:AddLine(L.LOOKUP_HINT, 0.5, 0.75, 1)
+        if lookup then tooltip:AddLine(L.LOOKUP_HINT, 0.5, 0.75, 1) end
+        if web then tooltip:AddLine(L.LOOKUP_HINT_WEB, 0.5, 0.75, 1) end
     end
 end
 
