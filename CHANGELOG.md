@@ -2,16 +2,29 @@
 
 ## Unreleased
 
-Tradebook 2.0 work in progress (released together as v2.0.0 once tested; off until then, `/tb prices on` to try it):
-- **Auction house prices.** A "Tradebook: Scan" tab on the auction house (after its other tabs, glowing while it scans) reads the lowest price and quantity of every item in about a minute. Tradebook tells your faction's house from Blackwater's by the deposit. Prices are kept per house with the lowest price of each of the last 7 days. `/tb prices` shows what was saved, `/tb prices <item>` one item's prices, `/tb scan` scans.
+(In progress: released together as v2.0.0 once tested. Until then auction prices are off; `/tb prices on` or Settings > AddOns > Tradebook > Prices turns them on.)
+
+### What's new in 2.0
+
+Tradebook now knows what things cost at the auction house: it reads the prices itself, shares them with other Tradebook players, and uses them for everything that has a cost.
+
+**Prices**
+- **Scan the auction house.** A "Tradebook: Scan" tab on the auction house reads the lowest price and quantity of every item in about a minute. Tradebook tells your faction's house from Blackwater's by itself and keeps each house's prices apart, with the lowest price of each of the last 7 days. `/tb scan` scans; `/tb prices` shows what was saved, `/tb prices <item>` one item.
 - **Your own prices everywhere.** Craft costs, profit, the shopping list and rank-up prices use your latest scan first, then Auctionator's, and say which ("your scan, 3 h" / "Auctionator, 2 days"). They now work without Auctionator too.
-- **Price in item tooltips.** Your house's lowest price, how old it is and how it compares with the last days (+12%). The other auction houses of your ruleset too. Hold Shift over a stack for the whole stack's prices.
-- **Prices shared between players.** After a finished scan, Tradebook shares what changed with other Tradebook users of your faction (profession items first), and keeps the latest prices it hears from them, marked "shared". Your own scan wins unless a shared one is more than an hour newer; odd prices wait until a second player agrees. When you log in, players with newer prices whisper them to you, each sending a share, so you're caught up within seconds (`/tb prices catchup` asks again).
-- Profit and disenchant value take off the cut of the auction house you'd sell at: 15% at Blackwater, 5% at your faction's.
+- **Price in item tooltips.** Your house's lowest price, how old it is and how it compares with the last days (+12%), and the other auction houses of your ruleset. Hold Shift over a stack for the whole stack's prices.
+- **Profit after the auction house's cut:** 15% at Blackwater, 5% at your faction's, for profit and disenchant value.
+
+**Shared with other players**
+- **Prices shared between players.** After a scan, Tradebook shares what changed with other Tradebook users of your faction, and keeps the latest prices it hears from them, marked "shared". Your own scan wins unless a shared one is more than an hour newer; odd prices wait until a second player agrees. When you log in, players with newer prices send them to you, so you're caught up within seconds (`/tb prices catchup` asks again).
+- **Auctioneers recorded and shared.** Tradebook remembers where each auction house is and whether it's Blackwater, and shares it like vendors and trainers. A known auctioneer tells the house at once.
+- **"A newer Tradebook is out."** Tradebook tells you once, in chat, when at least two other players are using a newer version.
+
+**Getting around**
 - **Price history links.** "Price history on tradebook.cc" in a recipe's cost section, Alt+right-click on an item in your bags or a chat link, right-click on an item in the Vendors tab, and `/tb link <item>`: a link for your browser to the item's prices at your auction house.
-- **Directions to the Blackwater auction house.** `/tb blackwater` gives the way to the nearest Blackwater auctioneer (the boat from Ratchet when you're in Kalimdor) and sets a waypoint. A recipe whose materials are clearly cheaper at Blackwater says so in its cost section ("Materials 2g 10s cheaper at Blackwater"); click it for the directions.
-- **Auctioneers recorded and shared.** When Tradebook is sure which house an auctioneer runs, it saves where they stand and shares it like a vendor scan. A known auctioneer tells the house at once, and any Blackwater auctioneer players confirm joins `/tb blackwater`.
-- **"A newer Tradebook is out."** Tradebook tells you once, in chat, when at least two other players are using a newer version (and lists it in `/tb prices`). Every message Tradebook sends now says which format it uses, so future versions can add things without confusing this one.
+- **Directions to the Blackwater auction house.** `/tb blackwater` gives the way to the nearest Blackwater auctioneer (Booty Bay or Gadgetzan; the boat from Ratchet when needed) and sets a waypoint. A recipe whose materials are clearly cheaper at Blackwater says so in its cost section; click it for the directions.
+
+**Settings**
+- **A Prices page** in Settings > AddOns > Tradebook: auction prices on or off, price tooltips, the other houses, scanning when the auction house opens (and how often), sharing your scans, using other players' prices, and the Alt+right-click link.
 
 ## v1.18.3
 

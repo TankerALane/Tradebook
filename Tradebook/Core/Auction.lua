@@ -792,13 +792,18 @@ function Auction.StartTooltips()
     end
 end
 
+-- Auction prices on or off (/tb prices on|off, the Prices settings page).
+function Auction.SetEnabled(on)
+    ns.db.settings.prices = on and true or false
+    updateButton()
+end
+
 -- /tb prices [on | off | <item link or id>], /tb scan
 function Auction.Command(rest)
     rest = rest or ""
     local word = rest:lower():match("^(%S*)")
     if word == "on" or word == "off" then
-        ns.db.settings.prices = word == "on"
-        updateButton()
+        Auction.SetEnabled(word == "on")
         return ns.Print(word == "on" and L.PRICES_ON_TEXT or L.PRICES_OFF)
     end
     if word == "sim" then return ns.PriceShare.Simulate(rest:match("^%S+%s+(%d+)")) end

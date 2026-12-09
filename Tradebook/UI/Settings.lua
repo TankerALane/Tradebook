@@ -156,11 +156,94 @@ local function build()
     return panel
 end
 
+-- The Prices page (Tradebook 2.0): auction prices on or off, and the options under it.
+local function buildPrices()
+    local panel = CreateFrame("Frame")
+    panel:Hide()
+    local s = function() return ns.db.settings end
+
+    local title = W.Text(panel, "GameFontNormalLarge")
+    title:SetPoint("TOPLEFT", 16, -16)
+    title:SetText(L.OPT_PRICES_TITLE)
+
+    local subs = {}
+    local hours
+    local function subOptions()
+        local on = s().prices == true
+        for _, c in ipairs(subs) do
+            c:SetEnabled(on)
+            if c.text then c.text:SetFontObject(on and "GameFontHighlight" or "GameFontDisable") end
+        end
+        hours:SetEnabled(on and s().autoScan == true)
+    end
+    local prices = W.Check(panel, L.OPT_PRICES, function(v)
+        ns.Auction.SetEnabled(v)
+        subOptions()
+        ns.UI.Refresh()
+    end)
+    prices:SetPoint("TOPLEFT", title, "BOTTOMLEFT", -4, -16)
+    W.Tooltip(prices, { L.OPT_PRICES, L.OPT_PRICES_TIP })
+
+    -- { setting, label, tip, refresh the window }
+    local list = {
+        { "priceTooltip", L.OPT_PRICE_TOOLTIP, L.OPT_PRICE_TOOLTIP_TIP },
+        { "priceTooltipOthers", L.OPT_PRICE_OTHERS, L.OPT_PRICE_OTHERS_TIP },
+        { "autoScan", L.OPT_AUTOSCAN, L.OPT_AUTOSCAN_TIP },
+        { "priceShareSend", L.OPT_PRICE_SEND, L.OPT_PRICE_SEND_TIP },
+        { "priceShareReceive", L.OPT_PRICE_RECEIVE, L.OPT_PRICE_RECEIVE_TIP, true },
+        { "webAltRight", L.OPT_WEB_ALT, L.OPT_WEB_ALT_TIP },
+    }
+    local last, autoScan = prices, nil
+    for i, o in ipairs(list) do
+        local c = W.Check(panel, o[2], function(v)
+            s()[o[1]] = v
+            subOptions()
+            if o[4] then ns.UI.Refresh() end
+        end)
+        c:SetPoint("TOPLEFT", last, "BOTTOMLEFT", i == 1 and 20 or 0, -6)
+        W.Tooltip(c, { o[2], o[3] })
+        c.key = o[1]
+        subs[#subs + 1] = c
+        last = c
+        if o[1] == "autoScan" then
+            autoScan = c
+            hours = slider(panel, L.OPT_AUTOSCAN_HOURS, 1, 24, 1,
+                function() return s().autoScanHours or 6 end,
+                function(v) s().autoScanHours = v end, "%d")
+            hours:SetPoint("TOPLEFT", c, "BOTTOMLEFT", 30, -22)
+            last = CreateFrame("Frame", nil, panel)
+            last:SetSize(1, 24)
+            last:SetPoint("TOPLEFT", c, "BOTTOMLEFT", 0, -30)
+        end
+    end
+    assert(autoScan)
+
+    local help = W.Text(panel, "GameFontHighlightSmall")
+    help:SetPoint("TOPLEFT", last, "BOTTOMLEFT", -16, -20)
+    help:SetPoint("RIGHT", -16, 0)
+    help:SetJustifyH("LEFT")
+    help:SetText(L.OPT_PRICES_HELP)
+
+    -- Defaults: on unless set to false, except autoScan (off unless true).
+    panel:SetScript("OnShow", function()
+        prices:SetChecked(s().prices == true)
+        for _, c in ipairs(subs) do
+            if c.key == "autoScan" then c:SetChecked(s().autoScan == true) else c:SetChecked(s()[c.key] ~= false) end
+        end
+        hours.Refresh()
+        subOptions()
+    end)
+    return panel
+end
+
 function Settings_.Start()
     if not (Settings and Settings.RegisterCanvasLayoutCategory) then return end
     local panel = build()
     category = Settings.RegisterCanvasLayoutCategory(panel, L.ADDON_TITLE)
     Settings.RegisterAddOnCategory(category)
+    if Settings.RegisterCanvasLayoutSubcategory then
+        Settings.RegisterCanvasLayoutSubcategory(category, buildPrices(), L.OPT_PRICES_TITLE)
+    end
 end
 
 function Settings_.Open()

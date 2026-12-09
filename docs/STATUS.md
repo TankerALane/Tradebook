@@ -61,6 +61,12 @@ Plan: `docs/PLAN.md`. Newest at the top.
   Saved as `db.newerSeen = { version, protocol }`. Checked against the released v1.18.3 Net/Share code (old
   copies read the new tags, shares, controls and relays; new reads old). In game 2026-12-09: no errors, messages
   sent. **Item 10 done.**
+- Item 11 built: Prices settings page (subcategory "Prices" under Tradebook; `Auction.SetEnabled`): prices on/off,
+  priceTooltip, priceTooltipOthers, autoScan + autoScanHours slider (1-24), priceShareSend/Receive, webAltRight;
+  sub-options greyed while prices are off. CHANGELOG "What's new in 2.0" (under Unreleased). `.pkgmeta` checked
+  against the v1.18.3 zip: only `Tradebook/` + LICENSE/README/CHANGELOG are packaged (server/, tools/ can't get
+  in); every addon file is in the TOC. Tested in game 2026-12-09 (page, greying, slider, tips). **Item 11 done:
+  Phase 2 complete.**
 - Second-player checks (`/tbdev nettest`, dev addon; second account on another PC): same faction, whispers and
   the channel work both ways. Sender names arrive as "Name Surname" (space) and whispering that string works.
   Horde and Alliance can't hear each other: the channel is split by faction, whispers fail.
