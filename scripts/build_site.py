@@ -428,6 +428,44 @@ def search_index(out, vendors, items_sold, names, trainers=None, rd=None):
                     encoding="utf-8", newline="\n")
 
 
+def item_links(site, out, items_sold, rd):
+    """/i/<id>: the short address Tradebook (in game) links to for an item's prices. Until the price
+    pages exist (docs/PLAN.md Phase 4) it forwards to the item's page (sold by a vendor) or the
+    recipe that makes it, keeping ?h=<house>; anything else gets a note and the search. Cloudflare
+    Pages serves i/index.html for every /i/<id> (the _redirects rewrite); data/item-links.js maps
+    item IDs to pages."""
+    links = {}
+    for rid, r in sorted(rd.recipes.items()):
+        if r[1] and rd.skill_line(rid) in PROFESSIONS and r[1] not in links:
+            links[r[1]] = "recipe/%d/" % rid
+    for item_id in items_sold:
+        links[item_id] = "item/%d/" % item_id
+    path = out / "data" / "item-links.js"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("window.TB_ITEM_LINKS=" + json.dumps({str(k): v for k, v in sorted(links.items())},
+                                                          separators=(",", ":")) + ";\n",
+                    encoding="utf-8", newline="\n")
+    site.write("i/index.html", "Item prices", """
+<h1>Item prices</h1>
+<p class="lead" id="i-note">Looking up this item&hellip;</p>
+<p class="actions"><a class="button" href="$ROOT$search/">Search vendors and items</a>
+<a class="button ghost" href="$ROOT$">Home</a></p>
+<script src="$ROOT$data/item-links.js"></script>
+<script>
+(function () {
+  var m = window.location.pathname.match(/[/]i[/]([0-9]+)/);
+  var to = m && window.TB_ITEM_LINKS && window.TB_ITEM_LINKS[m[1]];
+  if (to) { window.location.replace("$ROOT$" + to + window.location.search); return; }
+  document.getElementById("i-note").textContent = m
+    ? "Tradebook has no page for this item yet. Price history pages are coming with Tradebook 2.0."
+    : "Add an item number to the address, like /i/2589.";
+})();
+</script>
+""", root="/", listed=False)
+    (out / "_redirects").write_text("/i/:id /i/ 200\n", encoding="utf-8", newline="\n")
+    return len(links)
+
+
 def item_crafting(rd, item_id):
     """'Made by' and 'Used in' recipe lists for an item page."""
     out = []
@@ -1599,6 +1637,7 @@ def main():
     limited_page(site, rd, names, factions)
     disenchant_page(site, names)
     search_index(out, vendors, items_sold, names, trainers, rd)
+    item_links(site, out, items_sold, rd)
     gaps_page(site, vendors, trainers, names, factions)
     write_sitemap(site)
     total = check_output(out)
