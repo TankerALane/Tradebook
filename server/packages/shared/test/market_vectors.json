@@ -1,0 +1,11 @@
+[
+  { "note": "one listing", "listings": [[100, 1]], "min": 100, "market": 100, "quantity": 1, "auctions": 1 },
+  { "note": "one stack: 15% of 10 is 2 units", "listings": [[100, 10]], "min": 100, "market": 100, "quantity": 10, "auctions": 1 },
+  { "note": "3 of 20 units: 50 + 100 + 200", "listings": [[50, 1], [100, 1], [200, 18]], "min": 50, "market": 117, "quantity": 20, "auctions": 3 },
+  { "note": "unsorted, last listing in part", "listings": [[300, 5], [100, 2], [200, 13]], "min": 100, "market": 133, "quantity": 20, "auctions": 3 },
+  { "note": "no price or no quantity: left out", "listings": [[0, 5], [100, 0], [150, 1]], "min": 150, "market": 150, "quantity": 1, "auctions": 1 },
+  { "note": "half a copper rounds up", "listings": [[1, 1], [2, 1], [9, 8]], "min": 1, "market": 2, "quantity": 10, "auctions": 3 },
+  { "note": "15% of 100 is exactly 15 units", "listings": [[10, 15], [1000, 85]], "min": 10, "market": 10, "quantity": 100, "auctions": 2 },
+  { "note": "15% of 101 is 16 units", "listings": [[10, 15], [1000, 86]], "min": 10, "market": 72, "quantity": 101, "auctions": 2 },
+  { "note": "nothing listed", "listings": [], "empty": true }
+]

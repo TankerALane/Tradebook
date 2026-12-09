@@ -67,6 +67,11 @@ Plan: `docs/PLAN.md`. Newest at the top.
   against the v1.18.3 zip: only `Tradebook/` + LICENSE/README/CHANGELOG are packaged (server/, tools/ can't get
   in); every addon file is in the TOC. Tested in game 2026-12-09 (page, greying, slider, tips). **Item 11 done:
   Phase 2 complete.**
+- **Phase 3 (price server) started 2026-12-09.** Code in `server/` (npm workspaces: packages/shared price math +
+  test vectors also checked by the Lua tests, fetcher, api; Postgres 17 roles tb_writer/tb_reader; daily
+  partitions; Dockerfiles; docker-compose.dev.yml; .github/workflows/images.yml → GHCR). Local Docker run OK:
+  15 houses in ~30 s, ~180 MB, ~44k history rows per Blizzard update (updates seen 90 min apart), projected
+  9–12 GB year one; backups keep 7 (user, 2026-12-09). Next: checkpoint B (GHCR images pullable).
 - Second-player checks (`/tbdev nettest`, dev addon; second account on another PC): same faction, whispers and
   the channel work both ways. Sender names arrive as "Name Surname" (space) and whispering that string works.
   Horde and Alliance can't hear each other: the channel is split by faction, whispers fail.

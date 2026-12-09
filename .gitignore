@@ -38,3 +38,8 @@ build/
 .env
 *.env
 !.env.example
+
+# Price server build output (server/)
+node_modules/
+server/**/dist/
+*.tsbuildinfo

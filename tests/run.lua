@@ -1787,6 +1787,19 @@ test("price sharing: taking prices in", function()
     eq(PS.Loses(NOW, "aaaa", NOW - 5, "0000"), false)
 end)
 
+test("prices: seller's net after the cut matches the price server (server/packages/shared/test)", function()
+    local Prices = loadAddon().Prices
+    local f = assert(io.open("server/packages/shared/test/net_vectors.json", "rb"))
+    local text = f:read("*a")
+    f:close()
+    local n = 0
+    for unit, count, cut, net in text:gmatch("%[(%d+),%s*(%d+),%s*([%d%.]+),%s*(%d+)%]") do
+        eq(Prices.Profit(0, tonumber(unit), tonumber(count), tonumber(cut)), tonumber(net))
+        n = n + 1
+    end
+    eq(n >= 7, true)
+end)
+
 test("auction: nearest Blackwater auctioneer and materials saving", function()
     local A = loadAddon().Auction
     local spots = { { town = "Booty Bay", continent = 0, wx = 100, wy = 100 },

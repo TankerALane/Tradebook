@@ -29,3 +29,21 @@ never appear here: only where they are kept.
    environment, the GitHub repo secret and the Cloudflare Pages secret (once they exist).
 3. Re-run the test above, restart the fetcher, and check `/v1/health`.
 If someone copied the client ID only, nothing needs doing: the ID alone can't get a token.
+
+## 2. Local test on the PC (Docker Desktop, 2026-12-09)
+
+1. Docker Desktop from https://www.docker.com/products/docker-desktop/ ("Download for Windows – AMD64"),
+   **All-users installation**, "Use WSL 2 instead of Hyper-V" ticked. Signing in to Docker is optional (not needed).
+2. If Docker says WSL isn't installed and `wsl --install` (or `wsl --install --web-download --no-distribution`, in an
+   admin terminal) answers **Forbidden (403)**: download `wsl.<version>.x64.msi` from
+   https://github.com/microsoft/WSL/releases, check it's signed by Microsoft (file Properties → Digital Signatures),
+   run it, restart. Docker Desktop then shows **Engine running**.
+3. `server/.env` holds the Blizzard credentials and three local database passwords (`POSTGRES_PASSWORD`,
+   `TB_WRITER_PASSWORD`, `TB_READER_PASSWORD`; letters and digits, made up, never leave the PC).
+4. Start: `cd server`, `docker compose -f docker-compose.dev.yml up --build -d`. Check:
+   `docker compose -f docker-compose.dev.yml ps` (all healthy), `... logs -f fetcher` (one `house_updated` line per
+   house per Blizzard update), `curl http://localhost:8080/v1/health` (`"stale":false`).
+   Made-up prices for website work without real data: `... run --rm fetcher node fetcher/dist/seed.js`.
+5. First run: all 15 houses in about 30 s, about 180 MB memory while working. One-hour report (2 Blizzard updates,
+   90 min apart): about 44,000 history rows per update across all houses; projected database about 9–12 GB in
+   year one. Backups: 7 kept (`BACKUP_KEEP`).

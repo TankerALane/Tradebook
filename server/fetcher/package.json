@@ -1,0 +1,16 @@
+{
+  "name": "@tradebook/fetcher",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "dependencies": {
+    "@tradebook/shared": "1.0.0",
+    "pg": "^8.13.0",
+    "stream-json": "^1.9.0"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.11.0",
+    "@types/stream-json": "^1.7.0"
+  }
+}
