@@ -115,7 +115,14 @@ Each item is confirmed with the maintainer before it starts. No beta tags: the w
    scrolls, Trade Goods/Recipe classes) **first**. Each player keeps only the latest shared price per item for the
    houses they play (local SavedVariables). Catch-up: the asker says how new its data is per house; players with
    newer data claim **parts (item ID mod 8)**, freshest scan first, one part each, whispering them at once; parts
-   unclaimed after ~10 s go to the first claimer; one player alone sends all. Whisper rate measured first.
+   unclaimed after ~10 s go to the first claimer; one player alone sends all.
+   **Whisper rate (2026-12-08, `/tbdev nettest rate`, two accounts, 255-character whispers):** every one arrived,
+   660 of 660, none refused: 1 prefix at 1/s and 2/s, 4 prefixes at 1/s each, 8 at 1/s each (8/s), 8 at 0.75/s
+   for a minute. Unlike the channel (about 1/s per prefix, a burst of 10), whispers showed no limit up to 8/s.
+   So one player can whisper a full house (~330 messages) in about 40 s at 8/s; split in parts, a few seconds.
+   **Built:** step 1 (channel sharing after a scan; tested, 7149 of 7149 kept) and step 2 (catch-up: asks 40 s
+   after joining, once a session, for houses with nothing newer than 30 min; answerers whisper 4/s over 4 prefixes;
+   whispered prices only taken in within 10 min of asking; `/tb prices catchup`). Both tested in game with two accounts (2026-12-09: 11545 of 11545 kept).
    Own scans keep 7 daily lows for every item (about 9 MB worst case for 12 houses; trim later if needed).
    Original notes:
 6. **Price sharing** (`Net.lua`, new message type, low priority):

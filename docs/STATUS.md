@@ -22,8 +22,15 @@ Plan: `docs/PLAN.md`. Newest at the top.
 - Profit cut per house (Prices.Cut: 15% at an open Blackwater AH, else 5%).
 - Item 6 step 1 built: `Core/PriceShare.lua` (claim, changed items, profession first, base-36 messages on idle
   lanes, checks, `TradebookDB.sharedPrices`, "shared scan" in the source order and tooltips, `/tb prices sim`).
-  Step 2 (catch-up by whisper, parts by item ID mod 8) after measuring the whisper rate.
-  **Waiting for the in-game test** (sim alone, then two accounts on one faction).
+  Two-account test passed: 7149 items sent in 334 messages, all kept.
+  Whisper rate measured (`/tbdev nettest rate`): 660 of 660 full-size whispers arrived, none refused, up to 8/s.
+- Item 6 step 2 built: catch-up by whisper (PCATCH / PCLAIM, parts by item ID mod 8, fresher data claims sooner,
+  the first claimer takes unclaimed parts after 10 s, 4 whispers/s over 4 prefixes via `Net.Whisper`, stops and
+  hides "No player named" when the asker logs off; whispered prices only within 10 min of asking).
+  Asks 40 s after joining the channel, once a session, for houses with nothing newer than 30 min;
+  `/tb prices catchup` asks now. Two-account test passed (2026-12-09): asked about 2 houses, 11545 of 11545
+  whispered prices kept (Blackwater 5398 = the sender's 5398); the sender answered 16 parts in 551 messages.
+  **Item 6 done.** `/tb prices` opens a copyable window.
 - Second-player checks (`/tbdev nettest`, dev addon; second account on another PC): same faction, whispers and
   the channel work both ways. Sender names arrive as "Name Surname" (space) and whispering that string works.
   Horde and Alliance can't hear each other: the channel is split by faction, whispers fail.

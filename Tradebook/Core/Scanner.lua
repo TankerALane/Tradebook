@@ -108,19 +108,24 @@ local function category(id)
     return c
 end
 
--- Walk to the root category; return its name and whether the camp category is on the path.
+-- Walk to the root category; return its name, whether the camp category is on the path, and its ID.
 local function classify(categoryID)
-    local isCamp, rootName = false, nil
+    local isCamp, rootName, rootID = false, nil, nil
     local id, guard = categoryID, 0
     while id and id ~= 0 and guard < 8 do
         guard = guard + 1
         local c = category(id)
         if not c then break end
         if ns.Camp.IsCampCategory(id, c.n, c.p, ns.db.campCategories) then isCamp = true end
-        rootName = c.n
+        rootName, rootID = c.n, id
         id = c.p
     end
-    return rootName, isCamp
+    return rootName, isCamp, rootID
+end
+
+local function english()
+    local locale = Compat.Call("GetLocale")
+    return locale == nil or tostring(locale):match("^en") ~= nil
 end
 
 -- The profession currently open in the trade-skill session, if it's this character's own.
@@ -139,7 +144,7 @@ end
 local function cacheRecipe(id, info, skillLineID, professionName, db)
     db = db or ns.db
     local cached = db.recipes[id]
-    local rootName, isCamp = classify(info.categoryID)
+    local rootName, isCamp, rootID = classify(info.categoryID)
     local data = {
         s = skillLineID,
         n = info.name,
@@ -147,7 +152,7 @@ local function cacheRecipe(id, info, skillLineID, professionName, db)
         i = info.icon,
         t = info.maxTrivialLevel,
         camp = isCamp or nil,
-        x = (rootName ~= nil and rootName ~= professionName) or nil,
+        x = Recipes.IsExtra(ns.Professions.Get(skillLineID), rootID, rootName, professionName, english()),
     }
     if isCamp and info.categoryID then db.campCategories[info.categoryID] = skillLineID end
     if not cached or not cached.r then
@@ -166,7 +171,8 @@ local function cacheRecipe(id, info, skillLineID, professionName, db)
             data.q1, data.q2 = schem.quantityMin, schem.quantityMax
         end
     end
-    Recipes.Store(db, id, data)
+    local r = Recipes.Store(db, id, data)
+    r.x, r.camp = data.x, data.camp -- Store keeps old values for nil fields: clear these explicitly
 end
 
 -- Cache one recipe by ID into a given DB (used by /tb fake, which must not touch the real
@@ -421,6 +427,8 @@ function Scanner.Start()
     ns.On("PLAYER_LEVEL_UP", function(_, level) if ns.char then ns.char.level = level end end)
     ns.On("PLAYER_LOGOUT", function() if ns.char then ns.char.lastSeen = now() end end)
 
+    local fixed = Recipes.FixExtras(ns.db, english())
+    if fixed > 0 then ns.Debug("re-marked", fixed, "recipes as extras or not") end
     Scanner.Professions()
     Scanner.Bags()
     ns.Throttle("quick", 3, Scanner.QuickRecipes)

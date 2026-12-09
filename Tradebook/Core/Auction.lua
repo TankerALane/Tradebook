@@ -640,6 +640,7 @@ function Auction.Command(rest)
         return ns.Print(word == "on" and L.PRICES_ON_TEXT or L.PRICES_OFF)
     end
     if word == "sim" then return ns.PriceShare.Simulate(rest:match("^%S+%s+(%d+)")) end
+    if word == "catchup" then return ns.PriceShare.CatchUpCommand() end
     if word == "tab" then -- where the Scan tab is (debugging its placement)
         if not button then return ns.Print("Scan tab: not made" .. (_G.AuctionHouseFrame and "" or " (no AH window yet)")) end
         local function n(v) return v == nil and "nil" or Compat.IsSecret(v) and "secret" or tostring(math.floor(v + 0.5)) end
@@ -659,7 +660,61 @@ function Auction.Command(rest)
         for _, line in ipairs(Auction.ItemLines(id)) do ns.Print(line) end
         return
     end
-    for _, line in ipairs(Auction.StatusLines()) do ns.Print(line) end
+    Auction.ShowStatus()
+end
+
+-- /tb prices: the status lines in a window, selectable to copy.
+local statusFrame
+function Auction.ShowStatus()
+    local text = table.concat(Auction.StatusLines(), "\n")
+    if not CreateFrame then return ns.Print(text) end
+    local f = statusFrame
+    if not f then
+        local W = ns.W
+        f = CreateFrame("Frame", "TradebookPricesStatusFrame", UIParent, "BasicFrameTemplateWithInset")
+        f:SetSize(560, 300)
+        f:SetPoint("CENTER")
+        f:SetFrameStrata("DIALOG")
+        f:SetToplevel(true)
+        f:SetMovable(true)
+        f:EnableMouse(true)
+        f:RegisterForDrag("LeftButton")
+        f:SetScript("OnDragStart", f.StartMoving)
+        f:SetScript("OnDragStop", f.StopMovingOrSizing)
+        f.title = W.Text(f, "GameFontHighlight", "CENTER")
+        f.title:SetPoint("TOP", 0, -5)
+        f.title:SetText(L.PRICES_STATUS_TITLE)
+        local scroll = CreateFrame("ScrollFrame", nil, f, "UIPanelScrollFrameTemplate")
+        scroll:SetPoint("TOPLEFT", 12, -30)
+        scroll:SetPoint("BOTTOMRIGHT", -32, 40)
+        f.box = CreateFrame("EditBox", nil, scroll)
+        f.box:SetMultiLine(true)
+        f.box:SetFontObject("ChatFontNormal")
+        f.box:SetWidth(500)
+        f.box:SetAutoFocus(false)
+        f.box:SetScript("OnEscapePressed", function() f:Hide() end)
+        -- Read-only: typing puts the text back.
+        f.box:SetScript("OnTextChanged", function(self, user) if user then self:SetText(f.text or "") end end)
+        scroll:SetScrollChild(f.box)
+        f.select = W.Button(f, L.SHARE_SELECT, 120, 22)
+        f.select:SetPoint("BOTTOMLEFT", 12, 10)
+        f.select:SetScript("OnClick", function()
+            f.box:SetFocus()
+            f.box:HighlightText()
+        end)
+        f.hint = W.Text(f, "GameFontDisableSmall")
+        f.hint:SetPoint("LEFT", f.select, "RIGHT", 10, 0)
+        f.hint:SetText(L.PRICES_STATUS_COPY)
+        f.refresh = W.Button(f, L.PRICES_STATUS_REFRESH, 90, 22)
+        f.refresh:SetPoint("BOTTOMRIGHT", -12, 10)
+        f.refresh:SetScript("OnClick", function() Auction.ShowStatus() end)
+        tinsert(UISpecialFrames, "TradebookPricesStatusFrame")
+        statusFrame = f
+    end
+    f.text = text
+    f.box:SetText(text)
+    f.box:ClearFocus()
+    f:Show()
 end
 
 function Auction.Start()

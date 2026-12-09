@@ -610,7 +610,7 @@ local selfSender -- how the channel names you (learned from your first echo)
 local version = 0      -- bumped when heard data changes (caches)
 local senders = {}     -- [who] = { minute, n }: flood protection
 local cached = {}
-local stats = { sent = 0, heard = 0, players = {}, relayed = 0, acked = 0, synced = 0, refused = 0 }
+local stats = { sent = 0, heard = 0, players = {}, relayed = 0, acked = 0, synced = 0, refused = 0, whispered = 0 }
 local collector = false -- this copy collects passed-along reports (dev/TradebookDev)
 local relayQueue = {}   -- heard reports to pass along to a collector
 local sentRelay = {}    -- [msgID] = the report it carried (marked relayed on the collector's ACK)
@@ -733,6 +733,79 @@ function Net.PricesWaiting() return #priceQueue end
 function Net.ClearPrices() priceQueue = {} end
 function Net.SendControl(what, arg) if enabled() and channelID then control(what, arg) end end
 function Net.Ready() return enabled() and channelID ~= nil end
+
+-- Whispers (auction price catch-up, Core/PriceShare.lua): one player at a time, WHISPER_RATE a
+-- second spread over the first WHISPER_PREFIXES lane prefixes (measured 2026-12-08: 660 of 660
+-- full-size whispers arrived at up to 8 a second, none refused). Stops when the game says the
+-- player isn't online, and hides those "No player named" lines.
+Net.WHISPER_RATE = 4
+Net.WHISPER_PREFIXES = 4
+
+-- PURE. The name in a "no player named" system line, from the game's format string
+-- ("No player named '%s' is currently playing."); nil for any other line.
+function Net.NotFoundName(msg, fmt)
+    if type(msg) ~= "string" or type(fmt) ~= "string" or not fmt:find("%s", 1, true) then return nil end
+    local pattern = "^" .. fmt:gsub("[%^%$%(%)%%%.%[%]%*%+%-%?]", "%%%0"):gsub("%%%%s", "(.+)", 1) .. "$"
+    return msg:match(pattern)
+end
+
+local whisper  -- { target, msgs, i, done, pauseUntil, ticker }
+local goneName, goneUntil -- a player who went offline mid-whisper: hide the game's lines for a while
+
+local function whisperEnd(reason)
+    local w = whisper
+    if not w then return end
+    whisper = nil
+    w.ticker:Cancel()
+    if w.done then w.done(reason, w.i) end
+end
+
+local function whisperTick()
+    local w = whisper
+    if not w or GetTime() < w.pauseUntil then return end
+    if not enabled() then return whisperEnd("off") end
+    if w.i >= #w.msgs then return whisperEnd("done") end
+    local k = w.i + 1
+    local result = Compat.Call("C_ChatInfo.SendAddonMessage", Net.LanePrefix((k - 1) % Net.WHISPER_PREFIXES + 1),
+        w.msgs[k], "WHISPER", w.target)
+    if Net.SendOutcome(result, Enum and Enum.SendAddonMessageResult) == "backoff" then
+        w.pauseUntil = GetTime() + 2
+        stats.refused = stats.refused + 1
+        return
+    end
+    w.i = k
+    stats.whispered = stats.whispered + 1
+end
+
+-- Whisper `msgs` to `target` (the sender name exactly as the game gave it). While whispering
+-- that player, more messages are added to the end; another player: false (busy).
+-- done(reason, sent): "done", "gone" (offline) or "off".
+function Net.Whisper(target, msgs, done)
+    if whisper then
+        if whisper.target ~= target then return false end
+        for _, m in ipairs(msgs) do whisper.msgs[#whisper.msgs + 1] = m end
+        return true
+    end
+    local copy = {}
+    for _, m in ipairs(msgs) do copy[#copy + 1] = m end
+    whisper = { target = target, msgs = copy, i = 0, done = done, pauseUntil = 0 }
+    whisper.ticker = C_Timer.NewTicker(1 / Net.WHISPER_RATE, whisperTick)
+    return true
+end
+-- Whispering someone (other than `target`, when given)?
+function Net.WhisperBusy(target) return whisper ~= nil and whisper.target ~= target end
+
+local function onSystemLine(_, _, msg)
+    local name = Net.NotFoundName(msg, _G.ERR_CHAT_PLAYER_NOT_FOUND_S)
+    if not name then return false end
+    local function same(target) return target and (name == target or name == target:match("^%S+")) end
+    if whisper and same(whisper.target) then
+        goneName, goneUntil = whisper.target, GetTime() + 30
+        whisperEnd("gone")
+        return true
+    end
+    return same(goneName) and GetTime() < (goneUntil or 0)
+end
 
 -- Queue one of your scans for sending: only when it says something you haven't sent yet (a
 -- first visit, or something new or changed at the NPC; Net.Fingerprint). force: a collector
@@ -1044,7 +1117,15 @@ function Net.SetEnabled(on)
 end
 
 local function onAddonMessage(_, prefix, text, chatType, sender)
-    if not Net.LaneOfPrefix(prefix) or chatType ~= "CHANNEL" or not enabled() then return end
+    if not Net.LaneOfPrefix(prefix) or not enabled() then return end
+    -- Whispers: only auction prices (a catch-up you asked for; Core/PriceShare.lua checks that).
+    if chatType == "WHISPER" then
+        if ns.PriceShare and tostring(text):match("^%w+~P~") then
+            ns.PriceShare.OnWhisper(text, Net.Hash(tostring(sender or "")))
+        end
+        return
+    end
+    if chatType ~= "CHANNEL" then return end
     sender = tostring(sender or "")
     -- Your own messages come back on the channel: known by this session's tag (and, once one
     -- has come back, by how the channel names you).
@@ -1179,6 +1260,9 @@ function Net.Start()
     end
     for i = 1, Net.LANES do Compat.Call("C_ChatInfo.RegisterAddonMessagePrefix", Net.LanePrefix(i)) end
     ns.On("CHAT_MSG_ADDON", onAddonMessage)
+    local addFilter = _G.ChatFrame_AddMessageEventFilter
+        or (_G.ChatFrameUtil and _G.ChatFrameUtil.AddMessageEventFilter)
+    if addFilter then addFilter("CHAT_MSG_SYSTEM", onSystemLine) end
     ns.On("PLAYER_ENTERING_WORLD", function()
         C_Timer.After(10, join)
     end)

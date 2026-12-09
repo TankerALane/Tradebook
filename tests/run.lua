@@ -918,6 +918,13 @@ test("vendor database: sources merge, scanned first", function()
     local asked = {}
     eq(#V.BelowSellPrice(S, "", nameOf, auc, function(id) asked[id] = true return id ~= 4306 end), 2, "item filters")
     eq(asked[2319], nil, "filters only asked for items already cheaper")
+    -- the game's own sell price wins over the data file (Golem Heart: file 2g 50s, game 50s)
+    local live = { [9999] = 1, [4306] = 60 } -- 9999 really sells for 1c: not cheaper any more
+    local seen = {}
+    local list, unknown = V.BelowSellPrice(S, "", nameOf, auc, nil, function(id) seen[id] = true return live[id] end)
+    eq(#list, 2, "9999 dropped: the game says a vendor pays only 1c")
+    eq(unknown, 1, "Light Leather: the game didn't know it yet, the file's price is used")
+    eq(seen[2319], nil, "the game is only asked about items cheaper by the file")
     -- name matches keep unknown names (they may load) so typing can narrow from them
     local pool = { { lower = "copper bar" }, { lower = "tin bar" }, {} }
     local low = function(e) return e.lower end
@@ -1779,6 +1786,69 @@ test("price sharing: taking prices in", function()
     eq(PS.Loses(NOW, "aaaa", NOW - 5, "0000"), false)
 end)
 
+test("recipes: extras by top category in any language", function()
+    local addon = loadAddon()
+    local R, P = addon.Recipes, addon.Professions
+    local alchemy, smithing = P.Get(171), P.Get(164)
+    eq(R.IsExtra(alchemy, 2424, "연금술", "Alchemy", false), nil)  -- its own top category, Korean name
+    eq(R.IsExtra(alchemy, 2592, "SEASON OF DISCOVERY", "Alchemy", true), true)
+    eq(R.IsExtra(alchemy, nil, nil, "Alchemy", true), nil)        -- category unknown: shown
+    eq(R.IsExtra(smithing, 9999, "SEASON OF DISCOVERY", "Blacksmithing", true), true) -- by name, English
+    eq(R.IsExtra(smithing, 9999, "대장기술", "Blacksmithing", false), nil)          -- other languages: shown
+    -- Saved marks from before the fix are repaired: a Korean client's learned Alchemy recipe was hidden.
+    local db = { categories = { [2424] = { n = "연금술" }, [2450] = { n = "비약", p = 2424 },
+        [2592] = { n = "SEASON OF DISCOVERY" } },
+        recipes = { [1] = { s = 171, c = 2450, x = true }, [2] = { s = 171, c = 2592 }, [3] = { s = 171, c = 2450 } } }
+    eq(R.FixExtras(db, false), 2)
+    eq(db.recipes[1].x, nil)
+    eq(db.recipes[2].x, true)
+    eq(db.recipes[3].x, nil)
+    eq(R.FixExtras(db, false), 0)
+end)
+
+test("price sharing: catch-up parts and whispers", function()
+    local addon = loadAddon()
+    local PS, A, N = addon.PriceShare, addon.Auction, addon.Net
+    local own = { [8] = A.Encode({ min = 100, qty = 5, at = NOW - 600 }),
+        [16] = A.Encode({ min = 50, qty = 2, at = NOW - 9 * DAY }), -- too old
+        [9] = A.Encode({ min = 70, qty = 1, at = NOW - 600 }) }
+    local shared = { [8] = PS.Encode(90, 3, NOW - 7200), -- older than own: own wins
+        [24] = PS.Encode(30, 1, NOW - 300), [32] = PS.Encode(40, 1, NOW - 4000) }
+    eq(PS.Newest(own, shared, A.Decode, NOW), NOW - 300)
+    eq(PS.Newest({}, {}, A.Decode, NOW), 0)
+    local function prof(id) return id == 32 end
+    -- Part 0 (IDs divisible by 8), newer than an hour ago: 32 (profession) first, then newest first.
+    local list = PS.CatchList(own, shared, NOW - 3600, { [0] = true }, NOW, prof, A.Decode)
+    eq(#list, 2) -- 32 is older than `since`; 16 too old; 9 another part
+    eq(list[1][1], 24)
+    eq(list[2][1], 8)
+    eq(list[2][2], 100)
+    list = PS.CatchList(own, shared, 0, { [0] = true, [1] = true }, NOW, prof, A.Decode)
+    eq(list[1][1], 32) -- profession first
+    eq(#list, 4)
+    -- Same-time items share a message; each message carries its own scan time.
+    local n = 0
+    local function newID() n = n + 1 return "m" .. n end
+    local msgs = PS.PackRuns("normal:Horde", list, newID)
+    eq(#msgs, 3) -- 32 | 24 | 8 and 9 (both NOW - 600)
+    local house, at, items = PS.Unpack(msgs[3])
+    eq(house, "normal:Horde")
+    eq(at, NOW - 600)
+    eq(#items, 2)
+    -- Fresher data claims sooner; parts in order.
+    assert(PS.CatchWait(NOW - 60, NOW, 0) < PS.CatchWait(NOW - 5 * 3600, NOW, 0))
+    eq(PS.CatchWait(NOW - 30 * DAY, NOW, 1), 10.5)
+    eq(PS.NextPart({ [0] = true, [1] = true }), 2)
+    local all = {}
+    for p = 0, PS.PARTS - 1 do all[p] = true end
+    eq(PS.NextPart(all), nil)
+    -- "No player named" lines.
+    local fmt = "No player named '%s' is currently playing."
+    eq(N.NotFoundName("No player named 'Aa Bb' is currently playing.", fmt), "Aa Bb")
+    eq(N.NotFoundName("Something else.", fmt), nil)
+    eq(N.NotFoundName("x", nil), nil)
+end)
+
 test("auction: tooltip trend and house order", function()
     local A = loadAddon().Auction
     local today = math.floor(NOW / DAY)
@@ -1834,6 +1904,31 @@ test("dev: net test pings pack and parse", function()
     eq(D.NetTestParse("hello"), nil)
     eq(D.NetTestParse(nil), nil)
     eq(#D.NetTestLines({ log = {} }), 1)
+end)
+
+test("dev: whisper rate test messages", function()
+    SlashCmdList = SlashCmdList or {}
+    assert(loadfile("dev/TradebookDev/Dev.lua"))()
+    assert(loadfile("dev/TradebookDev/NetTest.lua"))()
+    local D = TradebookDev
+    local msg = D.NetRatePack("a1b2", 3, 17, 80)
+    eq(#msg, 255)
+    local m = D.NetRateParse(msg)
+    eq(m.kind, "T")
+    eq(m.phase, 3)
+    eq(m.n, 17)
+    eq(m.total, 80)
+    local s = D.NetRateParse(D.NetRateSummary("a1b2", 2, 12, 10, 2, 19.96))
+    eq(s.kind, "S")
+    eq(s.got, 12)
+    eq(s.second, 2)
+    eq(s.span, 20)
+    eq(D.NetRateParse("a1b2~C~3~Horde~Normal"), nil) -- a ping is not a rate message
+    eq(D.NetTestParse(msg), nil)
+    eq(D.NetRateTotal({ lanes = 8, each = 0.75, secs = 60 }), 360)
+    local lines = D.NetTestLines({ log = { { at = 0, dir = "rate", phase = 1, to = "A B", lanes = 1, each = 1,
+        secs = 20, sent = 20, ok = 20, refused = "", got = 20, first = 10, second = 10, span = 19 } } })
+    assert(lines[1]:find("got 20 %(10 %+ 10%) over 19.0 s"), lines[1])
 end)
 
 test("dev: counts what came in since the last import", function()

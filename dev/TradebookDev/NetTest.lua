@@ -12,6 +12,13 @@
 -- So the sender learns which way works: "reply by whisper" and/or "reply on the channel".
 -- Each message carries the sender's faction and ruleset, so a Horde-Alliance pair shows whether the
 -- channel crosses factions. Your own channel message coming back is noted as the echo.
+-- /tbdev nettest rate <Name Surname>: how fast addon whispers go (for the price catch-up, item 6
+--   step 2). Full-size (255) whispers in phases (RATE_PHASES): one prefix at 1/s, then 2/s; 4 and
+--   8 prefixes at 1/s each; 8 at 0.75/s each for a minute (Tradebook's pace). GAP s between
+--   phases. The sender counts sends accepted and refused (by reason); the other player counts
+--   what arrived (first and second half of the phase) and whispers a summary back.
+--   /tbdev nettest rate stop: stop early. Channel results for comparison (RateTest.lua): about
+--   1/s per prefix and channel, a burst of 10, and sending faster stops the refill.
 -- /tbdev nettest: a window with the log to copy. /tbdev nettest clear: forget it.
 -- The log (TradebookDevDB.netTest, at most MAX_LOG) keeps the other player's name as the game wrote
 -- it, to see its form (with or without "-Surname"). Local only: this file's records are never
@@ -20,6 +27,7 @@
 local Dev = TradebookDev
 
 local PREFIX = "TBDEVNET"
+local RATE_PREFIX = "TBDEVW" -- whisper rate test: TBDEVW1..TBDEVW8
 local CHANNEL = "TradebookShare"
 local MAX_LOG = 60
 local REPLY_WAIT = 10   -- s before "no reply" is printed
@@ -135,8 +143,20 @@ local function answer(m, sender)
     log({ dir = "answer", n = m.n, to = sender, whisperResult = rw, channelResult = rc })
 end
 
+local onRate, onSummary
+
 local function onAddon(prefix, text, how, sender)
+    if type(prefix) == "string" and prefix:sub(1, #RATE_PREFIX) == RATE_PREFIX and prefix ~= PREFIX then
+        local m = Dev.NetRateParse(text)
+        if m and m.kind == "T" and m.session ~= session then onRate(m, type(sender) == "string" and sender or "?") end
+        return
+    end
     if prefix ~= PREFIX then return end
+    local s = Dev.NetRateParse(text)
+    if s then
+        if s.kind == "S" then onSummary(s) end
+        return
+    end
     local m = Dev.NetTestParse(text)
     if not m then return end
     if type(sender) ~= "string" then sender = "?" end
@@ -161,13 +181,191 @@ local function onAddon(prefix, text, how, sender)
     answer(m, sender)
 end
 
+---------------------------------------------------------------------------
+-- Whisper rate test
+---------------------------------------------------------------------------
+
+local RATE_LANES = 8
+local RATE_LEN = 255
+local GAP = 15        -- s between phases (late whispers, the allowance refills)
+local QUIET = 5       -- s without a whisper before the other player sends its summary
+Dev.RATE_PHASES = {
+    { lanes = 1, each = 1, secs = 20 },
+    { lanes = 1, each = 2, secs = 20 },
+    { lanes = 4, each = 1, secs = 20 },
+    { lanes = 8, each = 1, secs = 20 },
+    { lanes = 8, each = 0.75, secs = 60 },
+}
+
+local function ratePrefix(i) return RATE_PREFIX .. i end
+
+-- PURE. A rate whisper: "<session>~T~<phase>~<n>~<total>~" padded with "x" to RATE_LEN.
+function Dev.NetRatePack(sess, phase, n, total)
+    local s = ("%s~T~%d~%d~%d~"):format(sess, phase, n, total)
+    return s .. ("x"):rep(RATE_LEN - #s)
+end
+
+-- PURE. A summary: "<session>~S~<phase>~<got>~<first half>~<second half>~<span tenths>".
+function Dev.NetRateSummary(sess, phase, got, first, second, span)
+    return ("%s~S~%d~%d~%d~%d~%d"):format(sess, phase, got, first, second, math.floor(span * 10 + 0.5))
+end
+
+-- PURE. Either kind back; nil for anything else.
+function Dev.NetRateParse(text)
+    if type(text) ~= "string" then return nil end
+    local sess, phase, n, total = text:match("^(%x%x%x%x)~T~(%d+)~(%d+)~(%d+)~x*$")
+    if sess then
+        return { kind = "T", session = sess, phase = tonumber(phase), n = tonumber(n), total = tonumber(total) }
+    end
+    local got, first, second, span
+    sess, phase, got, first, second, span = text:match("^(%x%x%x%x)~S~(%d+)~(%d+)~(%d+)~(%d+)~(%d+)$")
+    if not sess then return nil end
+    return { kind = "S", session = sess, phase = tonumber(phase), got = tonumber(got), first = tonumber(first),
+        second = tonumber(second), span = tonumber(span) / 10 }
+end
+
+-- PURE. How many whispers a phase sends.
+function Dev.NetRateTotal(p) return math.floor(p.lanes * p.each * p.secs + 0.5) end
+
+local rateNames
+local function refusedName(r)
+    if r == true or r == 0 or r == nil then return nil end
+    if not rateNames then
+        rateNames = {}
+        for k, v in pairs(Enum and Enum.SendAddonMessageResult or {}) do rateNames[v] = k end
+    end
+    if r == false then return "Refused" end
+    return rateNames[r] or ("result " .. tostring(r))
+end
+
+local rate -- the run in progress: { target, index, phase = { sent, ok, refused = {}, ticker }, timer }
+
+local function rateLog(p, idx)
+    local parts = {}
+    for k, v in pairs(p.refused) do parts[#parts + 1] = k .. " " .. v end
+    table.sort(parts)
+    local ph = Dev.RATE_PHASES[idx]
+    log({ dir = "rate", phase = idx, lanes = ph.lanes, each = ph.each, secs = ph.secs, to = rate and rate.target,
+        sent = p.sent, ok = p.ok, refused = table.concat(parts, ", "), got = p.summary and p.summary.got,
+        first = p.summary and p.summary.first, second = p.summary and p.summary.second,
+        span = p.summary and p.summary.span })
+end
+
+local function phaseText(ph)
+    return ("%d prefix%s at %s/s each"):format(ph.lanes, ph.lanes == 1 and "" or "es", tostring(ph.each))
+end
+
+local runPhase
+
+local function endPhase()
+    local idx, p = rate.index, rate.phase
+    local ph = Dev.RATE_PHASES[idx]
+    local s = p.summary
+    local refused = 0
+    for _, v in pairs(p.refused) do refused = refused + v end
+    say(("phase %d (%s): %d sent, %d accepted, %d refused; %s."):format(idx, phaseText(ph), p.sent, p.ok, refused,
+        s and ("they got %d (%d in the first half, %d in the second) over %.1f s"):format(s.got, s.first, s.second,
+            s.span) or "no summary back"))
+    rateLog(p, idx)
+    if idx >= #Dev.RATE_PHASES then
+        say("Whisper rate test done. /tbdev nettest shows the log to copy.")
+        rate = nil
+        return
+    end
+    runPhase(idx + 1)
+end
+
+runPhase = function(idx)
+    local ph = Dev.RATE_PHASES[idx]
+    local total = Dev.NetRateTotal(ph)
+    local p = { sent = 0, ok = 0, refused = {} }
+    rate.index, rate.phase = idx, p
+    say(("phase %d: %s for %d s (%d whispers)."):format(idx, phaseText(ph), ph.secs, total))
+    local n = 0
+    p.ticker = C_Timer.NewTicker(1 / (ph.lanes * ph.each), function()
+        if not rate or rate.phase ~= p then return end
+        n = n + 1
+        local lane = (n - 1) % ph.lanes + 1
+        local ok, r = pcall(_G.C_ChatInfo.SendAddonMessage, ratePrefix(lane),
+            Dev.NetRatePack(session, idx, n, total), "WHISPER", rate.target)
+        p.sent = p.sent + 1
+        local why
+        if ok then why = refusedName(r) else why = "error " .. tostring(r) end
+        if why then p.refused[why] = (p.refused[why] or 0) + 1 else p.ok = p.ok + 1 end
+        if n >= total then
+            rate.timer = C_Timer.NewTimer(GAP, function() if rate and rate.phase == p then endPhase() end end)
+        end
+    end, total)
+end
+
+local function startRate(target)
+    if rate then return say("A whisper rate test is already running (/tbdev nettest rate stop).") end
+    rate = { target = target }
+    local secs = 0
+    for _, ph in ipairs(Dev.RATE_PHASES) do secs = secs + ph.secs + GAP end
+    say(("Whisper rate test to %s: %d phases, about %d minutes. Keep both players logged in."):format(target,
+        #Dev.RATE_PHASES, math.ceil(secs / 60)))
+    runPhase(1)
+end
+
+local function stopRate()
+    if not rate then return say("No whisper rate test is running.") end
+    if rate.phase and rate.phase.ticker then rate.phase.ticker:Cancel() end
+    if rate.timer then rate.timer:Cancel() end
+    rateLog(rate.phase, rate.index)
+    rate = nil
+    say("Whisper rate test stopped.")
+end
+
+-- The other side: count arrivals per sender session and phase, then whisper a summary.
+local heard = {} -- [session .. "/" .. phase] = { got, first, second, firstAt, lastAt, sender, n }
+
+local function sendSummary(key)
+    local h = heard[key]
+    if not h or GetTime() - h.lastAt < QUIET - 0.1 then return end
+    local msg = Dev.NetRateSummary(h.session, h.phase, h.got, h.first, h.second, h.lastAt - h.firstAt)
+    pcall(_G.C_ChatInfo.SendAddonMessage, PREFIX, msg, "WHISPER", h.sender)
+    say(("rate phase %d from %s: got %d of %d (%d first half, %d second) over %.1f s; summary sent."):format(
+        h.phase, h.sender, h.got, h.total, h.first, h.second, h.lastAt - h.firstAt))
+    log({ dir = "heard", phase = h.phase, from = h.sender, got = h.got, total = h.total, first = h.first,
+        second = h.second, span = h.lastAt - h.firstAt })
+    heard[key] = nil
+end
+
+onRate = function(m, sender)
+    local key = m.session .. "/" .. m.phase
+    local h = heard[key]
+    local now = GetTime()
+    if not h then
+        h = { session = m.session, phase = m.phase, total = m.total, got = 0, first = 0, second = 0,
+            firstAt = now, sender = sender }
+        heard[key] = h
+    end
+    h.got, h.lastAt = h.got + 1, now
+    if m.n <= m.total / 2 then h.first = h.first + 1 else h.second = h.second + 1 end
+    C_Timer.After(QUIET, function() sendSummary(key) end)
+end
+
+onSummary = function(m)
+    if m.session ~= session or not rate or rate.index ~= m.phase or not rate.phase then return end
+    rate.phase.summary = m
+end
+
 -- PURE. The report lines.
 function Dev.NetTestLines(t)
     local out = {}
     for _, e in ipairs(t and t.log or {}) do
         local when = date and date("%m-%d %H:%M:%S", e.at) or tostring(e.at)
         local line
-        if e.dir == "out" then
+        if e.dir == "rate" then
+            line = ("rate phase %d to %s, %d prefixes at %s/s for %d s: sent %d, accepted %d, refused %s; got %s"):
+                format(e.phase, tostring(e.to), e.lanes, tostring(e.each), e.secs, e.sent, e.ok,
+                    e.refused ~= "" and e.refused or "0",
+                    e.got and ("%d (%d + %d) over %.1f s"):format(e.got, e.first, e.second, e.span) or "no summary")
+        elseif e.dir == "heard" then
+            line = ("rate phase %d from %s: got %d of %d (%d + %d) over %.1f s"):format(e.phase, e.from, e.got,
+                e.total, e.first, e.second, e.span)
+        elseif e.dir == "out" then
             line = ("sent %s ping %d to %s (%s, %s): %s"):format(e.kind == "W" and "whisper" or "channel", e.n, e.to,
                 e.faction, e.ruleset, e.result)
         elseif e.dir == "result" then
@@ -188,11 +386,17 @@ function Dev.NetTestLines(t)
     return out
 end
 
--- /tbdev nettest [whisper <Name-Surname> | channel | clear]. `arg` keeps its case (names).
+-- /tbdev nettest [whisper <Name-Surname> | channel | rate <Name Surname> | rate stop | clear].
+-- `arg` keeps its case (names).
 function Dev.NetTest(arg)
     arg = arg or ""
     local cmd, rest = arg:match("^(%S*)%s*(.-)$")
     cmd = cmd:lower()
+    if cmd == "rate" then
+        if rest:lower() == "stop" then return stopRate() end
+        if rest == "" then return say("Usage: /tbdev nettest rate Name Surname (as the game writes it)") end
+        return startRate(rest)
+    end
     if cmd == "whisper" then
         if rest == "" then return say("Usage: /tbdev nettest whisper Name-Surname") end
         return ping("W", rest)
@@ -208,7 +412,10 @@ end
 
 if CreateFrame then
     local chat = _G.C_ChatInfo
-    if chat and chat.RegisterAddonMessagePrefix then chat.RegisterAddonMessagePrefix(PREFIX) end
+    if chat and chat.RegisterAddonMessagePrefix then
+        chat.RegisterAddonMessagePrefix(PREFIX)
+        for i = 1, RATE_LANES do chat.RegisterAddonMessagePrefix(ratePrefix(i)) end
+    end
     local f = CreateFrame("Frame")
     f:RegisterEvent("CHAT_MSG_ADDON")
     f:SetScript("OnEvent", function(_, _, ...) onAddon(...) end)

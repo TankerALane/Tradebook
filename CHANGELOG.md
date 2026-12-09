@@ -6,8 +6,21 @@ Tradebook 2.0 work in progress (released together as v2.0.0 once tested; off unt
 - **Auction house prices.** A "Tradebook: Scan" tab on the auction house (after its other tabs, glowing while it scans) reads the lowest price and quantity of every item in about a minute. Tradebook tells your faction's house from Blackwater's by the deposit. Prices are kept per house with the lowest price of each of the last 7 days. `/tb prices` shows what was saved, `/tb prices <item>` one item's prices, `/tb scan` scans.
 - **Your own prices everywhere.** Craft costs, profit, the shopping list and rank-up prices use your latest scan first, then Auctionator's, and say which ("your scan, 3 h" / "Auctionator, 2 days"). They now work without Auctionator too.
 - **Price in item tooltips.** Your house's lowest price, how old it is and how it compares with the last days (+12%). The other auction houses of your ruleset too. Hold Shift over a stack for the whole stack's prices.
-- **Prices shared between players.** After a finished scan, Tradebook shares what changed with other Tradebook users of your faction (profession items first), and keeps the latest prices it hears from them, marked "shared". Your own scan wins unless a shared one is more than an hour newer; odd prices wait until a second player agrees.
+- **Prices shared between players.** After a finished scan, Tradebook shares what changed with other Tradebook users of your faction (profession items first), and keeps the latest prices it hears from them, marked "shared". Your own scan wins unless a shared one is more than an hour newer; odd prices wait until a second player agrees. When you log in, players with newer prices whisper them to you, each sending a share, so you're caught up within seconds (`/tb prices catchup` asks again).
 - Profit and disenchant value take off the cut of the auction house you'd sell at: 15% at Blackwater, 5% at your faction's.
+
+## v1.18.2
+
+### Fixed
+- **Vendor > Auction showed the wrong vendor price for some items** (Golem Heart and other items said 2g 50s; a vendor really pays 50s). The game data file has the old price for a few items the server changed; Tradebook now uses the price the game itself shows, and the data file only for items the game hasn't loaded yet.
+
+## v1.18.1
+
+### Fixed
+- **Learned recipes hidden in non-English game clients** (reported for Alchemy in Korean): Tradebook told Season of Discovery extras apart from a profession's own recipes by the English profession name, so learned recipes could be marked as extras and left out of the "Learned" list. It now uses the game's category IDs, which are the same in every language, and repairs the wrong marks when you log in.
+
+### Data
+- Community data from players' visits: 887 vendors, 239 trainers, 1222 disenchants, factions of 635 NPCs.
 
 ## v1.18.0
 

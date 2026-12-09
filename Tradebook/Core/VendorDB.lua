@@ -342,11 +342,19 @@ end
 -- items a vendor buys are looked at); nameOf(itemID): the name if known (nothing is loaded
 -- for it), or nil; auctionOf(itemID): copper per item or nil; passes(itemID): the item
 -- filters (nil = none), asked only for items already cheaper. With a needle, items whose name
--- isn't known are left out.
-function VendorDB.BelowSellPrice(sells, needle, nameOf, auctionOf, passes)
-    local out = {}
-    for id, sell in pairs(sells) do
+-- isn't known are left out. liveSell(itemID): what the game itself says a vendor pays, or nil
+-- when it doesn't know yet (asked only for items cheaper by the data file). The game wins: the
+-- server changes some prices after the data file is made (Golem Heart: 2g 50s in the file, 50s in
+-- game). Returns the list and how many items the game didn't know yet.
+function VendorDB.BelowSellPrice(sells, needle, nameOf, auctionOf, passes, liveSell)
+    local out, unknown = {}, 0
+    for id, fileSell in pairs(sells) do
         local auction = auctionOf(id)
+        local sell = fileSell
+        if auction and auction < sell and liveSell then
+            local live = liveSell(id)
+            if live and live > 0 then sell = live else unknown = unknown + 1 end
+        end
         if auction and auction < sell then
             local name = nameOf(id)
             if (needle == "" or (name and name:lower():find(needle, 1, true))) and (not passes or passes(id)) then
@@ -362,7 +370,7 @@ function VendorDB.BelowSellPrice(sells, needle, nameOf, auctionOf, passes)
         if na ~= nb then return na < nb end
         return a.itemID < b.itemID
     end)
-    return out
+    return out, unknown
 end
 
 -- Item names already known, without asking the game for any (asking for thousands of items
@@ -379,21 +387,42 @@ local function nameOf(itemID)
     return knownNames[itemID]
 end
 
+-- What the game says a vendor pays for an item, only when its data is already loaded; otherwise
+-- asks for it (at most LIVE_SELL_ASK a rebuild) and answers nil (the data file's price is used).
+local LIVE_SELL_ASK = 200
+local asked = 0
+local function liveSell(itemID)
+    local C = _G.C_Item
+    if not C then return nil end
+    if C.IsItemDataCachedByID and not C.IsItemDataCachedByID(itemID) then
+        if C.RequestLoadItemDataByID and asked < LIVE_SELL_ASK then
+            asked = asked + 1
+            C.RequestLoadItemDataByID(itemID)
+        end
+        return nil
+    end
+    local sell = select(11, C.GetItemInfo(itemID))
+    return type(sell) == "number" and sell or nil
+end
+
 -- The Vendor > Auction list, kept: built again only when the search, the filters or
 -- Auctionator's prices change (or, while an item filter waits for item data, at most every
 -- BELOW_SELL_RETRY s). The window refreshes often (item data arriving, combat); those reuse it.
 local BELOW_SELL_RETRY = 3
-local belowSell = {}
+local belowSell = { unknown = 0 }
 local function belowSellList(opts, needle, passes)
     local key = table.concat({ needle, tostring(opts.class), tostring(opts.quality), tostring(opts.minLevel),
         tostring(opts.maxLevel), setKey(opts.qualities), setKey(opts.levels), tostring(opts.usable),
         ns.Prices.Version(), tostring(ns.Questie.AllItems() ~= nil) }, "|")
     local now = GetTime and GetTime() or 0
-    if belowSell.key == key and not (passes and now - belowSell.at > BELOW_SELL_RETRY) then
+    if belowSell.key == key and not ((passes or belowSell.unknown > 0) and now - belowSell.at > BELOW_SELL_RETRY) then
         return belowSell.list
     end
     local started = _G.debugprofilestop and _G.debugprofilestop()
-    local list = VendorDB.BelowSellPrice(ns.SellPrice or {}, needle, nameOf, ns.Prices.Auction, passes)
+    asked = 0
+    local list, unknown = VendorDB.BelowSellPrice(ns.SellPrice or {}, needle, nameOf, ns.Prices.Auction, passes,
+        liveSell)
+    belowSell.unknown = unknown
     belowSell.key, belowSell.at, belowSell.list = key, now, list
     if started then ns.Debug("Vendor > Auction:", #list, "items in", ("%.1f ms"):format(_G.debugprofilestop() - started)) end
     return list

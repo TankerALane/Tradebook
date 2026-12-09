@@ -24,6 +24,16 @@
 -- your own there is nothing to compare with: the newest shared price is taken.
 -- Kept in TradebookDB.sharedPrices[house].items[itemID] = "<price>:<quantity>:<time>": only the latest,
 -- no daily lows, dropped after MAX_AGE. Players are never kept, not even as hashes.
+--
+-- Catch-up (whispered): CATCH_AFTER s after joining the channel (once a session, or /tb prices catchup),
+-- for each of your houses whose newest price is older than CATCH_FRESH, ask on the channel:
+-- "PCATCH~<house>~<newest time>". A player with newer prices for it waits CatchWait (1-10.5 s; the
+-- fresher their data, the sooner), takes the first part nobody has claimed ("PCLAIM~<asker>~<house>~
+-- <part>[.<part>...]"; parts by item ID mod PARTS) and whispers it: every item newer than yours, their own scan or
+-- what they heard, profession items first, Net.WHISPER_RATE a second. The first to claim also takes
+-- the parts still unclaimed FALLBACK s later, so one player alone sends everything. Whispered prices
+-- are taken in like channel ones (same checks), and only within CATCH_WINDOW s of asking for that
+-- house. A player answers one catch-up at a time and the same player at most every ANSWER_AGAIN s.
 
 local _, ns = ...
 local L = ns.L
@@ -41,6 +51,12 @@ PS.QTY_CHANGE = 0.25
 PS.RESEND = DAY
 PS.CLAIM_MIN, PS.CLAIM_MAX = 5, 30
 PS.SENDER_ITEMS = 30000 -- items per player per hour
+PS.PARTS = 8
+PS.CATCH_AFTER = 40     -- s after joining the channel before asking
+PS.CATCH_FRESH = 1800   -- a house with a price this new needs no catch-up
+PS.CATCH_WINDOW = 600   -- s after asking that whispered prices are taken in
+PS.FALLBACK = 10        -- s after the first claim before it takes the parts left
+PS.ANSWER_AGAIN = 600   -- s before answering the same player again
 
 ---------------------------------------------------------------------------
 -- PURE: numbers, messages
@@ -197,6 +213,75 @@ function PS.Prune(store, now)
     return n
 end
 
+-- PURE. The newest price time (within MAX_AGE) of a house: own items (encoded, decodeOwn) and shared.
+function PS.Newest(own, shared, decodeOwn, now)
+    local newest = 0
+    local function look(e)
+        if e and e.at and e.at > newest and e.at >= now - PS.MAX_AGE and e.at <= now + PS.FUTURE then
+            newest = e.at
+        end
+    end
+    for _, s in pairs(own or {}) do look(decodeOwn(s)) end
+    for _, s in pairs(shared or {}) do look(decode3(s)) end
+    return newest
+end
+
+-- PURE. What to whisper for a catch-up: every item of the given parts ({ [part] = true }, item ID mod
+-- PARTS) newer than `since`, the newer of own and shared, within MAX_AGE. { {id, min, qty, at}, ... }:
+-- profession items first, then newest scan first, then by ID (same-time items share messages).
+function PS.CatchList(own, shared, since, parts, now, isProfession, decodeOwn)
+    local pick = {}
+    local function consider(id, e)
+        if not (e and e.min and e.min > 0 and e.at and e.at > since and e.at >= now - PS.MAX_AGE
+            and e.at <= now + PS.FUTURE and parts[id % PS.PARTS]) then return end
+        if not pick[id] or e.at > pick[id][4] then pick[id] = { id, e.min, e.qty or 0, e.at } end
+    end
+    for id, s in pairs(own or {}) do consider(id, decodeOwn(s)) end
+    for id, s in pairs(shared or {}) do consider(id, decode3(s)) end
+    local list, prof = {}, {}
+    for id, e in pairs(pick) do
+        list[#list + 1] = e
+        prof[id] = isProfession(id) and true or false
+    end
+    table.sort(list, function(a, b)
+        if prof[a[1]] ~= prof[b[1]] then return prof[a[1]] end
+        if a[4] ~= b[4] then return a[4] > b[4] end
+        return a[1] < b[1]
+    end)
+    return list
+end
+
+-- PURE. Messages for entries { {id, min, qty, at}, ... } with their own scan times: each run of the
+-- same time packed together (PS.Pack), in order.
+function PS.PackRuns(house, entries, newID)
+    local msgs, run = {}, {}
+    local function flush()
+        if #run > 0 then
+            for _, m in ipairs(PS.Pack(house, run[1][4], run, newID)) do msgs[#msgs + 1] = m end
+        end
+        run = {}
+    end
+    for _, e in ipairs(entries) do
+        if #run > 0 and run[1][4] ~= e[4] then flush() end
+        run[#run + 1] = e
+    end
+    flush()
+    return msgs
+end
+
+-- PURE. Seconds to wait before claiming a part: the fresher your newest price, the sooner. r: 0-1.
+function PS.CatchWait(newest, now, r)
+    return 1 + math.min(8, math.max(0, now - newest) / 3600) + (r or 0) * 1.5
+end
+
+-- PURE. The first part nobody claimed ({ [part] = true }), or nil.
+function PS.NextPart(claimed)
+    for p = 0, PS.PARTS - 1 do
+        if not claimed[p] then return p end
+    end
+    return nil
+end
+
 -- PURE. Should a claim (house, scan time, from `who`) cancel yours (your scan time, your hash)?
 function PS.Loses(mineAt, mineWho, theirAt, theirWho)
     if theirAt > mineAt then return true end
@@ -241,7 +326,12 @@ local claims = {}   -- [house] = { at, who }: the newest claim heard
 local pending = nil -- { house, at, timer }: your claim waiting to send
 local held = {}     -- [house] = { [id] = { [who] = min } }
 local perSender = {} -- [who] = { hour, n }
-local stats = { sentItems = 0, sentMsgs = 0, cancelled = 0, heardItems = 0, keptItems = 0, heldItems = 0 }
+local stats = { sentItems = 0, sentMsgs = 0, cancelled = 0, heardItems = 0, keptItems = 0, heldItems = 0,
+    asked = 0, caughtItems = 0, answered = 0, answeredParts = 0, answeredMsgs = 0 }
+local asked = {}    -- [house] = GetTime() you asked to catch up
+local requests = {} -- ["<asker>/<house>"] = { asker, sender, house, since, claimed, anyClaim }
+local answeredAt = {} -- [asker] = GetTime() you last answered them
+local catchAsked = false -- asked automatically this session
 
 local function allowed(house)
     local playType = ns.char and ns.char.playType
@@ -291,19 +381,138 @@ function PS.AfterScan(house, at)
     end)
 end
 
-function PS.OnControl(what, arg, who)
-    if what ~= "PRICE" then return end -- catch-up (PCATCH, PCLAIM): step 2
-    local house, at = tostring(arg):match("^([%a]+:[%a]+)~([0-9a-z]+)$")
-    at = at and PS.FromB36(at)
-    if not (house and at) then return end
-    local c = claims[house]
-    if not c or PS.Loses(c.at, c.who, at, who) then claims[house] = { at = at, who = who } end
+---------------------------------------------------------------------------
+-- Catch-up
+---------------------------------------------------------------------------
+
+local function houseNewest(house)
+    local own = ns.db.prices[house]
+    local shared = ns.db.sharedPrices[house]
+    return PS.Newest(own and own.items, shared and shared.items, ns.Auction.Decode, now())
 end
 
-function PS.OnMessage(text, who)
+local function myHouses()
+    local playType = ns.char and ns.char.playType
+    local faction = Compat.Call("UnitFactionGroup", "player")
+    local out = {}
+    for _, side in ipairs({ faction, "Blackwater" }) do
+        local key = side and ns.Auction.HouseKey(playType, side)
+        if key then out[#out + 1] = key end
+    end
+    return out
+end
+
+-- Ask the players online for prices newer than yours (force: even for houses with fresh prices).
+-- Returns how many houses were asked about.
+function PS.AskCatchUp(force)
+    if not (on("priceShareReceive") and ns.Net.Ready()) then return 0 end
+    local n = 0
+    for _, house in ipairs(myHouses()) do
+        local newest = houseNewest(house)
+        if force or now() - newest > PS.CATCH_FRESH then
+            ns.Net.SendControl("PCATCH", house .. "~" .. PS.B36(newest))
+            asked[house] = GetTime()
+            n = n + 1
+        end
+    end
+    stats.asked = stats.asked + n
+    ns.Debug("prices: asked to catch up on", n, "houses")
+    return n
+end
+
+local function partsMessages(r, parts)
+    local own = ns.db.prices[r.house]
+    local shared = ns.db.sharedPrices[r.house]
+    local list = PS.CatchList(own and own.items, shared and shared.items, r.since, parts, now(), isProfession,
+        ns.Auction.Decode)
+    return PS.PackRuns(r.house, list, ns.Net.NewMsgID)
+end
+
+local function claim(r, parts)
+    local set = {}
+    for _, p in ipairs(parts) do
+        set[p] = true
+        r.claimed[p] = true
+    end
+    ns.Net.SendControl("PCLAIM", r.asker .. "~" .. r.house .. "~" .. table.concat(parts, "."))
+    local msgs = partsMessages(r, set)
+    stats.answeredParts = stats.answeredParts + #parts
+    stats.answeredMsgs = stats.answeredMsgs + #msgs
+    if #msgs == 0 then return true end
+    return ns.Net.Whisper(r.sender, msgs, function(reason, sent)
+        -- (the request stays until claimPart's clean-up, so the first claimer's fallback still runs)
+        ns.Debug("prices: catch-up for", r.house, reason, "after", sent, "messages")
+    end)
+end
+
+local function claimPart(key)
+    local r = requests[key]
+    if not r or r.started then return end
+    local part = PS.NextPart(r.claimed)
+    if not part or ns.Net.WhisperBusy(r.sender) then
+        requests[key] = nil
+        return
+    end
+    r.started = true
+    local first = not r.anyClaim
+    if not claim(r, { part }) then
+        requests[key] = nil
+        return
+    end
+    if not answeredAt[r.asker] or GetTime() - answeredAt[r.asker] >= PS.ANSWER_AGAIN then
+        stats.answered = stats.answered + 1
+    end
+    answeredAt[r.asker] = GetTime()
+    ns.Debug("prices: catching a player up on", r.house, "part", part)
+    if first then
+        -- Nobody claimed before you: after FALLBACK s, take whatever nobody else did.
+        C_Timer.After(PS.FALLBACK, function()
+            if requests[key] ~= r then return end
+            local left = {}
+            for p = 0, PS.PARTS - 1 do
+                if not r.claimed[p] then left[#left + 1] = p end
+            end
+            if #left > 0 then claim(r, left) end
+        end)
+    end
+    C_Timer.After(300, function() if requests[key] == r then requests[key] = nil end end)
+end
+
+function PS.OnControl(what, arg, who, sender)
+    arg = tostring(arg)
+    if what == "PRICE" then
+        local house, at = arg:match("^([%a]+:[%a]+)~([0-9a-z]+)$")
+        at = at and PS.FromB36(at)
+        if not (house and at) then return end
+        local c = claims[house]
+        if not c or PS.Loses(c.at, c.who, at, who) then claims[house] = { at = at, who = who } end
+    elseif what == "PCATCH" then
+        local house, since = arg:match("^([%a]+:[%a]+)~([0-9a-z]+)$")
+        since = since and PS.FromB36(since)
+        if not (house and since and type(sender) == "string" and sender ~= "") then return end
+        if not on("priceShareSend") or ns.Net.WhisperBusy(sender) then return end
+        if answeredAt[who] and GetTime() - answeredAt[who] < PS.ANSWER_AGAIN then return end
+        local key = who .. "/" .. house
+        if requests[key] then return end
+        local newest = houseNewest(house)
+        if newest <= since then return end
+        requests[key] = { asker = who, sender = sender, house = house, since = since, claimed = {} }
+        C_Timer.After(PS.CatchWait(newest, now(), math.random()), function() claimPart(key) end)
+    elseif what == "PCLAIM" then
+        local asker, house, parts = arg:match("^(%x+)~([%a]+:[%a]+)~([%d%.]+)$")
+        local r = asker and requests[asker .. "/" .. house]
+        if r then
+            for p in parts:gmatch("%d+") do r.claimed[tonumber(p)] = true end
+            r.anyClaim = true
+        end
+    end
+end
+
+local function take(text, who, whispered)
     if not on("priceShareReceive") then return end
     local house, at, items = PS.Unpack(text)
     if not house or not allowed(house) then return end
+    if whispered and not (asked[house] and GetTime() - asked[house] < PS.CATCH_WINDOW) then return end
     local hour = math.floor(GetTime() / 3600)
     local s = perSender[who]
     if not s or s.hour ~= hour then
@@ -318,11 +527,15 @@ function PS.OnMessage(text, who)
     stats.heardItems = stats.heardItems + #items
     stats.keptItems = stats.keptItems + kept
     stats.heldItems = stats.heldItems + waiting
+    if whispered then stats.caughtItems = stats.caughtItems + kept end
     if kept > 0 then
         if ns.Prices.OwnScanned then ns.Prices.OwnScanned() end
         ns.Throttle("prices:shared", 5, function() ns.Fire("PRICES_UPDATED", house) end)
     end
 end
+
+function PS.OnMessage(text, who) take(text, who, false) end
+function PS.OnWhisper(text, who) take(text, who, true) end
 
 -- { min, qty, at } shared for an item at a house, or nil.
 function PS.Get(itemID, key)
@@ -337,6 +550,8 @@ function PS.StatusLines()
     for key, h in pairs(ns.db.sharedPrices) do
         lines[#lines + 1] = (L.SHARE_HOUSE):format(key, ns.util.Count(h.items or {}))
     end
+    lines[#lines + 1] = (L.SHARE_CATCH):format(stats.asked, stats.caughtItems, stats.answered, stats.answeredParts,
+        stats.answeredMsgs)
     return lines
 end
 
@@ -376,7 +591,26 @@ function PS.Simulate(n)
     ns.Print((L.SHARE_SIM):format(n, offered, kept, waiting, dropped, ns.util.Count(store.items)))
 end
 
+-- /tb prices catchup: ask now, even for houses with fresh prices.
+function PS.CatchUpCommand()
+    if not ns.Net.Ready() then return ns.Print(L.SHARE_CATCH_NOTREADY) end
+    ns.Print((L.SHARE_CATCH_ASKED):format(PS.AskCatchUp(true)))
+end
+
 function PS.Start()
     local t = now()
     for _, h in pairs(ns.db.sharedPrices) do PS.Prune(h, t) end
+    -- Catch up once a session, CATCH_AFTER s after the channel is joined (checked every 15 s, 5 min at most).
+    local tries, joinedAt = 0, nil
+    local ticker
+    ticker = C_Timer.NewTicker(15, function()
+        tries = tries + 1
+        if catchAsked or tries > 20 then return ticker:Cancel() end
+        if not ns.Net.Ready() then return end
+        joinedAt = joinedAt or GetTime()
+        if GetTime() - joinedAt < PS.CATCH_AFTER then return end
+        catchAsked = true
+        ticker:Cancel()
+        PS.AskCatchUp(false)
+    end)
 end
