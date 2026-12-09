@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.18.2
+
+### Fixed
+- **Vendor > Auction showed the wrong vendor price for some items** (Golem Heart and other items said 2g 50s; a vendor really pays 50s). The game data file has the old price for a few items the server changed; Tradebook now uses the price the game itself shows, and the data file only for items the game hasn't loaded yet.
+
 ## v1.18.1
 
 ### Fixed

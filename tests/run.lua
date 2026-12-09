@@ -916,6 +916,13 @@ test("vendor database: sources merge, scanned first", function()
     local asked = {}
     eq(#V.BelowSellPrice(S, "", nameOf, auc, function(id) asked[id] = true return id ~= 4306 end), 2, "item filters")
     eq(asked[2319], nil, "filters only asked for items already cheaper")
+    -- the game's own sell price wins over the data file (Golem Heart: file 2g 50s, game 50s)
+    local live = { [9999] = 1, [4306] = 60 } -- 9999 really sells for 1c: not cheaper any more
+    local seen = {}
+    local list, unknown = V.BelowSellPrice(S, "", nameOf, auc, nil, function(id) seen[id] = true return live[id] end)
+    eq(#list, 2, "9999 dropped: the game says a vendor pays only 1c")
+    eq(unknown, 1, "Light Leather: the game didn't know it yet, the file's price is used")
+    eq(seen[2319], nil, "the game is only asked about items cheaper by the file")
     -- name matches keep unknown names (they may load) so typing can narrow from them
     local pool = { { lower = "copper bar" }, { lower = "tin bar" }, {} }
     local low = function(e) return e.lower end
