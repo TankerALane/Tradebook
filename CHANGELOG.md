@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.18.3
+
+### Fixed
+- **"Script ran too long" error opening a recipe** (in Disenchant.lua) once many players had shared their disenchant results: combining them compared every player's results with every other's the slow way. Now about 25 times faster, with the same results.
+
 ## v1.18.2
 
 ### Fixed
