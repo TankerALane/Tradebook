@@ -10,6 +10,7 @@ Tradebook ships generated data files. Never edit them by hand; re-run the script
 | `Tradebook/Data/DisenchantBands.lua` | Which items can be disenchanted (item class, quality, item level bands) | WoW Forever's own `ItemDisenchantLoot` table, via wago.tools | With the game data, every week |
 | `Tradebook/Data/Disenchant.lua` | What each band gives (materials, chances, counts) | **Classic table** (Warcraft Wiki "Disenchanting tables", CC BY-SA 4.0; green and purple rows match cmangos and vmangos exactly, blue 56+ disputed). Not in Forever's game data: decided by the server. `ns.DisenchantForeverSeen`: bands an outside source saw in Forever (Wowhead's Forever counts: green armor 5-15, 16-20, 26-30) | By hand. Shown as "classic, not yet confirmed" until 10 recorded disenchants of a band (`TradebookDB.disenchants`, `/tb de`); then "confirmed" if they fit the classic row (only its materials, counts in its ranges; classic chances kept), otherwise what was seen in game is shown |
 | `Tradebook/Data/CommunityDisenchants.lua` | What disenchants gave in WoW Forever, per band, from Tradebook players | The maintainer's SavedVariables (own disenchants + shared in game, bands 2+ players reported) | `luajit scripts/research/export_disenchants.lua <SV>` during "import npc data"; regenerated each time (totals are cumulative), never hand-edited |
+| `Tradebook/Data/CommunityAuctioneers.lua` | Where each auctioneer stands and whether their house is Blackwater or the faction's | Deposit-confirmed visits: the maintainer's, other players' (2+ agree) and the dev probe's | `luajit scripts/research/export_auctioneers.lua <SV> [<DevSV>]` during "import npc data"; only added to, never hand-edited |
 | `docs/research/npc_factions.json` | Which factions can use each vendor/trainer: "Both" (neutral), "Alliance" or "Horde" (only that side has opened it so far) | Tradebook Dev's notes (`TradebookDevDB.sides`): every window the maintainer opens, with the character's faction | `luajit scripts/research/export_factions.lua <TradebookDev.lua>` during "import npc data"; only ever added to. Used by the website (docs/SITE_PLAN.md) and, as `Tradebook/Data/NpcFactions.lua` (also written by the script), by the addon: an NPC the game reported as the other faction's is left out of suggestions and vendor lists; one your faction has opened is kept even when QuestieDB says hostile |
 
 ## Skill-up thresholds (every Forever build)
@@ -152,6 +153,10 @@ After `/reload` in game (SavedVariables are written then):
    the website and `Tradebook/Data/NpcFactions.lua` for the addon. Opened from both sides = neutral. Sources: Tradebook Dev's notes and your own
    scans (as they are), and other players' shared scans (F lines, Tradebook after v1.12.0;
    a faction counts once 2+ players report it).
+5. `luajit scripts/research/export_auctioneers.lua <SavedVariables/Tradebook.lua> [<SavedVariables/TradebookDev.lua>]`:
+   auctioneers whose house the deposit check told (own visits, other players' where 2+ agree, the
+   dev probe) into `Tradebook/Data/CommunityAuctioneers.lua`. Keeps what the file has (names stay
+   once known); stderr lists new, moved and conflicting ones (a side that disagrees isn't changed).
 
 Trainer data in the addon (Core/Trainers.lua, Data/CommunityTrainers.lua): trainers read in game
 (yours or shared) list the recipes they teach under "Learn from" (trainers nobody has seen teaching it say "Trainer, unconfirmed"),

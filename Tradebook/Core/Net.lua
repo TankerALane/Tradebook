@@ -138,6 +138,9 @@ function Net.Fingerprint(kind, e, community)
         end
         return Net.Hash(table.concat(parts, ";"))
     end
+    if kind == "auctioneer" then
+        return Net.Hash(tostring(e.name) .. ";" .. tostring(e.side))
+    end
     if ns.Share.TrainerMatches(e, community) then return "CT" end
     local lines = {}
     for i, line in ipairs(e.services or {}) do lines[i] = line end
@@ -173,7 +176,7 @@ end
 function Net.ForgetMine(heard, characters)
     if not heard then return 0 end
     local own, n = Net.OwnHashes(characters), 0
-    for _, kind in ipairs({ "vendors", "trainers" }) do
+    for _, kind in ipairs({ "vendors", "trainers", "auctioneers" }) do
         for npc, rec in pairs(heard[kind] or {}) do
             for who in pairs(rec.reports or {}) do
                 if own[who] then rec.reports[who], n = nil, n + 1 end
@@ -284,7 +287,7 @@ function Net.Unrelayed(heard, limit, skip)
     local function add(ref)
         if #out < limit and ref.who ~= skip then out[#out + 1] = ref end
     end
-    for _, kind in ipairs({ "vendors", "trainers" }) do
+    for _, kind in ipairs({ "vendors", "trainers", "auctioneers" }) do
         for npc, rec in pairs(heard and heard[kind] or {}) do
             for who, r in pairs(rec.reports or {}) do
                 if not r.relayed then add({ kind = kind, npc = npc, who = who, rec = r }) end
@@ -347,6 +350,15 @@ function Net.CleanTrainer(t, now)
     if #services == 0 then return nil end
     return { name = t.name, skill = t.skill, loc = t.loc, seenAt = okTime(t.seenAt, now), services = services,
         sides = ns.Share.CleanSides(t.sides) }
+end
+
+-- PURE. A checked copy of an auctioneer heard from another player, or nil. The location is
+-- needed (it's what directions use).
+function Net.CleanAuctioneer(a, now)
+    if type(a) ~= "table" or not okName(a.name) or a.loc == nil or not okLoc(a.loc) then return nil end
+    if a.side ~= "faction" and a.side ~= "Blackwater" then return nil end
+    return { name = a.name, loc = a.loc, side = a.side, seenAt = okTime(a.seenAt, now),
+        sides = ns.Share.CleanSides(a.sides) }
 end
 
 local function count(t)
@@ -448,12 +460,13 @@ function Net.Best(rec, matches)
 end
 
 -- PURE. What to send a player catching up: the newest reports of the last `days` days, at
--- most `limit`: { { kind = "vendors"|"trainers", npc, who = original player (nil: your own
--- scan), e } }. heard: TradebookDB.heard; own: { vendors = ..., trainers = ... } your scans.
+-- most `limit`: { { kind = "vendors"|"trainers"|"auctioneers", npc, who = original player (nil:
+-- your own scan), e } }. heard: TradebookDB.heard; own: { vendors = ..., trainers = ...,
+-- auctioneers = ... } your scans.
 function Net.SyncReports(heard, own, now, days, limit)
     local cutoff = now - days * 86400
     local out = {}
-    for _, kind in ipairs({ "vendors", "trainers" }) do
+    for _, kind in ipairs({ "vendors", "trainers", "auctioneers" }) do
         for npc, e in pairs(own and own[kind] or {}) do
             if (e.seenAt or 0) > cutoff then out[#out + 1] = { kind = kind, npc = npc, e = e } end
         end
@@ -482,8 +495,9 @@ end
 --     confirmed = { { kind = "vendor" | "trainer", npc } }, confirms = n,
 --     deBands = { [bandID] = checked totals }, disenchants = n bands }
 function Net.Accept(heard, text, who, now, indirect)
-    local vendors, trainers, confirmed, disenchants = ns.Share.Decode(text)
-    local info = { vendors = {}, trainers = {}, confirmed = {}, confirms = 0, deBands = {}, disenchants = 0 }
+    local vendors, trainers, confirmed, disenchants, auctioneers = ns.Share.Decode(text)
+    local info = { vendors = {}, trainers = {}, auctioneers = {}, confirmed = {}, confirms = 0, deBands = {},
+        disenchants = 0 }
     if not vendors then return 0, info end
     local kept = 0
     local bands, nb = {}, 0
@@ -511,6 +525,13 @@ function Net.Accept(heard, text, who, now, indirect)
             info.trainers[npc] = { name = clean.name or "?", skill = clean.skill, services = #(clean.services or {}) }
         end
     end
+    for npc, a in pairs(auctioneers or {}) do
+        local clean = okID(npc) and Net.CleanAuctioneer(a, now)
+        if clean and Net.Record(heard, "auctioneers", npc, clean, who, now, indirect) then
+            kept = kept + 1
+            info.auctioneers[npc] = { name = clean.name, side = clean.side, map = clean.loc.m }
+        end
+    end
     heard.confirms = heard.confirms or { vendor = {}, trainer = {} }
     for _, c in ipairs(confirmed or {}) do
         local list = heard.confirms[c.kind]
@@ -536,11 +557,14 @@ end
 
 local function trainerMatches(a, b) return ns.Share.TrainerMatches(a, b) end
 local function vendorMatches(a, b) return ns.Share.VendorMatches(a, b) end
+-- Two players agree on an auctioneer when they saw the same kind of auction house there.
+local function auctioneerMatches(a, b) return a.side == b.side end
 
 -- PURE. The best report of every heard NPC of one kind: { [npcID] = entry + agree }.
 function Net.BestAll(heard, kind)
     local out = {}
-    local matches = kind == "trainers" and trainerMatches or vendorMatches
+    local matches = kind == "trainers" and trainerMatches or kind == "auctioneers" and auctioneerMatches
+        or vendorMatches
     for npc, rec in pairs(heard and heard[kind] or {}) do
         local e, n = Net.Best(rec, matches)
         if e then
@@ -680,6 +704,11 @@ function Net.HeardTrainers()
     return cached.trainers
 end
 
+function Net.HeardAuctioneers()
+    cached.auctioneers = cached.auctioneers or Net.BestAll(ns.db and ns.db.heard, "auctioneers")
+    return cached.auctioneers
+end
+
 -- Other players' disenchant totals: { [who] = { at, bands } }.
 function Net.HeardDisenchants()
     return ns.db and ns.db.heard and ns.db.heard.de or {}
@@ -699,6 +728,11 @@ local function textFor(kind, npc)
         local total = disenchantTotal()
         if total == 0 then return nil end
         return (ns.Share.Encode({}, build, ver, nil, { disenchants = ns.db.disenchants })), tostring(total)
+    end
+    if kind == "auctioneer" then
+        local a = ns.db.auctioneers and ns.db.auctioneers[npc]
+        if not (a and a.loc) then return nil end
+        return (ns.Share.Encode({}, build, ver, nil, { auctioneers = { [npc] = a } })), Net.Fingerprint("auctioneer", a)
     end
     if kind == "vendor" then
         local e = ns.db.vendors and ns.db.vendors[npc]
@@ -859,16 +893,18 @@ local function bulkText(ref, sync)
     local build = Compat.Call("GetBuildInfo") or "?"
     local ver = Compat.Call("C_AddOns.GetAddOnMetadata", "Tradebook", "Version") or "?"
     local text
+    local function one(e)
+        if ref.kind == "vendors" then return ns.Share.Encode({ [ref.npc] = e }, build, ver) end
+        if ref.kind == "trainers" then return ns.Share.Encode({}, build, ver, { [ref.npc] = e }) end
+        return ns.Share.Encode({}, build, ver, nil, { auctioneers = { [ref.npc] = e } })
+    end
     if sync then
-        text = ref.kind == "vendors" and ns.Share.Encode({ [ref.npc] = ref.e }, build, ver)
-            or ns.Share.Encode({}, build, ver, { [ref.npc] = ref.e })
+        text = one(ref.e)
         if ref.who then text = Net.RelayText(text, ref.who) end
         return text
     end
-    if ref.kind == "vendors" then
-        text = ns.Share.Encode({ [ref.npc] = ref.rec.e }, build, ver)
-    elseif ref.kind == "trainers" then
-        text = ns.Share.Encode({}, build, ver, { [ref.npc] = ref.rec.e })
+    if ref.kind ~= "de" then
+        text = one(ref.rec.e)
     else
         text = ns.Share.Encode({}, build, ver, nil, { disenchants = ref.rec.bands })
     end
@@ -981,6 +1017,11 @@ local function fillBacklog(force)
     end
     for npc, t in pairs(ns.db.trainers or {}) do
         if (t.seenAt or 0) > cutoff then backlog[#backlog + 1] = { kind = "trainer", npc = npc, at = t.seenAt, force = force } end
+    end
+    for npc, a in pairs(ns.db.auctioneers or {}) do
+        if (a.seenAt or 0) > cutoff then
+            backlog[#backlog + 1] = { kind = "auctioneer", npc = npc, at = a.seenAt, force = force }
+        end
     end
     table.sort(backlog, function(a, b) return a.at > b.at end)
     -- Your disenchant totals (skipped when unchanged since they were sent).
@@ -1168,7 +1209,8 @@ local function onAddonMessage(_, prefix, text, chatType, sender)
                     syncAnsweredAt, syncAnswered[who] = GetTime(), GetTime()
                     syncLanes = math.max(1, math.min(Net.LANES, tonumber(arg) or 1))
                     control("SYNCFOR", asker)
-                    syncQueue = Net.SyncReports(ns.db.heard, { vendors = ns.db.vendors, trainers = ns.db.trainers },
+                    syncQueue = Net.SyncReports(ns.db.heard, { vendors = ns.db.vendors, trainers = ns.db.trainers,
+                        auctioneers = ns.db.auctioneers },
                         GetServerTime(), Net.SYNC_DAYS, Net.SYNC_BATCH)
                     ns.Debug("net: catching a player up,", #syncQueue, "reports")
                 end)

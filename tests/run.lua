@@ -16,6 +16,7 @@ local PURE_FILES = {
     "Tradebook/Data/SellPrices.lua",
     "Tradebook/Data/CommunityVendors.lua",
     "Tradebook/Data/CommunityTrainers.lua",
+    "Tradebook/Data/CommunityAuctioneers.lua",
     "Tradebook/Data/NpcFactions.lua",
     "Tradebook/Data/SkillLevels.lua",
     "Tradebook/Data/Sources.lua",
@@ -1808,6 +1809,74 @@ test("auction: nearest Blackwater auctioneer and materials saving", function()
         function(id) return mine[id] end, function(id) return theirs[id] end)
     eq(save, 400) -- (100 - 60) x 10; item 2 is dearer there; item 3 has no Blackwater price
     eq(cost, 1100)
+end)
+
+test("auction: auctioneers shared, agreed on, known and used for directions", function()
+    local addon = loadAddon()
+    local A, Net, Share = addon.Auction, addon.Net, addon.Share
+    local bw = { name = "Auctioneer X", loc = { m = 1446, x = 52.1, y = 28.4 }, side = "Blackwater", sides = "H",
+        seenAt = NOW - 60 }
+    local text, _, _, stats = Share.Encode({}, "b", "v", nil, { auctioneers = { [9001] = bw,
+        [9002] = { name = "No place", side = "faction", seenAt = NOW } } }) -- no location: left out
+    eq(stats.auctioneers, 1)
+    local v, t, c, d, auc = Share.Decode(text)
+    eq(next(v), nil)
+    eq(auc[9001].side, "Blackwater")
+    eq(auc[9001].loc.x, 52.1)
+    eq(auc[9001].sides, "H")
+    eq(auc[9002], nil)
+    -- Older copies skip the A lines: nothing else is decoded from them.
+    eq(#c, 0)
+    eq(next(t), nil)
+    eq(next(d), nil)
+    -- Two players agreeing make it count; one doesn't.
+    local heard = {}
+    local kept, info = Net.Accept(heard, text, "aaaa", NOW)
+    eq(kept, 1)
+    eq(info.auctioneers[9001].side, "Blackwater")
+    eq(Net.BestAll(heard, "auctioneers")[9001].agree, 1)
+    Net.Accept(heard, text, "bbbb", NOW)
+    eq(Net.BestAll(heard, "auctioneers")[9001].agree, 2)
+    local other = Share.Encode({}, "b", "v", nil, { auctioneers = { [9001] = { name = "Auctioneer X",
+        loc = bw.loc, side = "faction", seenAt = NOW } } })
+    Net.Accept(heard, other, "cccc", NOW)
+    eq(Net.BestAll(heard, "auctioneers")[9001].side, "Blackwater") -- 2 against 1
+    eq(Net.CleanAuctioneer({ name = "X", side = "Goblins", loc = bw.loc }, NOW), nil)
+    eq(Net.CleanAuctioneer({ name = "X", side = "faction" }, NOW), nil)
+    -- Catch-up and passing along include them.
+    eq(#Net.SyncReports(heard, { auctioneers = { [9003] = bw } }, NOW, 7, 100), 4)
+    eq(#Net.Unrelayed(heard, 100, "cccc"), 2)
+    eq(Net.Fingerprint("auctioneer", bw) ~= Net.Fingerprint("auctioneer", { name = "Auctioneer X", side = "faction" }),
+        true)
+    -- Which house: your own visits, the probe list, the shipped list, then 2+ players; zone guesses
+    -- saved in auctionNpcs are known but not sure.
+    local heardBest = Net.BestAll(heard, "auctioneers")
+    local db = { auctioneers = {}, auctionNpcs = { [7777] = "faction" } }
+    eq(select(2, A.KnownSide(15681, db, nil, nil)), true)
+    eq(A.KnownSide(15681, db, nil, nil), "Blackwater")
+    eq(A.KnownSide(8724, db, addon.CommunityAuctioneers, nil), "faction")
+    local side, sure = A.KnownSide(9001, db, nil, heardBest)
+    eq(side, "Blackwater")
+    eq(sure, true)
+    side, sure = A.KnownSide(7777, db, nil, heardBest)
+    eq(side, "faction")
+    eq(sure, false)
+    eq(A.KnownSide(nil, db, nil, heardBest), nil)
+    -- Directions: built-in spots first, then other Blackwater auctioneers with a place.
+    local spots = A.BlackwaterSpots(A.BLACKWATER_SPOTS, { addon.CommunityAuctioneers, heardBest,
+        { [9004] = { name = "One player", side = "Blackwater", loc = bw.loc, heard = true, agree = 1 } } },
+        function(m) return m == 1446 and "Tanaris" or nil end)
+    local times = {}
+    for _, sp in ipairs(spots) do times[sp.npc] = (times[sp.npc] or 0) + 1 end
+    eq(spots[1].npc, 15681)
+    eq(times[15681], 1)   -- not again from the shipped list
+    eq(times[8661], 1)    -- shipped (Gadgetzan)
+    eq(times[8722], nil)  -- a faction auctioneer
+    eq(times[9004], nil)  -- one player only
+    local last = spots[#spots]
+    eq(last.npc, 9001)    -- heard, 2 players: after the shipped ones
+    eq(last.town, "Tanaris")
+    eq(last.zone, nil)
 end)
 
 test("recipes: extras by top category in any language", function()

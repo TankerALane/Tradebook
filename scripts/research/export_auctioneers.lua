@@ -1,0 +1,128 @@
+-- scripts/research/export_auctioneers.lua
+-- "import npc data", auctioneer part: write Tradebook/Data/CommunityAuctioneers.lua, where each
+-- auction house is and whether it's Blackwater or the faction's. Sources, all told by the deposit
+-- check or an already-known auctioneer (Core/Auction.lua):
+--   - the maintainer's own visits (TradebookDB.auctioneers),
+--   - other players' shared ones (TradebookDB.heard.auctioneers), only where 2+ players agree,
+--   - optionally the dev probe's records (TradebookDevDB, deposit-confirmed visits).
+-- What the shipped file already has is kept (a name, once known, stays: other-language clients
+-- send translated names). A side that disagrees with the shipped file is reported, not changed.
+-- Only npc, name, location and side are written: no player hashes.
+--
+-- usage: luajit scripts/research/export_auctioneers.lua <SavedVariables/Tradebook.lua> [<SavedVariables/TradebookDev.lua>]
+
+local svPath, devPath = ...
+assert(svPath, "usage: luajit scripts/research/export_auctioneers.lua <SavedVariables/Tradebook.lua> [<TradebookDev.lua>]")
+
+local function load(path, name)
+    local f = assert(loadfile(path))
+    local env = {}
+    setfenv(f, env)
+    f()
+    return env[name]
+end
+local db = assert(load(svPath, "TradebookDB"), "no TradebookDB in " .. svPath)
+
+local ns = { L = {}, Compat = {} }
+assert(loadfile("Tradebook/Data/SellPrices.lua"))("Tradebook", ns)
+assert(loadfile("Tradebook/Core/Share.lua"))("Tradebook", ns)
+assert(loadfile("Tradebook/Core/Net.lua"))("Tradebook", ns)
+assert(loadfile("Tradebook/Core/Auction.lua"))("Tradebook", ns)
+-- Your own records passed back to you by other players aren't another player's.
+ns.Net.ForgetMine(db.heard, db.characters)
+
+local out, from = {}, {}
+local shippedFile = loadfile("Tradebook/Data/CommunityAuctioneers.lua")
+if shippedFile then
+    local shipped = {}
+    shippedFile("Tradebook", shipped)
+    for npc, a in pairs(shipped.CommunityAuctioneers or {}) do
+        out[npc], from[npc] = a, "shipped"
+    end
+end
+
+local added, changed, conflicts = 0, 0, 0
+local function take(npc, a, source)
+    if not (a and a.loc and a.loc.m and a.loc.x and a.loc.y and (a.side == "faction" or a.side == "Blackwater")) then
+        return
+    end
+    local old = out[npc]
+    if old and old.side ~= a.side then
+        conflicts = conflicts + 1
+        io.stderr:write(("CONFLICT %d %s: %s says %s, %s says %s (kept %s)\n"):format(npc, old.name, from[npc], old.side,
+            source, a.side, old.side))
+        return
+    end
+    local rec = { name = old and old.name or a.name, side = a.side,
+        loc = { m = a.loc.m, x = math.floor(a.loc.x * 10 + 0.5) / 10, y = math.floor(a.loc.y * 10 + 0.5) / 10 } }
+    if not old then
+        added = added + 1
+        io.stderr:write(("new %d %s (%s) map %d %.1f %.1f, from %s\n"):format(npc, rec.name, rec.side, rec.loc.m,
+            rec.loc.x, rec.loc.y, source))
+    elseif old.loc.m ~= rec.loc.m or math.abs(old.loc.x - rec.loc.x) > 1 or math.abs(old.loc.y - rec.loc.y) > 1 then
+        changed = changed + 1
+        io.stderr:write(("moved %d %s: map %d %.1f %.1f -> map %d %.1f %.1f (%s)\n"):format(npc, rec.name, old.loc.m,
+            old.loc.x, old.loc.y, rec.loc.m, rec.loc.x, rec.loc.y, source))
+    else
+        rec.loc = old.loc -- small differences: keep the shipped spot (no churn)
+    end
+    if old and old.name ~= a.name then
+        io.stderr:write(("name %d: kept %q, %s says %q\n"):format(npc, old.name, source, tostring(a.name)))
+    end
+    out[npc], from[npc] = rec, from[npc] or source
+end
+
+-- The dev probe: { npc, name, map, x, y, deposit = { 12h, 24h, 48h } } records anywhere in TradebookDevDB.
+if devPath then
+    local dev = load(devPath, "TradebookDevDB") or {}
+    local seen = {}
+    local function walk(t, depth)
+        if type(t) ~= "table" or depth > 8 or seen[t] then return end
+        seen[t] = true
+        if type(t.npc) == "number" and type(t.name) == "string" and t.map and type(t.deposit) == "table" then
+            local side = ns.Auction.SideFromDeposit(t.deposit[1], ns.SellPrice[ns.Auction.DEPOSIT_ITEM],
+                ns.Auction.DEPOSIT_QTY)
+            if side then take(t.npc, { name = t.name, side = side, loc = { m = t.map, x = t.x, y = t.y } }, "dev probe") end
+        end
+        for _, v in pairs(t) do walk(v, depth + 1) end
+    end
+    walk(dev, 0)
+end
+
+for npc, a in pairs(db.auctioneers or {}) do take(npc, a, "own visit") end
+local onePlayer = 0
+for npc, a in pairs(ns.Net.BestAll(db.heard, "auctioneers")) do
+    if (a.agree or 0) >= 2 then
+        take(npc, a, "heard (" .. a.agree .. " players)")
+    else
+        onePlayer = onePlayer + 1
+    end
+end
+if onePlayer > 0 then io.stderr:write(("%d heard auctioneers left out (one player only)\n"):format(onePlayer)) end
+
+local ids = {}
+for npc in pairs(out) do ids[#ids + 1] = npc end
+table.sort(ids)
+local lines = {
+    "-- Data/CommunityAuctioneers.lua",
+    "-- PURE. GENERATED by scripts/research/export_auctioneers.lua (\"import npc data\"). Do not hand-edit.",
+    "--",
+    "-- Auctioneers whose house was told in game by the deposit check: [npcID] = { name, side =",
+    "-- \"faction\" | \"Blackwater\", loc = { m = uiMapID, x, y } }. Used to tell the house at once",
+    "-- and for Blackwater directions (Core/Auction.lua).",
+    "",
+    "local _, ns = ...",
+    "",
+    "ns.CommunityAuctioneers = {",
+}
+for _, npc in ipairs(ids) do
+    local a = out[npc]
+    lines[#lines + 1] = ("[%d]={name=%q,side=%q,loc={m=%d,x=%.1f,y=%.1f}},"):format(npc, a.name, a.side, a.loc.m,
+        a.loc.x, a.loc.y)
+end
+lines[#lines + 1] = "}"
+lines[#lines + 1] = ""
+local f = assert(io.open("Tradebook/Data/CommunityAuctioneers.lua", "wb"))
+f:write(table.concat(lines, "\n"))
+f:close()
+io.stderr:write(("%d auctioneers (%d new, %d moved, %d conflicts)\n"):format(#ids, added, changed, conflicts))

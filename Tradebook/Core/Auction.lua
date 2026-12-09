@@ -43,8 +43,9 @@ Auction.NPCS = {
 }
 Auction.BLACKWATER_ZONES = { ["Booty Bay"] = true, ["Gadgetzan"] = true, ["Everlook"] = true } -- enUS only
 -- Blackwater auctioneers for directions (item 8), confirmed in game only (docs/research/ah_ingame.md):
--- map = UiMapID, x/y = 0-100 map coordinates, continent = 0 Eastern Kingdoms, 1 Kalimdor. Gadgetzan
--- and Everlook join once a visit shows they're Blackwater.
+-- map = UiMapID, x/y = 0-100 map coordinates, continent = 0 Eastern Kingdoms, 1 Kalimdor. Other
+-- Blackwater auctioneers (Gadgetzan's Beardo, confirmed 2026-12-09) come from the recorded and
+-- shipped lists (Auction.BlackwaterSpots).
 Auction.BLACKWATER_SPOTS = {
     { npc = 15681, name = "Auctioneer O'reely", town = "Booty Bay", zone = "Stranglethorn Vale", map = 1434,
         x = 26.6, y = 76.4, continent = 0 },
@@ -252,12 +253,43 @@ local function updateButton()
     end
 end
 
+-- PURE. What's known about auctioneer npc's house, "faction" | "Blackwater" or nil, and whether
+-- it's sure (worth recording and sharing): your own recorded visits (db.auctioneers), the ones
+-- seen with the dev probe (Auction.NPCS), the shipped list (ns.CommunityAuctioneers), what at
+-- least two other players agree on (heard), and last, what you saw before by any means
+-- (db.auctionNpcs, which includes zone guesses: not sure).
+function Auction.KnownSide(npc, db, community, heard)
+    if not npc then return nil end
+    local function side(e) return e and (e.side == "faction" or e.side == "Blackwater") and e.side or nil end
+    local sure = side(db.auctioneers and db.auctioneers[npc]) or Auction.NPCS[npc]
+        or side(community and community[npc])
+    local h = heard and heard[npc]
+    if not sure and h and (h.agree or 0) >= 2 then sure = side(h) end
+    if sure then return sure, true end
+    return db.auctionNpcs and db.auctionNpcs[npc], false
+end
+
+-- Keep an auctioneer whose house was told by the deposit check or known for sure: name, where,
+-- which house, which factions used it. Shared like a vendor scan (Core/Net.lua).
+local function record(npc, side)
+    local loc = ns.Merchants and ns.Merchants.Here and ns.Merchants.Here()
+    local name = Compat.Call("UnitName", "npc")
+    if not (npc and loc and type(name) == "string" and not Compat.IsSecret(name)) then return end
+    ns.db.auctioneers = ns.db.auctioneers or {}
+    local old = ns.db.auctioneers[npc]
+    ns.db.auctioneers[npc] = { name = name, loc = { m = loc.m, x = loc.x, y = loc.y }, side = side,
+        sides = ns.Share.AddSide(old and old.sides, Compat.Call("UnitFactionGroup", "player")),
+        seenAt = now() }
+    if ns.Net and ns.Net.Scanned then ns.Net.Scanned("auctioneer", npc) end
+end
+
 -- The side of the open house, then what follows (auto-scan).
 local function decided(side, npc, how)
     local key = Auction.HouseKey(ns.char and ns.char.playType, sideName(side))
     if not key then return end
     here = { key = key, side = sideName(side), npc = npc, how = how }
     if npc then ns.db.auctionNpcs[npc] = side end
+    if npc and (how == "deposit" or how == "auctioneer") then record(npc, side) end
     ns.Debug("auction house:", key, "id", tostring(Auction.HouseID(key)), "by", how, "npc", tostring(npc))
     updateButton()
     local s = ns.db.settings
@@ -275,12 +307,16 @@ local function detect(npc, try)
     local deposit = Compat.Call("C_AuctionHouse.CalculateCommodityDeposit", Auction.DEPOSIT_ITEM, 1, Auction.DEPOSIT_QTY)
     local side = Auction.SideFromDeposit(deposit, ns.SellPrice and ns.SellPrice[Auction.DEPOSIT_ITEM], Auction.DEPOSIT_QTY)
     if side then return decided(side, npc, "deposit") end
+    -- A known auctioneer decides at once; otherwise the deposit check gets a few more tries
+    -- (the item's data can take a moment to load).
+    local known, sure = Auction.KnownSide(npc, ns.db, ns.CommunityAuctioneers,
+        ns.Net and ns.Net.HeardAuctioneers and ns.Net.HeardAuctioneers())
+    if sure then return decided(known, npc, "auctioneer") end
     if try < 5 then
         C_Timer.After(2, function() detect(npc, try + 1) end)
         return
     end
-    local known = npc and (ns.db.auctionNpcs[npc] or Auction.NPCS[npc])
-    if known then return decided(known, npc, "auctioneer") end
+    if known then return decided(known, npc, "seen before") end
     local sub = Compat.Call("GetSubZoneText")
     if sub and Auction.BLACKWATER_ZONES[sub] then return decided("Blackwater", npc, "zone") end
     if sub and sub ~= "" then return decided("faction", npc, "zone") end
@@ -526,6 +562,32 @@ function Auction.BlackwaterSaving(materials, mine, theirs)
     return math.floor(save + 0.5), math.floor(cost + 0.5)
 end
 
+-- PURE. The Blackwater auctioneers to choose from: the built-in spots first, then any other
+-- Blackwater auctioneer with a location from lists ({ [npc] = { name, loc, side, agree } }, in
+-- order; heard ones need agree >= 2). mapName(m): the zone's name for the "in" part.
+function Auction.BlackwaterSpots(builtin, lists, mapName)
+    local out, have = {}, {}
+    for _, s in ipairs(builtin) do
+        out[#out + 1] = s
+        have[s.npc] = true
+    end
+    for _, list in ipairs(lists) do
+        local ids = {}
+        for npc in pairs(list or {}) do ids[#ids + 1] = npc end
+        table.sort(ids)
+        for _, npc in ipairs(ids) do
+            local a = list[npc]
+            if not have[npc] and a.side == "Blackwater" and a.loc and a.loc.m and a.loc.x and a.loc.y
+                and (not a.heard or (a.agree or 0) >= 2) then
+                out[#out + 1] = { npc = npc, name = a.name or "?", town = mapName(a.loc.m) or "?", map = a.loc.m,
+                    x = a.loc.x, y = a.loc.y }
+                have[npc] = true
+            end
+        end
+    end
+    return out
+end
+
 local function playerWorld()
     local map = Compat.Call("C_Map.GetBestMapForUnit", "player")
     if not map or Compat.IsSecret(map) then return nil end
@@ -547,9 +609,15 @@ end
 
 -- /tb blackwater: the nearest Blackwater auctioneer, how to get there, and a waypoint.
 function Auction.Directions()
-    local spot, yards, route = Auction.NearestBlackwater(Auction.BLACKWATER_SPOTS, playerWorld(), spotWorld)
+    local spots = Auction.BlackwaterSpots(Auction.BLACKWATER_SPOTS, { ns.db.auctioneers, ns.CommunityAuctioneers,
+        ns.Net and ns.Net.HeardAuctioneers and ns.Net.HeardAuctioneers() }, function(m)
+            local info = Compat.Call("C_Map.GetMapInfo", m)
+            return info and info.name
+        end)
+    local spot, yards, route = Auction.NearestBlackwater(spots, playerWorld(), spotWorld)
     if not spot then return end
-    local where = (L.BW_WHERE):format(spot.name, spot.town, spot.zone)
+    local where = spot.zone and (L.BW_WHERE):format(spot.name, spot.town, spot.zone)
+        or (L.BW_WHERE_TOWN):format(spot.name, spot.town)
     if yards then where = where .. " " .. (L.BW_YARDS):format(yards) end
     ns.Print(where)
     if route and L[route] then ns.Print(L[route]) end

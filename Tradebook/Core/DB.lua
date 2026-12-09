@@ -68,6 +68,7 @@ DB.DEFAULTS = {
     netSent = {}, -- ["vendor:npcID"] = { seen, at }: your scans already announced
     prices = {}, -- ["<playType>:<side>"] = auction prices per house (Core/Auction.lua)
     auctionNpcs = {}, -- [npcID] = "faction" | "Blackwater": auctioneers seen (Core/Auction.lua)
+    auctioneers = {}, -- [npcID] = { name, loc, side, sides, seenAt }: houses told for sure (Core/Auction.lua)
     sharedPrices = {}, -- [house] = { items }: other players' latest prices (Core/PriceShare.lua)
     pricesSent = {}, -- [house][itemID] = what you shared last (Core/PriceShare.lua)
     account = { bank = {} },

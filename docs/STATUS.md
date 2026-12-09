@@ -43,6 +43,17 @@ Plan: `docs/PLAN.md`. Newest at the top.
   (TomTom or the game's own). Recipe cost section: "Materials X cheaper at Blackwater" when the saving is at least
   50s and 10% of the materials compared; click = directions. Tested in game 2026-12-09 (line, click and
   `/tb blackwater` all work; tooltips left as they are). **Item 8 done.**
+- Item 9 built (decided 2026-12-09: record only when the deposit check or a sure-known auctioneer tells the house;
+  uses = directions, faster detection, community data file): `db.auctioneers[npc] = { name, loc, side, sides,
+  seenAt }` (db.auctionNpcs kept as is), announced like a scan (kind "auctioneer", share line
+  `A~npc~name~m~x~y~seenAt~F|B` + `F~A~...`; older copies skip it), caught up and passed along like vendors.
+  `Auction.KnownSide`: own visits, Auction.NPCS, `Data/CommunityAuctioneers.lua`, heard 2+ players = sure (decides
+  at once, no deposit retries); auctionNpcs (may be a zone guess) = "seen before", after the retries.
+  `/tb blackwater` adds any sure Blackwater auctioneer with a location (`Auction.BlackwaterSpots`). New exporter
+  `scripts/research/export_auctioneers.lua` (own + heard 2+ + dev probe). Data file: Stampi 8674, Gullem 8722,
+  Wabang 8724 (faction), O'reely 15681, Graves 15677 (Booty Bay) and **Beardo 8661, Gadgetzan (Blackwater, deposit-confirmed 2026-12-09)**.
+  Tested 2026-12-09: Thunder Bluff, Gadgetzan and Booty Bay visits recorded (deposit); `/tb blackwater` in
+  Kalimdor points to Beardo. **Item 9 done.** Everlook still unvisited.
 - Second-player checks (`/tbdev nettest`, dev addon; second account on another PC): same faction, whispers and
   the channel work both ways. Sender names arrive as "Name Surname" (space) and whispering that string works.
   Horde and Alliance can't hear each other: the channel is split by faction, whispers fail.

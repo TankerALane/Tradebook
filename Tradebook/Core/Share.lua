@@ -178,7 +178,23 @@ function Share.Encode(vendors, build, version, trainers, opts)
         end
         addSide("T", npc, t)
     end
-    return table.concat(out, "\n"), nv, nt, { vendors = #ids, trainers = #tids, confirmed = #confirm }
+    -- Auctioneers: where each auction house is and whether it's Blackwater (B) or the faction's (F).
+    -- Older copies skip these lines.
+    local aids = {}
+    for npc, a in pairs(opts.auctioneers or {}) do
+        if a.loc and (a.side == "faction" or a.side == "Blackwater") and (a.seenAt or 0) > since then
+            aids[#aids + 1] = npc
+        end
+    end
+    table.sort(aids)
+    for _, npc in ipairs(aids) do
+        local a = opts.auctioneers[npc]
+        out[#out + 1] = table.concat({ "A", npc, clean(a.name or ""), a.loc.m or "", a.loc.x or "", a.loc.y or "",
+            a.seenAt or "", a.side == "Blackwater" and "B" or "F" }, "~")
+        addSide("A", npc, a)
+    end
+    return table.concat(out, "\n"), nv, nt, { vendors = #ids, trainers = #tids, confirmed = #confirm,
+        auctioneers = #aids }
 end
 
 -- PURE. D lines for disenchant records ({ [bandID] = { n, mats = { [itemID] = { t, q, lo, hi } } } }),
@@ -214,7 +230,8 @@ function Share.Decode(text)
     local trainers, trainer = {}, nil
     local confirmed = {}
     local disenchants = {}
-    local sides = { V = {}, T = {} }
+    local auctioneers = {}
+    local sides = { V = {}, T = {}, A = {} }
     local header = false
     for line in (text or ""):gmatch("[^\r\n]+") do
         local f = {}
@@ -249,6 +266,11 @@ function Share.Decode(text)
             end
             disenchants[tonumber(f[2])] = rec
             current, trainer = nil, nil
+        elseif f[1] == "A" and tonumber(f[2]) and (f[8] == "B" or f[8] == "F") then
+            auctioneers[tonumber(f[2])] = { name = f[3], seenAt = tonumber(f[7]),
+                side = f[8] == "B" and "Blackwater" or "faction",
+                loc = tonumber(f[4]) and { m = tonumber(f[4]), x = tonumber(f[5]), y = tonumber(f[6]) } or nil }
+            current, trainer = nil, nil
         elseif f[1] == "F" and sides[f[2]] and tonumber(f[3]) then
             sides[f[2]][tonumber(f[3])] = f[4]
         end
@@ -260,10 +282,13 @@ function Share.Decode(text)
     for npc, code in pairs(sides.T) do
         if trainers[npc] then trainers[npc].sides = code end
     end
+    for npc, code in pairs(sides.A) do
+        if auctioneers[npc] then auctioneers[npc].sides = code end
+    end
     for _, c in ipairs(confirmed) do
         c.sides = sides[c.kind == "vendor" and "V" or "T"][c.npc]
     end
-    return vendors, trainers, confirmed, disenchants
+    return vendors, trainers, confirmed, disenchants, auctioneers
 end
 
 local sharePopup

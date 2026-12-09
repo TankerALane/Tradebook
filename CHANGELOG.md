@@ -10,6 +10,7 @@ Tradebook 2.0 work in progress (released together as v2.0.0 once tested; off unt
 - Profit and disenchant value take off the cut of the auction house you'd sell at: 15% at Blackwater, 5% at your faction's.
 - **Price history links.** "Price history on tradebook.cc" in a recipe's cost section, Alt+right-click on an item in your bags or a chat link, right-click on an item in the Vendors tab, and `/tb link <item>`: a link for your browser to the item's prices at your auction house.
 - **Directions to the Blackwater auction house.** `/tb blackwater` gives the way to the nearest Blackwater auctioneer (the boat from Ratchet when you're in Kalimdor) and sets a waypoint. A recipe whose materials are clearly cheaper at Blackwater says so in its cost section ("Materials 2g 10s cheaper at Blackwater"); click it for the directions.
+- **Auctioneers recorded and shared.** When Tradebook is sure which house an auctioneer runs, it saves where they stand and shares it like a vendor scan. A known auctioneer tells the house at once, and any Blackwater auctioneer players confirm joins `/tb blackwater`.
 
 ## v1.18.3
 
