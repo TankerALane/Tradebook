@@ -60,13 +60,14 @@
 --
 -- Wire format: one share text, its line breaks turned into "^", cut into messages of
 --   <msgID>~<part>~<parts>~<payload>
--- msgID starts with a random 4-hex tag per session, so a copy knows its own messages when the
--- channel echoes them back. (Comparing the sender's name didn't work: Forever writes sender
--- names differently from UnitName, and the first build heard its own player as "another".)
+-- msgID starts with a tag per session (the protocol letter, Net.PROTOCOL, then 4 random hex
+-- digits), so a copy knows its own messages when the channel echoes them back. (Comparing the
+-- sender's name didn't work: Forever writes sender names differently from UnitName, and the first build heard its own player as "another".)
 -- and put back together by the receiver (per sender and msgID).
 
 local _, ns = ...
 local Compat = ns.Compat
+local L = ns.L
 
 local Net = {}
 ns.Net = Net
@@ -101,6 +102,10 @@ Net.SYNC_DAYS = 7         -- catch-up covers reports this recent
 Net.SYNC_BATCH = 60       -- reports sent per catch-up
 Net.SYNC_ANSWER_AGAIN = 600 -- a player answers a catch-up at most this often
 Net.SYNC_SAME = 1800      -- the same player is caught up at most this often
+-- Message format version, on every message as the first letter of the sender's tag: 1 = before
+-- Tradebook 2.0 (tags start with a hex digit), 2 = "g", 3 = "h"... (older copies just see a tag).
+Net.PROTOCOL = 2
+Net.NEWER_PLAYERS = 2     -- players with a newer Tradebook before you're told about it
 
 ---------------------------------------------------------------------------
 -- PURE: hashing, chunking, reassembly, validation, merging
@@ -200,6 +205,61 @@ end
 -- Is `who` (a sender hash) one of your own characters?
 function Net.IsMine(who)
     return Net.OwnHashes(ns.db and ns.db.characters)[who] == true
+end
+
+-- PURE. The letter that starts a protocol-p copy's tag ("" for 1).
+function Net.ProtocolTag(p)
+    return p >= 2 and string.char(101 + p) or ""
+end
+
+-- PURE. The protocol a message was sent with, or nil when its tag is odd.
+function Net.ProtocolOf(msg)
+    local c = tostring(msg):byte(1)
+    if not c then return nil end
+    if (c >= 48 and c <= 57) or (c >= 97 and c <= 102) then return 1 end
+    if c >= 103 and c <= 122 then return c - 101 end
+    return nil
+end
+
+-- PURE. A Tradebook version ("2.0.0", "v1.18.3") as { major, minor, patch }, or nil (a
+-- development copy says "@project-version@").
+function Net.ParseVersion(v)
+    local a, b, c = tostring(v):match("^v?(%d+)%.(%d+)%.?(%d*)")
+    if not a then return nil end
+    return { tonumber(a), tonumber(b), tonumber(c) or 0 }
+end
+
+-- PURE. Is version a newer than version b? (false when either can't be read)
+function Net.IsNewer(a, b)
+    local x, y = Net.ParseVersion(a), Net.ParseVersion(b)
+    if not (x and y) then return false end
+    for i = 1, 3 do
+        if x[i] ~= y[i] then return x[i] > y[i] end
+    end
+    return false
+end
+
+-- PURE. Count players with a newer Tradebook than yours. seen: { versions = { [v] = { [who] = true } },
+-- protocols = { [p] = { [who] = true } } } (this session). ver: the sender's version (from a share
+-- text, or nil); proto: their message protocol. Returns ("version", v) or ("protocol", p) the
+-- moment Net.NEWER_PLAYERS players agree on it, else nil.
+function Net.CountNewer(seen, who, ver, proto, mine, myProto)
+    seen.versions = seen.versions or {}
+    seen.protocols = seen.protocols or {}
+    local function add(list, key)
+        list[key] = list[key] or {}
+        if list[key][who] then return false end
+        list[key][who] = true
+        local n = 0
+        for _ in pairs(list[key]) do n = n + 1 end
+        return n == Net.NEWER_PLAYERS
+    end
+    if ver and Net.IsNewer(ver, mine) then
+        local v = table.concat(Net.ParseVersion(ver), ".")
+        if add(seen.versions, v) then return "version", v end
+    end
+    if proto and proto > myProto and add(seen.protocols, proto) then return "protocol", proto end
+    return nil
 end
 
 -- PURE. Cut share text into messages. nil when it needs more than MAX_PARTS.
@@ -629,7 +689,8 @@ local backlog = {}     -- { kind, npc } of your scans to re-announce, slowly
 local lastBacklog = 0
 local channelID
 local msgCounter = 0
-local session = ("%04x"):format(math.random(0, 0xffff)) -- this copy's tag on its messages
+-- This copy's tag on its messages: protocol letter, then random.
+local session = Net.ProtocolTag(Net.PROTOCOL) .. ("%04x"):format(math.random(0, 0xffff))
 local selfSender -- how the channel names you (learned from your first echo)
 local version = 0      -- bumped when heard data changes (caches)
 local senders = {}     -- [who] = { minute, n }: flood protection
@@ -1157,12 +1218,45 @@ function Net.SetEnabled(on)
     end
 end
 
+-- Players running a newer Tradebook: tell once per newer version (Net.CountNewer, 2+ players).
+-- full: the share text the message completed, if any (its header has the sender's version).
+local newerSeen = {}
+local function myVersion() return Compat.Call("C_AddOns.GetAddOnMetadata", "Tradebook", "Version") end
+local function checkNewer(who, msg, full)
+    local ver = full and full:match("^TB[VR]1~[^~\n]*~([^~\n]*)")
+    local what, v = Net.CountNewer(newerSeen, who, ver, Net.ProtocolOf(msg), myVersion(), Net.PROTOCOL)
+    if not what then return end
+    ns.db.newerSeen = ns.db.newerSeen or {}
+    local saved = ns.db.newerSeen
+    if what == "version" then
+        if saved.version and not Net.IsNewer(v, saved.version) then return end
+        saved.version = v
+        ns.Print((L.NET_NEWER_VERSION):format(v))
+    elseif v > (saved.protocol or 1) then
+        saved.protocol = v
+        ns.Print(L.NET_NEWER_PROTOCOL)
+    end
+end
+
+-- A line for /tb prices while a newer Tradebook has been seen, or nil.
+function Net.NewerLine()
+    local saved = ns.db and ns.db.newerSeen
+    if not saved then return nil end
+    if saved.version and Net.IsNewer(saved.version, myVersion()) then
+        return (L.NET_NEWER_STATUS):format(saved.version)
+    end
+    if (saved.protocol or 1) > Net.PROTOCOL then return (L.NET_NEWER_STATUS):format(L.NET_NEWER_SOME) end
+    return nil
+end
+
 local function onAddonMessage(_, prefix, text, chatType, sender)
     if not Net.LaneOfPrefix(prefix) or not enabled() then return end
     -- Whispers: only auction prices (a catch-up you asked for; Core/PriceShare.lua checks that).
     if chatType == "WHISPER" then
         if ns.PriceShare and tostring(text):match("^%w+~P~") then
-            ns.PriceShare.OnWhisper(text, Net.Hash(tostring(sender or "")))
+            local who = Net.Hash(tostring(sender or ""))
+            checkNewer(who, text)
+            ns.PriceShare.OnWhisper(text, who)
         end
         return
     end
@@ -1176,6 +1270,7 @@ local function onAddonMessage(_, prefix, text, chatType, sender)
     end
     if sender == selfSender then return end
     local who = Net.Hash(sender)
+    checkNewer(who, text)
     local what, arg = Net.Control(text)
     if what then
         if what == "HELLO" and not collector then
@@ -1242,6 +1337,7 @@ local function onAddonMessage(_, prefix, text, chatType, sender)
     end
     local full, msgID = Net.Feed(asm, who, text, GetTime())
     if not full then return end
+    checkNewer(who, text, full)
     ns.db.heard = ns.db.heard or {}
     -- Passed along by `who` for another player (to a collector, or to catch someone up): kept
     -- as that player's. A collector confirms it got it (ACK); everyone else keeps it as passed

@@ -69,6 +69,7 @@ DB.DEFAULTS = {
     prices = {}, -- ["<playType>:<side>"] = auction prices per house (Core/Auction.lua)
     auctionNpcs = {}, -- [npcID] = "faction" | "Blackwater": auctioneers seen (Core/Auction.lua)
     auctioneers = {}, -- [npcID] = { name, loc, side, sides, seenAt }: houses told for sure (Core/Auction.lua)
+    newerSeen = {}, -- { version, protocol }: the newest Tradebook other players were seen using (Core/Net.lua)
     sharedPrices = {}, -- [house] = { items }: other players' latest prices (Core/PriceShare.lua)
     pricesSent = {}, -- [house][itemID] = what you shared last (Core/PriceShare.lua)
     account = { bank = {} },

@@ -654,6 +654,8 @@ function Auction.StatusLines()
     if ns.PriceShare then
         for _, line in ipairs(ns.PriceShare.StatusLines()) do lines[#lines + 1] = line end
     end
+    local newer = ns.Net and ns.Net.NewerLine and ns.Net.NewerLine()
+    if newer then lines[#lines + 1] = newer end
     return lines
 end
 

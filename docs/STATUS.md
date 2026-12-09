@@ -54,6 +54,13 @@ Plan: `docs/PLAN.md`. Newest at the top.
   Wabang 8724 (faction), O'reely 15681, Graves 15677 (Booty Bay) and **Beardo 8661, Gadgetzan (Blackwater, deposit-confirmed 2026-12-09)**.
   Tested 2026-12-09: Thunder Bluff, Gadgetzan and Booty Bay visits recorded (deposit); `/tb blackwater` in
   Kalimdor points to Beardo. **Item 9 done.** Everlook still unvisited.
+- Item 10 built (decided 2026-12-09: note when 2+ players send a higher version or protocol, once per newer
+  version, also in `/tb prices`): `Net.PROTOCOL = 2` as the first letter of the session tag ("g"; protocol 1 =
+  hex tags, before 2.0), so it's on every message and older copies' patterns still match. Versions come from
+  the TBV1/TBR1 share header (`Net.CountNewer`, `Net.IsNewer`; a dev copy's "@project-version@" is never told).
+  Saved as `db.newerSeen = { version, protocol }`. Checked against the released v1.18.3 Net/Share code (old
+  copies read the new tags, shares, controls and relays; new reads old). In game 2026-12-09: no errors, messages
+  sent. **Item 10 done.**
 - Second-player checks (`/tbdev nettest`, dev addon; second account on another PC): same faction, whispers and
   the channel work both ways. Sender names arrive as "Name Surname" (space) and whispering that string works.
   Horde and Alliance can't hear each other: the channel is split by faction, whispers fail.

@@ -1879,6 +1879,41 @@ test("auction: auctioneers shared, agreed on, known and used for directions", fu
     eq(last.zone, nil)
 end)
 
+test("net: protocol tag on every message and newer Tradebook seen", function()
+    local Net = loadAddon().Net
+    eq(Net.ProtocolTag(1), "")
+    eq(Net.ProtocolTag(2), "g")
+    eq(Net.ProtocolOf("a3f1c~1~2~TBV1"), 1)   -- before 2.0: hex tag
+    eq(Net.ProtocolOf("ga3f1c~CTL~SYNC"), 2)
+    eq(Net.ProtocolOf(Net.ProtocolTag(Net.PROTOCOL) .. "0000~P~x"), Net.PROTOCOL)
+    eq(Net.ProtocolOf("~x"), nil)
+    -- Older copies' patterns still take a tagged message.
+    eq(("g12ab3~1~1~TBV1"):match("^(%w+)~(%d+)~(%d+)~(.*)$") ~= nil, true)
+    eq(Net.Control("g12ab~CTL~SYNC~5"), "SYNC")
+    -- Versions.
+    eq(Net.IsNewer("2.0.0", "1.18.3"), true)
+    eq(Net.IsNewer("v1.18.10", "1.18.9"), true)
+    eq(Net.IsNewer("1.18.3", "1.18.3"), false)
+    eq(Net.IsNewer("2.1", "2.0.5"), true)
+    eq(Net.IsNewer("2.0.0", "@project-version@"), false) -- a development copy is never told
+    eq(Net.IsNewer("?", "1.0.0"), false)
+    -- Two players before the note; each player counts once; then not again.
+    local seen = {}
+    eq(Net.CountNewer(seen, "a", "2.1.0", 2, "2.0.0", 2), nil)
+    eq(Net.CountNewer(seen, "a", "2.1.0", 2, "2.0.0", 2), nil)
+    local what, v = Net.CountNewer(seen, "b", "v2.1", 2, "2.0.0", 2)
+    eq(what, "version")
+    eq(v, "2.1.0")
+    eq(Net.CountNewer(seen, "c", "2.1.0", 2, "2.0.0", 2), nil)
+    eq(Net.CountNewer(seen, "d", "1.18.3", 1, "2.0.0", 2), nil) -- older: nothing
+    -- A newer message format (no version known from it).
+    seen = {}
+    eq(Net.CountNewer(seen, "a", nil, 3, "2.0.0", 2), nil)
+    what, v = Net.CountNewer(seen, "b", nil, 3, "2.0.0", 2)
+    eq(what, "protocol")
+    eq(v, 3)
+end)
+
 test("recipes: extras by top category in any language", function()
     local addon = loadAddon()
     local R, P = addon.Recipes, addon.Professions
