@@ -42,6 +42,47 @@ function Recipes.PackReagents(list)
     return r
 end
 
+-- PURE. Is a recipe an extra (Season of Discovery style: under another top category than the
+-- profession's own)? def: the profession (Data/Professions.lua); rootID, rootName: the recipe's top
+-- category; professionName: the profession's name in the game's language. By category ID when the
+-- profession's is known (any language); else by name, only in English clients (`english`), since the
+-- names may differ in other languages. nil (shown) when unsure.
+function Recipes.IsExtra(def, rootID, rootName, professionName, english)
+    if not rootID then return nil end
+    if def and def.root then return rootID ~= def.root or nil end
+    if english and rootName and professionName then return rootName ~= professionName or nil end
+    return nil
+end
+
+-- PURE. Re-mark saved recipes as extras or not from their saved top category (Recipes.IsExtra). Before
+-- 1.18.1 the English profession name was compared with the game's category names, so in a Korean
+-- client every learned Alchemy recipe was marked as an extra and hidden. Returns how many changed.
+function Recipes.FixExtras(db, english)
+    local changed = 0
+    for _, r in pairs(db.recipes or {}) do
+        local def = r.s and ns.Professions.Get(r.s)
+        if def and def.root and r.c and r.c ~= 0 then
+            local id, guard, rootID, rootName = r.c, 0, nil, nil
+            while id and id ~= 0 and guard < 8 do
+                guard = guard + 1
+                local c = db.categories and db.categories[id]
+                if not c then break end
+                rootID, rootName = id, c.n
+                id = c.p
+            end
+            if rootID then
+                local x = Recipes.IsExtra(def, rootID, rootName, nil, english)
+                if (r.x and true or nil) ~= x then
+                    r.x = x
+                    changed = changed + 1
+                end
+            end
+        end
+    end
+    if changed > 0 then Recipes.Invalidate() end
+    return changed
+end
+
 -- Is this recipe shown by default? Excludes Season of Discovery style extras.
 function Recipes.IsVisible(recipe, showExtras)
     return recipe ~= nil and (showExtras or not recipe.x)

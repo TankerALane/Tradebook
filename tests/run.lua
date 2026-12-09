@@ -2472,5 +2472,25 @@ test("enchant slots from the recipe name", function()
     eq(S(nil), nil)
 end)
 
+test("recipes: extras by top category in any language", function()
+    local addon = loadAddon()
+    local R, P = addon.Recipes, addon.Professions
+    local alchemy, smithing = P.Get(171), P.Get(164)
+    eq(R.IsExtra(alchemy, 2424, "연금술", "Alchemy", false), nil)  -- its own top category, Korean name
+    eq(R.IsExtra(alchemy, 2592, "SEASON OF DISCOVERY", "Alchemy", true), true)
+    eq(R.IsExtra(alchemy, nil, nil, "Alchemy", true), nil)        -- category unknown: shown
+    eq(R.IsExtra(smithing, 9999, "SEASON OF DISCOVERY", "Blacksmithing", true), true) -- by name, English
+    eq(R.IsExtra(smithing, 9999, "대장기술", "Blacksmithing", false), nil)          -- other languages: shown
+    -- Saved marks from before the fix are repaired: a Korean client's learned Alchemy recipe was hidden.
+    local db = { categories = { [2424] = { n = "연금술" }, [2450] = { n = "비약", p = 2424 },
+        [2592] = { n = "SEASON OF DISCOVERY" } },
+        recipes = { [1] = { s = 171, c = 2450, x = true }, [2] = { s = 171, c = 2592 }, [3] = { s = 171, c = 2450 } } }
+    eq(R.FixExtras(db, false), 2)
+    eq(db.recipes[1].x, nil)
+    eq(db.recipes[2].x, true)
+    eq(db.recipes[3].x, nil)
+    eq(R.FixExtras(db, false), 0)
+end)
+
 print(string.format("%d passed, %d failed", passed, failed))
 if failed > 0 then os.exit(1) end

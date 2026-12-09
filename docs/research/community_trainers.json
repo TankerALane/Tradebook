@@ -6,7 +6,7 @@
    "y": 23.4
   },
   "name": "Ug'thok",
-  "reports": 50,
+  "reports": 52,
   "seenAt": 1794702587,
   "services": {
    "Apprentice Blacksmith|": [
@@ -222,12 +222,12 @@
  "10276": {
   "loc": {
    "m": 1455,
-   "x": 51.8,
+   "x": 52.0,
    "y": 42.4
   },
   "name": "Rotgath Stonebeard",
-  "reports": 4,
-  "seenAt": 1796341010,
+  "reports": 6,
+  "seenAt": 1796621439,
   "services": {
    "Apprentice Blacksmith|": [
     "Apprentice Blacksmith",
@@ -235,70 +235,70 @@
     "used",
     "1",
     "0",
-    "9",
+    "10",
     "prof"
    ],
    "Big Bronze Knife|": [
     "Big Bronze Knife",
     "",
-    "available",
+    "used",
     "0",
     "Blacksmithing 80",
-    "540",
+    "600",
     ""
    ],
    "Bronze Axe|": [
     "Bronze Axe",
     "",
-    "available",
+    "used",
     "0",
     "Blacksmithing 90",
-    "180",
+    "200",
     ""
    ],
    "Bronze Battle Axe|": [
     "Bronze Battle Axe",
     "",
-    "available",
+    "unavailable",
     "0",
     "Blacksmithing 110",
-    "450",
+    "500",
     ""
    ],
    "Bronze Greatsword|": [
     "Bronze Greatsword",
     "",
-    "available",
+    "used",
     "0",
     "Blacksmithing 105",
-    "450",
+    "500",
     ""
    ],
    "Bronze Mace|": [
     "Bronze Mace",
     "",
-    "available",
+    "used",
     "0",
     "Blacksmithing 85",
-    "180",
+    "200",
     ""
    ],
    "Bronze Shortsword|": [
     "Bronze Shortsword",
     "",
-    "available",
+    "used",
     "0",
     "Blacksmithing 95",
-    "180",
+    "200",
     ""
    ],
    "Bronze Warhammer|": [
     "Bronze Warhammer",
     "",
-    "available",
+    "used",
     "0",
     "Blacksmithing 100",
-    "225",
+    "250",
     ""
    ],
    "Coarse Grinding Stone|": [
@@ -307,16 +307,16 @@
     "used",
     "0",
     "Blacksmithing 50",
-    "225",
+    "250",
     ""
    ],
    "Coarse Sharpening Stone|": [
     "Coarse Sharpening Stone",
     "",
-    "available",
+    "used",
     "0",
     "Blacksmithing 40",
-    "90",
+    "100",
     ""
    ],
    "Coarse Weightstone|": [
@@ -325,34 +325,34 @@
     "used",
     "0",
     "Blacksmithing 40",
-    "90",
+    "100",
     ""
    ],
    "Copper Axe|": [
     "Copper Axe",
     "",
-    "available",
+    "used",
     "0",
     "Blacksmithing 20",
-    "45",
+    "50",
     ""
    ],
    "Copper Battle Axe|": [
     "Copper Battle Axe",
     "",
-    "available",
+    "used",
     "0",
     "Blacksmithing 30",
-    "225",
+    "250",
     ""
    ],
    "Copper Chain Belt|": [
     "Copper Chain Belt",
     "",
-    "available",
+    "used",
     "0",
     "Blacksmithing 30",
-    "90",
+    "100",
     ""
    ],
    "Copper Chain Boots|": [
@@ -361,7 +361,7 @@
     "used",
     "0",
     "Blacksmithing 20",
-    "45",
+    "50",
     ""
    ],
    "Copper Chain Pants|": [
@@ -370,106 +370,106 @@
     "used",
     "0",
     "Blacksmithing 15",
-    "45",
+    "50",
     ""
    ],
    "Copper Claymore|": [
     "Copper Claymore",
     "",
-    "available",
+    "used",
     "0",
     "Blacksmithing 25",
-    "90",
+    "100",
     ""
    ],
    "Copper Dagger|": [
     "Copper Dagger",
     "",
-    "available",
+    "used",
     "0",
     "Blacksmithing 25",
-    "90",
+    "100",
     ""
    ],
    "Copper Mace|": [
     "Copper Mace",
     "",
-    "available",
+    "used",
     "0",
     "Blacksmithing 15",
-    "45",
+    "50",
     ""
    ],
    "Copper Shortsword|": [
     "Copper Shortsword",
     "",
-    "available",
+    "used",
     "0",
     "Blacksmithing 25",
-    "45",
+    "50",
     ""
    ],
    "Gemmed Copper Boots|": [
     "Gemmed Copper Boots",
     "",
-    "available",
+    "used",
     "0",
     "Blacksmithing 35",
-    "90",
+    "100",
     ""
    ],
    "Glowing Copper Boots|": [
     "Glowing Copper Boots",
     "",
-    "available",
+    "used",
     "0",
     "Blacksmithing 35",
-    "90",
+    "100",
     ""
    ],
    "Golden Rod|": [
     "Golden Rod",
     "",
-    "used",
+    "unavailable",
     "0",
     "Blacksmithing 125",
-    "225",
+    "250",
     ""
    ],
    "Golden Skeleton Key|": [
     "Golden Skeleton Key",
     "",
-    "used",
+    "unavailable",
     "0",
     "Blacksmithing 125",
-    "225",
+    "250",
     ""
    ],
    "Heavy Bronze Mace|": [
     "Heavy Bronze Mace",
     "",
-    "available",
+    "used",
     "0",
     "Blacksmithing 105",
-    "900",
+    "1000",
     ""
    ],
    "Heavy Copper Broadsword|": [
     "Heavy Copper Broadsword",
     "",
-    "available",
+    "used",
     "0",
     "Blacksmithing 70",
-    "450",
+    "500",
     ""
    ],
    "Heavy Copper Maul|": [
     "Heavy Copper Maul",
     "",
-    "available",
+    "used",
     "0",
     "Blacksmithing 40",
-    "270",
+    "300",
     ""
    ],
    "Heavy Grinding Stone|": [
@@ -478,7 +478,7 @@
     "used",
     "0",
     "Blacksmithing 100",
-    "900",
+    "1000",
     ""
    ],
    "Heavy Sharpening Stone|": [
@@ -487,7 +487,7 @@
     "used",
     "0",
     "Blacksmithing 100",
-    "900",
+    "1000",
     ""
    ],
    "Heavy Weightstone|": [
@@ -496,16 +496,16 @@
     "used",
     "0",
     "Blacksmithing 100",
-    "900",
+    "1000",
     ""
    ],
    "Iron Buckle|": [
     "Iron Buckle",
     "",
-    "used",
+    "unavailable",
     "0",
     "Blacksmithing 125",
-    "225",
+    "250",
     ""
    ],
    "Journeyman Blacksmith|": [
@@ -514,61 +514,61 @@
     "used",
     "10",
     "Blacksmithing 50",
-    "450",
+    "500",
     ""
    ],
    "Justicar's Belt|": [
     "Justicar's Belt",
     "",
-    "available",
+    "unavailable",
     "0",
     "Blacksmithing 150",
-    "3825",
+    "4250",
     ""
    ],
    "Officer's Belt|": [
     "Officer's Belt",
     "",
-    "available",
+    "unavailable",
     "0",
     "Blacksmithing 150",
-    "3825",
+    "4250",
     ""
    ],
    "Patterned Bronze Bracers|": [
     "Patterned Bronze Bracers",
     "",
-    "available",
+    "used",
     "0",
     "Blacksmithing 95",
-    "450",
+    "500",
     ""
    ],
    "Pearl-handled Dagger|": [
     "Pearl-handled Dagger",
     "",
-    "available",
+    "used",
     "0",
     "Blacksmithing 85",
-    "720",
+    "800",
     ""
    ],
    "Prefect's Belt|": [
     "Prefect's Belt",
     "",
-    "available",
+    "unavailable",
     "0",
     "Blacksmithing 150",
-    "3825",
+    "4250",
     ""
    ],
    "Rough Bronze Boots|": [
     "Rough Bronze Boots",
     "",
-    "available",
+    "used",
     "0",
     "Blacksmithing 70",
-    "180",
+    "200",
     ""
    ],
    "Rough Bronze Cuirass|": [
@@ -577,25 +577,25 @@
     "used",
     "0",
     "Blacksmithing 80",
-    "450",
+    "500",
     ""
    ],
    "Rough Bronze Leggings|": [
     "Rough Bronze Leggings",
     "",
-    "available",
+    "used",
     "0",
     "Blacksmithing 80",
-    "270",
+    "300",
     ""
    ],
    "Rough Bronze Shoulders|": [
     "Rough Bronze Shoulders",
     "",
-    "available",
+    "used",
     "0",
     "Blacksmithing 85",
-    "450",
+    "500",
     ""
    ],
    "Rough Grinding Stone|": [
@@ -604,34 +604,34 @@
     "used",
     "0",
     "Blacksmithing 25",
-    "90",
+    "100",
     ""
    ],
    "Runed Copper Belt|": [
     "Runed Copper Belt",
     "",
-    "available",
+    "used",
     "0",
     "Blacksmithing 45",
-    "180",
+    "200",
     ""
    ],
    "Runed Copper Bracers|": [
     "Runed Copper Bracers",
     "",
-    "available",
+    "used",
     "0",
     "Blacksmithing 65",
-    "450",
+    "500",
     ""
    ],
    "Runed Copper Gauntlets|": [
     "Runed Copper Gauntlets",
     "",
-    "available",
+    "used",
     "0",
     "Blacksmithing 35",
-    "90",
+    "100",
     ""
    ],
    "Runed Copper Pants|": [
@@ -640,16 +640,16 @@
     "used",
     "0",
     "Blacksmithing 35",
-    "180",
+    "200",
     ""
    ],
    "Sentinel's Belt|": [
     "Sentinel's Belt",
     "",
-    "available",
+    "unavailable",
     "0",
     "Blacksmithing 150",
-    "3825",
+    "4250",
     ""
    ],
    "Sharpening Wheel|Tier 1": [
@@ -658,34 +658,34 @@
     "used",
     "0",
     "Blacksmithing 20",
-    "90",
+    "100",
     ""
    ],
    "Shining Silver Breastplate|": [
     "Shining Silver Breastplate",
     "",
-    "available",
+    "unavailable",
     "0",
     "Blacksmithing 120",
-    "900",
+    "1000",
     ""
    ],
    "Silver Rod|": [
     "Silver Rod",
     "",
-    "available",
+    "used",
     "0",
     "Blacksmithing 75",
-    "90",
+    "100",
     ""
    ],
    "Silver Skeleton Key|": [
     "Silver Skeleton Key",
     "",
-    "available",
+    "used",
     "0",
     "Blacksmithing 75",
-    "90",
+    "100",
     ""
    ],
    "Silvered Bronze Boots|": [
@@ -694,57 +694,58 @@
     "used",
     "0",
     "Blacksmithing 105",
-    "450",
+    "500",
     ""
    ],
    "Silvered Bronze Gauntlets|": [
     "Silvered Bronze Gauntlets",
     "",
-    "available",
+    "unavailable",
     "0",
     "Blacksmithing 110",
-    "900",
+    "1000",
     ""
    ],
    "Strange Copper Boots|": [
     "Strange Copper Boots",
     "",
-    "available",
+    "used",
     "0",
     "Blacksmithing 35",
-    "90",
+    "100",
     ""
    ],
    "Thick War Axe|": [
     "Thick War Axe",
     "",
-    "available",
+    "used",
     "0",
     "Blacksmithing 45",
-    "450",
+    "500",
     ""
    ],
    "Warder's Belt|": [
     "Warder's Belt",
     "",
-    "available",
+    "unavailable",
     "0",
     "Blacksmithing 150",
-    "3825",
+    "4250",
     ""
    ]
   },
   "skill": 164
  },
  "10277": {
+  "confirmations": 2,
   "loc": {
    "m": 1455,
    "x": 51.9,
    "y": 42.2
   },
   "name": "Groum Stonebeard",
-  "reports": 48,
-  "seenAt": 1794718035,
+  "reports": 52,
+  "seenAt": 1796156833,
   "services": {
    "Apprentice Blacksmith|": [
     "Apprentice Blacksmith",
@@ -957,14 +958,14 @@
   "skill": 164
  },
  "10278": {
-  "confirmations": 40,
+  "confirmations": 42,
   "loc": {
    "m": 1456,
    "x": 39.3,
    "y": 56.0
   },
   "name": "Thrag Stonehoof",
-  "reports": 93,
+  "reports": 97,
   "seenAt": 1796348682,
   "services": {
    "Apprentice Blacksmith|": [
@@ -1186,16 +1187,137 @@
   },
   "skill": 164
  },
+ "10993": {
+  "loc": {
+   "m": 1412,
+   "x": 58.7,
+   "y": 39.5
+  },
+  "name": "Twizwick Sprocketgrind",
+  "reports": 2,
+  "seenAt": 1796762281,
+  "services": {
+   "Apprentice Engineer|": [
+    "Apprentice Engineer",
+    "",
+    "used",
+    "1",
+    "0",
+    "10",
+    "prof"
+   ],
+   "Arclight Spanner|": [
+    "Arclight Spanner",
+    "",
+    "unavailable",
+    "0",
+    "Engineering 50",
+    "150",
+    ""
+   ],
+   "Coarse Blasting Powder|": [
+    "Coarse Blasting Powder",
+    "",
+    "unavailable",
+    "0",
+    "Engineering 75",
+    "250",
+    ""
+   ],
+   "Coarse Dynamite|": [
+    "Coarse Dynamite",
+    "",
+    "unavailable",
+    "0",
+    "Engineering 75",
+    "250",
+    ""
+   ],
+   "Copper Modulator|": [
+    "Copper Modulator",
+    "",
+    "unavailable",
+    "0",
+    "Engineering 65",
+    "225",
+    ""
+   ],
+   "Copper Tube|": [
+    "Copper Tube",
+    "",
+    "unavailable",
+    "0",
+    "Engineering 50",
+    "150",
+    ""
+   ],
+   "Crafted Heavy Shot|": [
+    "Crafted Heavy Shot",
+    "",
+    "unavailable",
+    "0",
+    "Engineering 75",
+    "250",
+    ""
+   ],
+   "Crude Scope|": [
+    "Crude Scope",
+    "",
+    "unavailable",
+    "0",
+    "Engineering 60",
+    "200",
+    ""
+   ],
+   "Handful of Copper Bolts|": [
+    "Handful of Copper Bolts",
+    "",
+    "unavailable",
+    "0",
+    "Engineering 30",
+    "115",
+    ""
+   ],
+   "Reagent Bot|Tier 1": [
+    "Reagent Bot",
+    "Tier 1",
+    "used",
+    "0",
+    "Engineering 20",
+    "100",
+    ""
+   ],
+   "Rough Boomstick|": [
+    "Rough Boomstick",
+    "",
+    "unavailable",
+    "0",
+    "Engineering 50",
+    "150",
+    ""
+   ],
+   "Rough Copper Bomb|": [
+    "Rough Copper Bomb",
+    "",
+    "unavailable",
+    "0",
+    "Engineering 30",
+    "130",
+    ""
+   ]
+  },
+  "skill": 202
+ },
  "11017": {
-  "confirmations": 23,
+  "confirmations": 25,
   "loc": {
    "m": 1454,
    "x": 76.0,
    "y": 25.1
   },
   "name": "Roxxik",
-  "reports": 62,
-  "seenAt": 1795650383,
+  "reports": 66,
+  "seenAt": 1796623988,
   "services": {
    "Advanced Target Dummy|": [
     "Advanced Target Dummy",
@@ -1678,14 +1800,14 @@
   "skill": 202
  },
  "11025": {
-  "confirmations": 10,
+  "confirmations": 12,
   "loc": {
    "m": 1411,
    "x": 52.2,
    "y": 40.9
   },
   "name": "Mukdrak",
-  "reports": 32,
+  "reports": 36,
   "seenAt": 1795570956,
   "services": {
    "Apprentice Engineer|": [
@@ -1806,7 +1928,7 @@
    "y": 30.8
   },
   "name": "Sprite Jumpsprocket",
-  "reports": 48,
+  "reports": 50,
   "seenAt": 1796077751,
   "services": {
    "Apprentice Engineer|": [
@@ -1936,7 +2058,7 @@
    "y": 43.7
   },
   "name": "Jemma Quikswitch",
-  "reports": 48,
+  "reports": 50,
   "seenAt": 1794717454,
   "services": {
    "Apprentice Engineer|": [
@@ -2051,14 +2173,14 @@
   "skill": 202
  },
  "1103": {
-  "confirmations": 28,
+  "confirmations": 30,
   "loc": {
    "m": 1429,
    "x": 79.3,
    "y": 69.0
   },
   "name": "Eldrin",
-  "reports": 65,
+  "reports": 69,
   "seenAt": 1794910953,
   "services": {
    "Apprentice Tailoring|": [
@@ -2290,15 +2412,15 @@
   "skill": 197
  },
  "11031": {
-  "confirmations": 8,
+  "confirmations": 10,
   "loc": {
    "m": 1458,
-   "x": 76.1,
+   "x": 75.8,
    "y": 73.6
   },
   "name": "Franklin Lloyd",
-  "reports": 27,
-  "seenAt": 1796189052,
+  "reports": 31,
+  "seenAt": 1796617436,
   "services": {
    "Apprentice Engineer|": [
     "Apprentice Engineer",
@@ -2312,7 +2434,7 @@
    "Aquadynamic Fish Attractor|": [
     "Aquadynamic Fish Attractor",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 150",
     "500",
@@ -2321,7 +2443,7 @@
    "Arclight Spanner|": [
     "Arclight Spanner",
     "",
-    "available",
+    "used",
     "0",
     "Engineering 50",
     "150",
@@ -2330,7 +2452,7 @@
    "Big Bronze Bomb|": [
     "Big Bronze Bomb",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 140",
     "600",
@@ -2339,7 +2461,7 @@
    "Bronze Framework|": [
     "Bronze Framework",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 145",
     "600",
@@ -2348,7 +2470,7 @@
    "Bronze Tube|": [
     "Bronze Tube",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 105",
     "450",
@@ -2357,7 +2479,7 @@
    "Coarse Blasting Powder|": [
     "Coarse Blasting Powder",
     "",
-    "available",
+    "used",
     "0",
     "Engineering 75",
     "250",
@@ -2366,7 +2488,7 @@
    "Coarse Dynamite|": [
     "Coarse Dynamite",
     "",
-    "available",
+    "used",
     "0",
     "Engineering 75",
     "250",
@@ -2375,7 +2497,7 @@
    "Copper Modulator|": [
     "Copper Modulator",
     "",
-    "available",
+    "used",
     "0",
     "Engineering 65",
     "225",
@@ -2393,7 +2515,7 @@
    "Crafted Heavy Shot|": [
     "Crafted Heavy Shot",
     "",
-    "available",
+    "used",
     "0",
     "Engineering 75",
     "250",
@@ -2402,7 +2524,7 @@
    "Crafted Solid Shot|": [
     "Crafted Solid Shot",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 125",
     "300",
@@ -2411,7 +2533,7 @@
    "Crude Scope|": [
     "Crude Scope",
     "",
-    "available",
+    "used",
     "0",
     "Engineering 60",
     "200",
@@ -2420,7 +2542,7 @@
    "Deadly Blunderbuss|": [
     "Deadly Blunderbuss",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 105",
     "420",
@@ -2429,7 +2551,7 @@
    "Explosive Sheep|": [
     "Explosive Sheep",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 150",
     "750",
@@ -2438,7 +2560,7 @@
    "Flying Tiger Goggles|": [
     "Flying Tiger Goggles",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 100",
     "400",
@@ -2447,7 +2569,7 @@
    "Gold Power Core|": [
     "Gold Power Core",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 150",
     "1000",
@@ -2456,7 +2578,7 @@
    "Green Tinted Goggles|": [
     "Green Tinted Goggles",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 150",
     "750",
@@ -2474,7 +2596,7 @@
    "Heavy Blasting Powder|": [
     "Heavy Blasting Powder",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 125",
     "500",
@@ -2483,7 +2605,7 @@
    "Heavy Dynamite|": [
     "Heavy Dynamite",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 125",
     "500",
@@ -2492,7 +2614,7 @@
    "Journeyman Engineer|": [
     "Journeyman Engineer",
     "",
-    "available",
+    "used",
     "10",
     "Engineering 50",
     "500",
@@ -2501,7 +2623,7 @@
    "Large Copper Bomb|": [
     "Large Copper Bomb",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 105",
     "450",
@@ -2510,7 +2632,7 @@
    "Ornate Spyglass|": [
     "Ornate Spyglass",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 135",
     "400",
@@ -2519,7 +2641,7 @@
    "Practice Lock|": [
     "Practice Lock",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 100",
     "300",
@@ -2537,7 +2659,7 @@
    "Rough Boomstick|": [
     "Rough Boomstick",
     "",
-    "available",
+    "used",
     "0",
     "Engineering 50",
     "150",
@@ -2546,7 +2668,7 @@
    "Rough Copper Bomb|": [
     "Rough Copper Bomb",
     "",
-    "available",
+    "used",
     "0",
     "Engineering 30",
     "130",
@@ -2555,7 +2677,7 @@
    "Silver Contact|": [
     "Silver Contact",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 90",
     "300",
@@ -2564,7 +2686,7 @@
    "Silver-plated Shotgun|": [
     "Silver-plated Shotgun",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 130",
     "550",
@@ -2573,7 +2695,7 @@
    "Small Bronze Bomb|": [
     "Small Bronze Bomb",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 120",
     "500",
@@ -2582,7 +2704,7 @@
    "Standard Scope|": [
     "Standard Scope",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 110",
     "475",
@@ -2591,7 +2713,7 @@
    "Target Dummy|": [
     "Target Dummy",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 85",
     "300",
@@ -2600,7 +2722,7 @@
    "Whirring Bronze Gizmo|": [
     "Whirring Bronze Gizmo",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 125",
     "500",
@@ -2616,7 +2738,7 @@
    "y": 41.1
   },
   "name": "Jenna Lemkenilli",
-  "reports": 48,
+  "reports": 50,
   "seenAt": 1794720025,
   "services": {
    "Apprentice Engineer|": [
@@ -2737,7 +2859,7 @@
    "y": 22.6
   },
   "name": "Milla Fairancora",
-  "reports": 48,
+  "reports": 50,
   "seenAt": 1794721894,
   "services": {
    "Apprentice Alchemist|": [
@@ -2831,7 +2953,7 @@
    "y": 24.1
   },
   "name": "Sylvanna Forestmoon",
-  "reports": 12,
+  "reports": 14,
   "seenAt": 1796087279,
   "services": {
    "Apprentice Alchemist|": [
@@ -3018,14 +3140,14 @@
   "skill": 171
  },
  "11044": {
-  "confirmations": 25,
+  "confirmations": 27,
   "loc": {
    "m": 1458,
    "x": 46.7,
    "y": 74.4
   },
   "name": "Doctor Martin Felben",
-  "reports": 63,
+  "reports": 67,
   "seenAt": 1796364220,
   "services": {
    "Apprentice Alchemist|": [
@@ -3119,7 +3241,7 @@
    "y": 33.1
   },
   "name": "Whuut",
-  "reports": 50,
+  "reports": 52,
   "seenAt": 1796189960,
   "services": {
    "Apprentice Alchemist|": [
@@ -3207,15 +3329,15 @@
   "skill": 171
  },
  "11047": {
-  "confirmations": 33,
+  "confirmations": 35,
   "loc": {
    "m": 1456,
    "x": 46.9,
    "y": 34.1
   },
   "name": "Kray",
-  "reports": 86,
-  "seenAt": 1795470401,
+  "reports": 90,
+  "seenAt": 1796489718,
   "services": {
    "Apprentice Alchemist|": [
     "Apprentice Alchemist",
@@ -3302,14 +3424,14 @@
   "skill": 171
  },
  "11048": {
-  "confirmations": 40,
+  "confirmations": 42,
   "loc": {
    "m": 1458,
    "x": 70.5,
    "y": 29.3
   },
   "name": "Victor Ward",
-  "reports": 82,
+  "reports": 86,
   "seenAt": 1796409211,
   "services": {
    "Apprentice Tailoring|": [
@@ -3541,14 +3663,14 @@
   "skill": 197
  },
  "11049": {
-  "confirmations": 40,
+  "confirmations": 42,
   "loc": {
    "m": 1458,
    "x": 70.5,
    "y": 30.5
   },
   "name": "Rhiannon Davis",
-  "reports": 83,
+  "reports": 87,
   "seenAt": 1795519284,
   "services": {
    "Apprentice Tailoring|": [
@@ -4020,7 +4142,7 @@
    "y": 21.5
   },
   "name": "Trianna",
-  "reports": 48,
+  "reports": 50,
   "seenAt": 1794721983,
   "services": {
    "Apprentice Tailoring|": [
@@ -4252,14 +4374,14 @@
   "skill": 197
  },
  "11051": {
-  "confirmations": 25,
+  "confirmations": 27,
   "loc": {
    "m": 1456,
    "x": 43.7,
    "y": 44.5
   },
   "name": "Vhan",
-  "reports": 78,
+  "reports": 82,
   "seenAt": 1795319025,
   "services": {
    "Apprentice Tailoring|": [
@@ -4497,7 +4619,7 @@
    "y": 51.8
   },
   "name": "Timothy Worthington",
-  "reports": 4,
+  "reports": 6,
   "seenAt": 1796350398,
   "services": {
    "Apprentice Tailoring|": [
@@ -5269,14 +5391,14 @@
   "skill": 197
  },
  "11065": {
-  "confirmations": 2,
+  "confirmations": 4,
   "loc": {
    "m": 1455,
    "x": 60.5,
    "y": 44.8
   },
   "name": "Thonys Pillarstone",
-  "reports": 50,
+  "reports": 54,
   "seenAt": 1796352268,
   "services": {
    "Apprentice Enchanting|": [
@@ -5379,7 +5501,7 @@
    "y": 38.3
   },
   "name": "Jhag",
-  "reports": 54,
+  "reports": 56,
   "seenAt": 1796189941,
   "services": {
    "Apprentice Enchanting|": [
@@ -5485,14 +5607,14 @@
   "skill": 333
  },
  "11067": {
-  "confirmations": 40,
+  "confirmations": 42,
   "loc": {
    "m": 1458,
    "x": 62.1,
    "y": 60.4
   },
   "name": "Malcomb Wynn",
-  "reports": 94,
+  "reports": 98,
   "seenAt": 1795314677,
   "services": {
    "Apprentice Enchanting|": [
@@ -5589,14 +5711,14 @@
   "skill": 333
  },
  "11068": {
-  "confirmations": 28,
+  "confirmations": 30,
   "loc": {
    "m": 1453,
    "x": 53.2,
    "y": 73.9
   },
   "name": "Betty Quin",
-  "reports": 76,
+  "reports": 80,
   "seenAt": 1794911338,
   "services": {
    "Apprentice Enchanting|": [
@@ -5699,7 +5821,7 @@
    "y": 13.0
   },
   "name": "Lalina Summermoon",
-  "reports": 48,
+  "reports": 50,
   "seenAt": 1794721927,
   "services": {
    "Apprentice Enchanting|": [
@@ -5796,15 +5918,15 @@
   "skill": 333
  },
  "11071": {
-  "confirmations": 22,
+  "confirmations": 24,
   "loc": {
    "m": 1456,
    "x": 44.6,
    "y": 39.3
   },
   "name": "Mot Dawnstrider",
-  "reports": 75,
-  "seenAt": 1795460561,
+  "reports": 79,
+  "seenAt": 1796541372,
   "services": {
    "Apprentice Enchanting|": [
     "Apprentice Enchanting",
@@ -5899,16 +6021,524 @@
   },
   "skill": 333
  },
+ "11072": {
+  "loc": {
+   "m": 1429,
+   "x": 64.9,
+   "y": 70.7
+  },
+  "name": "Kitta Firewind",
+  "reports": 2,
+  "seenAt": 1796782301,
+  "services": {
+   "Apprentice Enchanting|": [
+    "Apprentice Enchanting",
+    "",
+    "used",
+    "1",
+    "0",
+    "9",
+    "prof"
+   ],
+   "Enchant 2H Weapon - Impact|": [
+    "Enchant 2H Weapon - Impact",
+    "",
+    "unavailable",
+    "0",
+    "Enchanting 200",
+    "3600",
+    ""
+   ],
+   "Enchant 2H Weapon - Lesser Impact|": [
+    "Enchant 2H Weapon - Lesser Impact",
+    "",
+    "available",
+    "0",
+    "Enchanting 145",
+    "2160",
+    ""
+   ],
+   "Enchant 2H Weapon - Minor Impact|": [
+    "Enchant 2H Weapon - Minor Impact",
+    "",
+    "available",
+    "0",
+    "Enchanting 100",
+    "450",
+    ""
+   ],
+   "Enchant Boots - Lesser Agility|": [
+    "Enchant Boots - Lesser Agility",
+    "",
+    "used",
+    "0",
+    "Enchanting 160",
+    "2520",
+    ""
+   ],
+   "Enchant Boots - Lesser Stamina|": [
+    "Enchant Boots - Lesser Stamina",
+    "",
+    "available",
+    "0",
+    "Enchanting 170",
+    "2520",
+    ""
+   ],
+   "Enchant Boots - Minor Speed|": [
+    "Enchant Boots - Minor Speed",
+    "",
+    "unavailable",
+    "0",
+    "Enchanting 225",
+    "4500",
+    ""
+   ],
+   "Enchant Boots - Minor Stamina|": [
+    "Enchant Boots - Minor Stamina",
+    "",
+    "used",
+    "0",
+    "Enchanting 125",
+    "1260",
+    ""
+   ],
+   "Enchant Boots - Stamina|": [
+    "Enchant Boots - Stamina",
+    "",
+    "unavailable",
+    "0",
+    "Enchanting 215",
+    "4140",
+    ""
+   ],
+   "Enchant Bracer - Intellect|": [
+    "Enchant Bracer - Intellect",
+    "",
+    "unavailable",
+    "0",
+    "Enchanting 210",
+    "3960",
+    ""
+   ],
+   "Enchant Bracer - Lesser Intellect|": [
+    "Enchant Bracer - Lesser Intellect",
+    "",
+    "used",
+    "0",
+    "Enchanting 150",
+    "2250",
+    ""
+   ],
+   "Enchant Bracer - Lesser Stamina|": [
+    "Enchant Bracer - Lesser Stamina",
+    "",
+    "used",
+    "0",
+    "Enchanting 130",
+    "1350",
+    ""
+   ],
+   "Enchant Bracer - Minor Agility|": [
+    "Enchant Bracer - Minor Agility",
+    "",
+    "available",
+    "0",
+    "Enchanting 80",
+    "360",
+    ""
+   ],
+   "Enchant Bracer - Minor Stamina|": [
+    "Enchant Bracer - Minor Stamina",
+    "",
+    "used",
+    "0",
+    "Enchanting 50",
+    "225",
+    ""
+   ],
+   "Enchant Bracer - Spirit|": [
+    "Enchant Bracer - Spirit",
+    "",
+    "available",
+    "0",
+    "Enchanting 165",
+    "2520",
+    ""
+   ],
+   "Enchant Bracer - Stamina|": [
+    "Enchant Bracer - Stamina",
+    "",
+    "available",
+    "0",
+    "Enchanting 170",
+    "2520",
+    ""
+   ],
+   "Enchant Bracer - Strength|": [
+    "Enchant Bracer - Strength",
+    "",
+    "available",
+    "0",
+    "Enchanting 180",
+    "3240",
+    ""
+   ],
+   "Enchant Chest - Greater Intellect|": [
+    "Enchant Chest - Greater Intellect",
+    "",
+    "available",
+    "0",
+    "Enchanting 185",
+    "3420",
+    ""
+   ],
+   "Enchant Chest - Greater Stamina|": [
+    "Enchant Chest - Greater Stamina",
+    "",
+    "available",
+    "0",
+    "Enchanting 160",
+    "2430",
+    ""
+   ],
+   "Enchant Chest - Inferior Stamina|": [
+    "Enchant Chest - Inferior Stamina",
+    "",
+    "used",
+    "0",
+    "Enchanting 15",
+    "45",
+    ""
+   ],
+   "Enchant Chest - Intellect|": [
+    "Enchant Chest - Intellect",
+    "",
+    "available",
+    "0",
+    "Enchanting 145",
+    "2160",
+    ""
+   ],
+   "Enchant Chest - Lesser Absorption|": [
+    "Enchant Chest - Lesser Absorption",
+    "",
+    "available",
+    "0",
+    "Enchanting 140",
+    "2250",
+    ""
+   ],
+   "Enchant Chest - Lesser Stamina|": [
+    "Enchant Chest - Lesser Stamina",
+    "",
+    "available",
+    "0",
+    "Enchanting 60",
+    "225",
+    ""
+   ],
+   "Enchant Chest - Lesser Stats|": [
+    "Enchant Chest - Lesser Stats",
+    "",
+    "unavailable",
+    "0",
+    "Enchanting 200",
+    "3600",
+    ""
+   ],
+   "Enchant Chest - Minor Absorption|": [
+    "Enchant Chest - Minor Absorption",
+    "",
+    "used",
+    "0",
+    "Enchanting 40",
+    "90",
+    ""
+   ],
+   "Enchant Chest - Minor Stats|": [
+    "Enchant Chest - Minor Stats",
+    "",
+    "available",
+    "0",
+    "Enchanting 150",
+    "2250",
+    ""
+   ],
+   "Enchant Chest - Stamina|": [
+    "Enchant Chest - Stamina",
+    "",
+    "available",
+    "0",
+    "Enchanting 120",
+    "900",
+    ""
+   ],
+   "Enchant Chest - Superior Stamina|": [
+    "Enchant Chest - Superior Stamina",
+    "",
+    "unavailable",
+    "0",
+    "Enchanting 220",
+    "4320",
+    ""
+   ],
+   "Enchant Cloak - Defense|": [
+    "Enchant Cloak - Defense",
+    "",
+    "available",
+    "0",
+    "Enchanting 155",
+    "2340",
+    ""
+   ],
+   "Enchant Cloak - Fire Resistance|": [
+    "Enchant Cloak - Fire Resistance",
+    "",
+    "available",
+    "0",
+    "Enchanting 175",
+    "2700",
+    ""
+   ],
+   "Enchant Cloak - Greater Defense|": [
+    "Enchant Cloak - Greater Defense",
+    "",
+    "unavailable",
+    "0",
+    "Enchanting 205",
+    "3780",
+    ""
+   ],
+   "Enchant Cloak - Lesser Fire Resistance|": [
+    "Enchant Cloak - Lesser Fire Resistance",
+    "",
+    "available",
+    "0",
+    "Enchanting 125",
+    "1125",
+    ""
+   ],
+   "Enchant Cloak - Lesser Protection|": [
+    "Enchant Cloak - Lesser Protection",
+    "",
+    "available",
+    "0",
+    "Enchanting 115",
+    "720",
+    ""
+   ],
+   "Enchant Cloak - Minor Protection|": [
+    "Enchant Cloak - Minor Protection",
+    "",
+    "available",
+    "0",
+    "Enchanting 70",
+    "180",
+    ""
+   ],
+   "Enchant Cloak - Minor Resistance|": [
+    "Enchant Cloak - Minor Resistance",
+    "",
+    "used",
+    "0",
+    "Enchanting 45",
+    "90",
+    ""
+   ],
+   "Enchant Cloak - Resistance|": [
+    "Enchant Cloak - Resistance",
+    "",
+    "unavailable",
+    "0",
+    "Enchanting 205",
+    "3780",
+    ""
+   ],
+   "Enchant Gloves - Agility|": [
+    "Enchant Gloves - Agility",
+    "",
+    "unavailable",
+    "0",
+    "Enchanting 210",
+    "3960",
+    ""
+   ],
+   "Enchant Gloves - Strength|": [
+    "Enchant Gloves - Strength",
+    "",
+    "unavailable",
+    "0",
+    "Enchanting 225",
+    "4500",
+    ""
+   ],
+   "Enchant Shield - Lesser Spirit|": [
+    "Enchant Shield - Lesser Spirit",
+    "",
+    "available",
+    "0",
+    "Enchanting 130",
+    "1350",
+    ""
+   ],
+   "Enchant Shield - Lesser Stamina|": [
+    "Enchant Shield - Lesser Stamina",
+    "",
+    "available",
+    "0",
+    "Enchanting 155",
+    "2340",
+    ""
+   ],
+   "Enchant Shield - Minor Stamina|": [
+    "Enchant Shield - Minor Stamina",
+    "",
+    "available",
+    "0",
+    "Enchanting 105",
+    "540",
+    ""
+   ],
+   "Enchant Shield - Spirit|": [
+    "Enchant Shield - Spirit",
+    "",
+    "available",
+    "0",
+    "Enchanting 180",
+    "2880",
+    ""
+   ],
+   "Enchant Weapon - Lesser Striking|": [
+    "Enchant Weapon - Lesser Striking",
+    "",
+    "available",
+    "0",
+    "Enchanting 140",
+    "1800",
+    ""
+   ],
+   "Enchant Weapon - Minor Striking|": [
+    "Enchant Weapon - Minor Striking",
+    "",
+    "available",
+    "0",
+    "Enchanting 90",
+    "450",
+    ""
+   ],
+   "Enchant Weapon - Striking|": [
+    "Enchant Weapon - Striking",
+    "",
+    "available",
+    "0",
+    "Enchanting 195",
+    "3600",
+    ""
+   ],
+   "Enchanted Lute|Tier 1": [
+    "Enchanted Lute",
+    "Tier 1",
+    "used",
+    "0",
+    "Enchanting 20",
+    "90",
+    ""
+   ],
+   "Expert Enchanting|": [
+    "Expert Enchanting",
+    "",
+    "used",
+    "20",
+    "Enchanting 125",
+    "4500",
+    ""
+   ],
+   "Greater Magic Wand|": [
+    "Greater Magic Wand",
+    "",
+    "available",
+    "0",
+    "Enchanting 70",
+    "180",
+    ""
+   ],
+   "Greater Mystic Wand|": [
+    "Greater Mystic Wand",
+    "",
+    "available",
+    "0",
+    "Enchanting 175",
+    "2700",
+    ""
+   ],
+   "Journeyman Enchanting|": [
+    "Journeyman Enchanting",
+    "",
+    "used",
+    "10",
+    "Enchanting 50",
+    "450",
+    ""
+   ],
+   "Lesser Magic Wand|": [
+    "Lesser Magic Wand",
+    "",
+    "used",
+    "0",
+    "Enchanting 10",
+    "45",
+    ""
+   ],
+   "Lesser Mystic Wand|": [
+    "Lesser Mystic Wand",
+    "",
+    "available",
+    "0",
+    "Enchanting 155",
+    "2340",
+    ""
+   ],
+   "Runed Golden Rod|": [
+    "Runed Golden Rod",
+    "",
+    "used",
+    "0",
+    "Enchanting 150",
+    "2250",
+    ""
+   ],
+   "Runed Silver Rod|": [
+    "Runed Silver Rod",
+    "",
+    "used",
+    "0",
+    "Enchanting 100",
+    "900",
+    ""
+   ],
+   "Runed Truesilver Rod|": [
+    "Runed Truesilver Rod",
+    "",
+    "unavailable",
+    "0",
+    "Enchanting 200",
+    "3600",
+    ""
+   ]
+  },
+  "skill": 333
+ },
  "11074": {
-  "confirmations": 28,
+  "confirmations": 30,
   "loc": {
    "m": 1442,
    "x": 49.2,
    "y": 57.2
   },
   "name": "Hgarth",
-  "reports": 72,
-  "seenAt": 1796402025,
+  "reports": 76,
+  "seenAt": 1796709840,
   "services": {
    "Apprentice Enchanting|": [
     "Apprentice Enchanting",
@@ -6409,14 +7039,14 @@
   "skill": 333
  },
  "11081": {
-  "confirmations": 36,
+  "confirmations": 38,
   "loc": {
    "m": 1457,
    "x": 64.7,
    "y": 21.6
   },
   "name": "Faldron",
-  "reports": 77,
+  "reports": 81,
   "seenAt": 1796185981,
   "services": {
    "Apprentice Leatherworking|": [
@@ -6861,7 +7491,7 @@
    "y": 20.7
   },
   "name": "Darianna",
-  "reports": 48,
+  "reports": 50,
   "seenAt": 1794722003,
   "services": {
    "Apprentice Leatherworking|": [
@@ -7021,14 +7651,14 @@
   "skill": 165
  },
  "11084": {
-  "confirmations": 26,
+  "confirmations": 28,
   "loc": {
    "m": 1456,
    "x": 42.5,
    "y": 42.8
   },
   "name": "Tarn",
-  "reports": 57,
+  "reports": 61,
   "seenAt": 1796414610,
   "services": {
    "Apprentice Leatherworking|": [
@@ -7467,14 +8097,14 @@
   "skill": 165
  },
  "11096": {
-  "confirmations": 4,
+  "confirmations": 6,
   "loc": {
    "m": 1453,
    "x": 72.2,
    "y": 62.7
   },
   "name": "Randal Worth",
-  "reports": 52,
+  "reports": 56,
   "seenAt": 1796092306,
   "services": {
    "Apprentice Leatherworking|": [
@@ -7643,15 +8273,15 @@
   "skill": 165
  },
  "11097": {
-  "confirmations": 4,
+  "confirmations": 6,
   "loc": {
    "m": 1425,
    "x": 13.4,
    "y": 43.4
   },
   "name": "Drakk Stonehand",
-  "reports": 9,
-  "seenAt": 1796352786,
+  "reports": 13,
+  "seenAt": 1796564700,
   "services": {
    "Apprentice Leatherworking|": [
     "Apprentice Leatherworking",
@@ -8340,15 +8970,712 @@
   },
   "skill": 165
  },
+ "11098": {
+  "loc": {
+   "m": 1444,
+   "x": 74.4,
+   "y": 43.1
+  },
+  "name": "Hahrana Ironhide",
+  "reports": 2,
+  "seenAt": 1796659203,
+  "services": {
+   "Apprentice Leatherworking|": [
+    "Apprentice Leatherworking",
+    "",
+    "used",
+    "1",
+    "0",
+    "9",
+    "prof"
+   ],
+   "Artisan Leatherworking|": [
+    "Artisan Leatherworking",
+    "",
+    "used",
+    "35",
+    "Leatherworking 200",
+    "45000",
+    ""
+   ],
+   "Barbaric Harness|": [
+    "Barbaric Harness",
+    "",
+    "used",
+    "0",
+    "Leatherworking 165",
+    "1800",
+    ""
+   ],
+   "Barbaric Shoulders|": [
+    "Barbaric Shoulders",
+    "",
+    "used",
+    "0",
+    "Leatherworking 150",
+    "1080",
+    ""
+   ],
+   "Black Whelp Slippers|": [
+    "Black Whelp Slippers",
+    "",
+    "used",
+    "0",
+    "Leatherworking 35",
+    "450",
+    ""
+   ],
+   "Camp Tent|Tier 1": [
+    "Camp Tent",
+    "Tier 1",
+    "used",
+    "0",
+    "Leatherworking 20",
+    "90",
+    ""
+   ],
+   "Cured Heavy Hide|": [
+    "Cured Heavy Hide",
+    "",
+    "used",
+    "0",
+    "Leatherworking 125",
+    "450",
+    ""
+   ],
+   "Cured Light Hide|": [
+    "Cured Light Hide",
+    "",
+    "used",
+    "0",
+    "Leatherworking 30",
+    "45",
+    ""
+   ],
+   "Cured Medium Hide|": [
+    "Cured Medium Hide",
+    "",
+    "used",
+    "0",
+    "Leatherworking 75",
+    "180",
+    ""
+   ],
+   "Cured Rugged Hide|": [
+    "Cured Rugged Hide",
+    "",
+    "unavailable",
+    "0",
+    "Leatherworking 225",
+    "4500",
+    ""
+   ],
+   "Cured Thick Hide|": [
+    "Cured Thick Hide",
+    "",
+    "used",
+    "0",
+    "Leatherworking 175",
+    "1800",
+    ""
+   ],
+   "Dark Leather Belt|": [
+    "Dark Leather Belt",
+    "",
+    "used",
+    "0",
+    "Leatherworking 100",
+    "360",
+    ""
+   ],
+   "Dark Leather Boots|": [
+    "Dark Leather Boots",
+    "",
+    "used",
+    "0",
+    "Leatherworking 35",
+    "450",
+    ""
+   ],
+   "Dark Leather Cloak|": [
+    "Dark Leather Cloak",
+    "",
+    "used",
+    "0",
+    "Leatherworking 85",
+    "315",
+    ""
+   ],
+   "Dark Leather Pants|": [
+    "Dark Leather Pants",
+    "",
+    "used",
+    "0",
+    "Leatherworking 90",
+    "360",
+    ""
+   ],
+   "Dusky Belt|": [
+    "Dusky Belt",
+    "",
+    "used",
+    "0",
+    "Leatherworking 170",
+    "2250",
+    ""
+   ],
+   "Dusky Bracers|": [
+    "Dusky Bracers",
+    "",
+    "used",
+    "0",
+    "Leatherworking 160",
+    "1800",
+    ""
+   ],
+   "Dusky Leather Armor|": [
+    "Dusky Leather Armor",
+    "",
+    "used",
+    "0",
+    "Leatherworking 150",
+    "1350",
+    ""
+   ],
+   "Embossed Leather Boots|": [
+    "Embossed Leather Boots",
+    "",
+    "used",
+    "0",
+    "Leatherworking 50",
+    "90",
+    ""
+   ],
+   "Embossed Leather Cloak|": [
+    "Embossed Leather Cloak",
+    "",
+    "used",
+    "0",
+    "Leatherworking 40",
+    "90",
+    ""
+   ],
+   "Embossed Leather Gloves|": [
+    "Embossed Leather Gloves",
+    "",
+    "used",
+    "0",
+    "Leatherworking 40",
+    "135",
+    ""
+   ],
+   "Embossed Leather Pants|": [
+    "Embossed Leather Pants",
+    "",
+    "used",
+    "0",
+    "Leatherworking 50",
+    "180",
+    ""
+   ],
+   "Embossed Leather Vest|": [
+    "Embossed Leather Vest",
+    "",
+    "used",
+    "0",
+    "Leatherworking 35",
+    "90",
+    ""
+   ],
+   "Expert Leatherworking|": [
+    "Expert Leatherworking",
+    "",
+    "used",
+    "20",
+    "Leatherworking 100",
+    "4500",
+    ""
+   ],
+   "Fine Leather Belt|": [
+    "Fine Leather Belt",
+    "",
+    "used",
+    "0",
+    "Leatherworking 55",
+    "270",
+    ""
+   ],
+   "Fine Leather Cloak|": [
+    "Fine Leather Cloak",
+    "",
+    "used",
+    "0",
+    "Leatherworking 50",
+    "225",
+    ""
+   ],
+   "Fine Leather Tunic|": [
+    "Fine Leather Tunic",
+    "",
+    "used",
+    "0",
+    "Leatherworking 60",
+    "315",
+    ""
+   ],
+   "Fletcher's Gloves|": [
+    "Fletcher's Gloves",
+    "",
+    "used",
+    "0",
+    "Leatherworking 100",
+    "450",
+    ""
+   ],
+   "Frost Leather Cloak|": [
+    "Frost Leather Cloak",
+    "",
+    "used",
+    "0",
+    "Leatherworking 155",
+    "1800",
+    ""
+   ],
+   "Gray Leather Boots|": [
+    "Gray Leather Boots",
+    "",
+    "used",
+    "0",
+    "Leatherworking 75",
+    "315",
+    ""
+   ],
+   "Green Leather Belt|": [
+    "Green Leather Belt",
+    "",
+    "used",
+    "0",
+    "Leatherworking 135",
+    "900",
+    ""
+   ],
+   "Green Leather Bracers|": [
+    "Green Leather Bracers",
+    "",
+    "used",
+    "0",
+    "Leatherworking 155",
+    "1080",
+    ""
+   ],
+   "Guardian Gloves|": [
+    "Guardian Gloves",
+    "",
+    "used",
+    "0",
+    "Leatherworking 165",
+    "2160",
+    ""
+   ],
+   "Guardian Pants|": [
+    "Guardian Pants",
+    "",
+    "used",
+    "0",
+    "Leatherworking 135",
+    "900",
+    ""
+   ],
+   "Handstitched Leather Belt|": [
+    "Handstitched Leather Belt",
+    "",
+    "used",
+    "0",
+    "Leatherworking 25",
+    "67",
+    ""
+   ],
+   "Handstitched Leather Pants|": [
+    "Handstitched Leather Pants",
+    "",
+    "used",
+    "0",
+    "Leatherworking 15",
+    "45",
+    ""
+   ],
+   "Heavy Armor Kit|": [
+    "Heavy Armor Kit",
+    "",
+    "used",
+    "0",
+    "Leatherworking 125",
+    "675",
+    ""
+   ],
+   "Heavy Leather Ammo Pouch|": [
+    "Heavy Leather Ammo Pouch",
+    "",
+    "used",
+    "0",
+    "Leatherworking 125",
+    "450",
+    ""
+   ],
+   "Heavy Leather|": [
+    "Heavy Leather",
+    "",
+    "used",
+    "0",
+    "Leatherworking 125",
+    "900",
+    ""
+   ],
+   "Heavy Quiver|": [
+    "Heavy Quiver",
+    "",
+    "used",
+    "0",
+    "Leatherworking 125",
+    "450",
+    ""
+   ],
+   "Hillman's Cloak|": [
+    "Hillman's Cloak",
+    "",
+    "used",
+    "0",
+    "Leatherworking 125",
+    "540",
+    ""
+   ],
+   "Hillman's Leather Gloves|": [
+    "Hillman's Leather Gloves",
+    "",
+    "used",
+    "0",
+    "Leatherworking 120",
+    "450",
+    ""
+   ],
+   "Hillman's Shoulders|": [
+    "Hillman's Shoulders",
+    "",
+    "used",
+    "0",
+    "Leatherworking 105",
+    "450",
+    ""
+   ],
+   "Journeyman Leatherworking|": [
+    "Journeyman Leatherworking",
+    "",
+    "used",
+    "10",
+    "Leatherworking 50",
+    "450",
+    ""
+   ],
+   "Light Leather Bracers|": [
+    "Light Leather Bracers",
+    "",
+    "used",
+    "0",
+    "Leatherworking 45",
+    "135",
+    ""
+   ],
+   "Light Leather Pants|": [
+    "Light Leather Pants",
+    "",
+    "used",
+    "0",
+    "Leatherworking 70",
+    "360",
+    ""
+   ],
+   "Light Leather Quiver|": [
+    "Light Leather Quiver",
+    "",
+    "used",
+    "0",
+    "Leatherworking 25",
+    "90",
+    ""
+   ],
+   "Medium Armor Kit|": [
+    "Medium Armor Kit",
+    "",
+    "used",
+    "0",
+    "Leatherworking 75",
+    "225",
+    ""
+   ],
+   "Medium Leather|": [
+    "Medium Leather",
+    "",
+    "used",
+    "0",
+    "Leatherworking 75",
+    "450",
+    ""
+   ],
+   "Mender's Leather Belt|": [
+    "Mender's Leather Belt",
+    "",
+    "available",
+    "0",
+    "Leatherworking 150",
+    "1800",
+    ""
+   ],
+   "Moonglow Boots|": [
+    "Moonglow Boots",
+    "",
+    "used",
+    "0",
+    "Leatherworking 35",
+    "450",
+    ""
+   ],
+   "Murloc Scale Shoes|": [
+    "Murloc Scale Shoes",
+    "",
+    "used",
+    "0",
+    "Leatherworking 35",
+    "450",
+    ""
+   ],
+   "Nightscape Boots|": [
+    "Nightscape Boots",
+    "",
+    "available",
+    "0",
+    "Leatherworking 210",
+    "4050",
+    ""
+   ],
+   "Nightscape Headband|": [
+    "Nightscape Headband",
+    "",
+    "used",
+    "0",
+    "Leatherworking 180",
+    "2700",
+    ""
+   ],
+   "Nightscape Pants|": [
+    "Nightscape Pants",
+    "",
+    "used",
+    "0",
+    "Leatherworking 205",
+    "3600",
+    ""
+   ],
+   "Nightscape Tunic|": [
+    "Nightscape Tunic",
+    "",
+    "used",
+    "0",
+    "Leatherworking 180",
+    "2700",
+    ""
+   ],
+   "Nimble Leather Gloves|": [
+    "Nimble Leather Gloves",
+    "",
+    "used",
+    "0",
+    "Leatherworking 95",
+    "450",
+    ""
+   ],
+   "Prowler's Leather Belt|": [
+    "Prowler's Leather Belt",
+    "",
+    "available",
+    "0",
+    "Leatherworking 150",
+    "1800",
+    ""
+   ],
+   "Quickdraw Quiver|": [
+    "Quickdraw Quiver",
+    "",
+    "used",
+    "0",
+    "Leatherworking 200",
+    "3240",
+    ""
+   ],
+   "Rugged Armor Kit|": [
+    "Rugged Armor Kit",
+    "",
+    "unavailable",
+    "0",
+    "Leatherworking 225",
+    "4500",
+    ""
+   ],
+   "Rugged Leather|": [
+    "Rugged Leather",
+    "",
+    "unavailable",
+    "0",
+    "Leatherworking 225",
+    "4500",
+    ""
+   ],
+   "Skirmisher's Leather Belt|": [
+    "Skirmisher's Leather Belt",
+    "",
+    "available",
+    "0",
+    "Leatherworking 150",
+    "1800",
+    ""
+   ],
+   "Skulker's Leather Belt|": [
+    "Skulker's Leather Belt",
+    "",
+    "available",
+    "0",
+    "Leatherworking 150",
+    "1800",
+    ""
+   ],
+   "Skycaller's Leather Belt|": [
+    "Skycaller's Leather Belt",
+    "",
+    "available",
+    "0",
+    "Leatherworking 150",
+    "1800",
+    ""
+   ],
+   "Small Leather Ammo Pouch|": [
+    "Small Leather Ammo Pouch",
+    "",
+    "used",
+    "0",
+    "Leatherworking 25",
+    "90",
+    ""
+   ],
+   "Stalker's Leather Belt|": [
+    "Stalker's Leather Belt",
+    "",
+    "used",
+    "0",
+    "Leatherworking 150",
+    "1800",
+    ""
+   ],
+   "Thick Armor Kit|": [
+    "Thick Armor Kit",
+    "",
+    "used",
+    "0",
+    "Leatherworking 175",
+    "1800",
+    ""
+   ],
+   "Thick Leather Ammo Pouch|": [
+    "Thick Leather Ammo Pouch",
+    "",
+    "used",
+    "0",
+    "Leatherworking 200",
+    "3240",
+    ""
+   ],
+   "Thick Leather|": [
+    "Thick Leather",
+    "",
+    "used",
+    "0",
+    "Leatherworking 175",
+    "3600",
+    ""
+   ],
+   "Toughened Leather Armor|": [
+    "Toughened Leather Armor",
+    "",
+    "used",
+    "0",
+    "Leatherworking 95",
+    "405",
+    ""
+   ],
+   "Toughened Leather Gloves|": [
+    "Toughened Leather Gloves",
+    "",
+    "used",
+    "0",
+    "Leatherworking 110",
+    "450",
+    ""
+   ],
+   "Turtle Scale Bracers|": [
+    "Turtle Scale Bracers",
+    "",
+    "used",
+    "0",
+    "Leatherworking 185",
+    "3150",
+    ""
+   ],
+   "Turtle Scale Breastplate|": [
+    "Turtle Scale Breastplate",
+    "",
+    "used",
+    "0",
+    "Leatherworking 185",
+    "2700",
+    ""
+   ],
+   "Turtle Scale Helm|": [
+    "Turtle Scale Helm",
+    "",
+    "used",
+    "0",
+    "Leatherworking 205",
+    "3600",
+    ""
+   ],
+   "Turtle Scale Leggings|": [
+    "Turtle Scale Leggings",
+    "",
+    "available",
+    "0",
+    "Leatherworking 210",
+    "4050",
+    ""
+   ],
+   "Warden's Leather Belt|": [
+    "Warden's Leather Belt",
+    "",
+    "used",
+    "0",
+    "Leatherworking 150",
+    "1800",
+    ""
+   ]
+  },
+  "skill": 165
+ },
  "12030": {
-  "confirmations": 20,
+  "confirmations": 22,
   "loc": {
    "m": 1443,
    "x": 23.3,
    "y": 69.8
   },
   "name": "Malux",
-  "reports": 43,
+  "reports": 47,
   "seenAt": 1795391576,
   "services": {
    "Apprentice Skinning|": [
@@ -8400,55 +9727,55 @@
   "skill": 393
  },
  "12032": {
-  "confirmations": 20,
+  "confirmations": 22,
   "loc": {
    "m": 1443,
    "x": 22.7,
-   "y": 72.5
+   "y": 72.4
   },
   "name": "Lui'Mala",
-  "reports": 43,
-  "seenAt": 1795648407,
+  "reports": 47,
+  "seenAt": 1796782183,
   "services": {
    "Apprentice Fishing|": [
     "Apprentice Fishing",
     "",
-    "used",
+    "available",
     "1",
     "0",
-    "90",
+    "100",
     ""
    ],
    "Fish Bowl|Tier 1": [
     "Fish Bowl",
     "Tier 1",
-    "used",
+    "unavailable",
     "0",
     "Fishing 20",
-    "90",
+    "100",
     ""
    ],
    "Journeyman Fishing|": [
     "Journeyman Fishing",
     "",
-    "used",
+    "unavailable",
     "10",
     "Fishing 50",
-    "450",
+    "500",
     ""
    ]
   },
   "skill": 356
  },
  "1215": {
-  "confirmations": 31,
+  "confirmations": 33,
   "loc": {
    "m": 1429,
    "x": 39.8,
    "y": 48.3
   },
   "name": "Alchemist Mallory",
-  "reports": 66,
+  "reports": 70,
   "seenAt": 1795009167,
   "services": {
    "Apprentice Alchemist|": [
@@ -8536,14 +9863,14 @@
   "skill": 171
  },
  "1218": {
-  "confirmations": 31,
+  "confirmations": 33,
   "loc": {
    "m": 1429,
    "x": 39.9,
    "y": 48.4
   },
   "name": "Herbalist Pomeroy",
-  "reports": 66,
+  "reports": 70,
   "seenAt": 1795009097,
   "services": {
    "Apprentice Herbalism|": [
@@ -8595,14 +9922,15 @@
   "skill": 182
  },
  "1241": {
+  "confirmations": 2,
   "loc": {
    "m": 1426,
    "x": 45.3,
    "y": 52.0
   },
   "name": "Tognus Flintfire",
-  "reports": 48,
-  "seenAt": 1794718937,
+  "reports": 52,
+  "seenAt": 1796162401,
   "services": {
    "Apprentice Blacksmith|": [
     "Apprentice Blacksmith",
@@ -8821,7 +10149,7 @@
    "y": 55.1
   },
   "name": "Vosur Brakthel",
-  "reports": 48,
+  "reports": 50,
   "seenAt": 1794717438,
   "services": {
    "Apprentice Alchemist|": [
@@ -8915,7 +10243,7 @@
    "y": 62.3
   },
   "name": "Maris Granger",
-  "reports": 13,
+  "reports": 15,
   "seenAt": 1796077402,
   "services": {
    "Apprentice Skinning|": [
@@ -8973,7 +10301,7 @@
    "y": 81.6
   },
   "name": "Lawrence Schneider",
-  "reports": 27,
+  "reports": 29,
   "seenAt": 1796355838,
   "services": {
    "Apprentice Tailoring|": [
@@ -9205,15 +10533,15 @@
   "skill": 197
  },
  "1317": {
-  "confirmations": 20,
+  "confirmations": 22,
   "loc": {
    "m": 1453,
    "x": 53.0,
-   "y": 74.3
+   "y": 74.1
   },
   "name": "Lucan Cordell",
-  "reports": 42,
-  "seenAt": 1796266388,
+  "reports": 46,
+  "seenAt": 1796782860,
   "services": {
    "Apprentice Enchanting|": [
     "Apprentice Enchanting",
@@ -9227,7 +10555,7 @@
    "Enchant 2H Weapon - Lesser Impact|": [
     "Enchant 2H Weapon - Lesser Impact",
     "",
-    "unavailable",
+    "available",
     "0",
     "Enchanting 145",
     "2400",
@@ -9236,7 +10564,7 @@
    "Enchant 2H Weapon - Minor Impact|": [
     "Enchant 2H Weapon - Minor Impact",
     "",
-    "unavailable",
+    "available",
     "0",
     "Enchanting 100",
     "500",
@@ -9245,7 +10573,7 @@
    "Enchant Boots - Minor Stamina|": [
     "Enchant Boots - Minor Stamina",
     "",
-    "unavailable",
+    "used",
     "0",
     "Enchanting 125",
     "1400",
@@ -9254,7 +10582,7 @@
    "Enchant Bracer - Lesser Intellect|": [
     "Enchant Bracer - Lesser Intellect",
     "",
-    "unavailable",
+    "used",
     "0",
     "Enchanting 150",
     "2500",
@@ -9263,7 +10591,7 @@
    "Enchant Bracer - Lesser Stamina|": [
     "Enchant Bracer - Lesser Stamina",
     "",
-    "unavailable",
+    "used",
     "0",
     "Enchanting 130",
     "1500",
@@ -9272,7 +10600,7 @@
    "Enchant Bracer - Minor Agility|": [
     "Enchant Bracer - Minor Agility",
     "",
-    "unavailable",
+    "available",
     "0",
     "Enchanting 80",
     "400",
@@ -9299,7 +10627,7 @@
    "Enchant Chest - Intellect|": [
     "Enchant Chest - Intellect",
     "",
-    "unavailable",
+    "available",
     "0",
     "Enchanting 145",
     "2400",
@@ -9308,7 +10636,7 @@
    "Enchant Chest - Lesser Absorption|": [
     "Enchant Chest - Lesser Absorption",
     "",
-    "unavailable",
+    "available",
     "0",
     "Enchanting 140",
     "2500",
@@ -9317,7 +10645,7 @@
    "Enchant Chest - Lesser Stamina|": [
     "Enchant Chest - Lesser Stamina",
     "",
-    "used",
+    "available",
     "0",
     "Enchanting 60",
     "250",
@@ -9335,7 +10663,7 @@
    "Enchant Chest - Minor Stats|": [
     "Enchant Chest - Minor Stats",
     "",
-    "unavailable",
+    "available",
     "0",
     "Enchanting 150",
     "2500",
@@ -9344,7 +10672,7 @@
    "Enchant Chest - Stamina|": [
     "Enchant Chest - Stamina",
     "",
-    "unavailable",
+    "available",
     "0",
     "Enchanting 120",
     "1000",
@@ -9353,7 +10681,7 @@
    "Enchant Cloak - Lesser Fire Resistance|": [
     "Enchant Cloak - Lesser Fire Resistance",
     "",
-    "unavailable",
+    "available",
     "0",
     "Enchanting 125",
     "1250",
@@ -9362,7 +10690,7 @@
    "Enchant Cloak - Lesser Protection|": [
     "Enchant Cloak - Lesser Protection",
     "",
-    "unavailable",
+    "available",
     "0",
     "Enchanting 115",
     "800",
@@ -9371,7 +10699,7 @@
    "Enchant Cloak - Minor Protection|": [
     "Enchant Cloak - Minor Protection",
     "",
-    "used",
+    "available",
     "0",
     "Enchanting 70",
     "200",
@@ -9389,7 +10717,7 @@
    "Enchant Shield - Lesser Spirit|": [
     "Enchant Shield - Lesser Spirit",
     "",
-    "unavailable",
+    "available",
     "0",
     "Enchanting 130",
     "1500",
@@ -9398,7 +10726,7 @@
    "Enchant Shield - Minor Stamina|": [
     "Enchant Shield - Minor Stamina",
     "",
-    "unavailable",
+    "available",
     "0",
     "Enchanting 105",
     "600",
@@ -9407,7 +10735,7 @@
    "Enchant Weapon - Lesser Striking|": [
     "Enchant Weapon - Lesser Striking",
     "",
-    "unavailable",
+    "available",
     "0",
     "Enchanting 140",
     "2000",
@@ -9416,7 +10744,7 @@
    "Enchant Weapon - Minor Striking|": [
     "Enchant Weapon - Minor Striking",
     "",
-    "unavailable",
+    "available",
     "0",
     "Enchanting 90",
     "500",
@@ -9434,7 +10762,7 @@
    "Greater Magic Wand|": [
     "Greater Magic Wand",
     "",
-    "used",
+    "available",
     "0",
     "Enchanting 70",
     "200",
@@ -9461,7 +10789,7 @@
    "Runed Golden Rod|": [
     "Runed Golden Rod",
     "",
-    "unavailable",
+    "used",
     "0",
     "Enchanting 150",
     "2500",
@@ -9470,7 +10798,7 @@
    "Runed Silver Rod|": [
     "Runed Silver Rod",
     "",
-    "unavailable",
+    "used",
     "0",
     "Enchanting 100",
     "1000",
@@ -9482,12 +10810,12 @@
  "1346": {
   "loc": {
    "m": 1453,
-   "x": 53.1,
+   "x": 53.2,
    "y": 81.4
   },
   "name": "Georgio Bolero",
-  "reports": 8,
-  "seenAt": 1796313034,
+  "reports": 10,
+  "seenAt": 1796780690,
   "services": {
    "Apprentice Tailoring|": [
     "Apprentice Tailoring",
@@ -9555,7 +10883,7 @@
    "Black Mageweave Leggings|": [
     "Black Mageweave Leggings",
     "",
-    "unavailable",
+    "available",
     "0",
     "Tailoring 170",
     "4000",
@@ -9573,7 +10901,7 @@
    "Black Mageweave Vest|": [
     "Black Mageweave Vest",
     "",
-    "unavailable",
+    "available",
     "0",
     "Tailoring 170",
     "4000",
@@ -9582,7 +10910,7 @@
    "Black Slippers|": [
     "Black Slippers",
     "",
-    "unavailable",
+    "used",
     "0",
     "Tailoring 150",
     "1450",
@@ -9591,7 +10919,7 @@
    "Blue Linen Shirt|": [
     "Blue Linen Shirt",
     "",
-    "used",
+    "available",
     "0",
     "Tailoring 25",
     "50",
@@ -9600,7 +10928,7 @@
    "Bolt of Mageweave|": [
     "Bolt of Mageweave",
     "",
-    "available",
+    "used",
     "0",
     "Tailoring 140",
     "1000",
@@ -9627,7 +10955,7 @@
    "Brown Linen Pants|": [
     "Brown Linen Pants",
     "",
-    "used",
+    "available",
     "0",
     "Tailoring 25",
     "50",
@@ -9636,7 +10964,7 @@
    "Brown Linen Robe|": [
     "Brown Linen Robe",
     "",
-    "used",
+    "available",
     "0",
     "Tailoring 25",
     "50",
@@ -9663,7 +10991,7 @@
    "Crimson Silk Belt|": [
     "Crimson Silk Belt",
     "",
-    "available",
+    "used",
     "0",
     "Tailoring 140",
     "1000",
@@ -9681,7 +11009,7 @@
    "Crimson Silk Pantaloons|": [
     "Crimson Silk Pantaloons",
     "",
-    "unavailable",
+    "available",
     "0",
     "Tailoring 160",
     "3000",
@@ -9690,7 +11018,7 @@
    "Crimson Silk Vest|": [
     "Crimson Silk Vest",
     "",
-    "unavailable",
+    "used",
     "0",
     "Tailoring 150",
     "2500",
@@ -9735,7 +11063,7 @@
    "Expert Tailoring|": [
     "Expert Tailoring",
     "",
-    "available",
+    "used",
     "20",
     "Tailoring 125",
     "5000",
@@ -9753,7 +11081,7 @@
    "Fiery Slippers|": [
     "Fiery Slippers",
     "",
-    "unavailable",
+    "available",
     "0",
     "Tailoring 150",
     "1450",
@@ -9762,7 +11090,7 @@
    "Formal White Shirt|": [
     "Formal White Shirt",
     "",
-    "available",
+    "used",
     "0",
     "Tailoring 135",
     "500",
@@ -9771,7 +11099,7 @@
    "Frothing Slippers|": [
     "Frothing Slippers",
     "",
-    "unavailable",
+    "available",
     "0",
     "Tailoring 150",
     "1450",
@@ -9780,7 +11108,7 @@
    "Gilded Slippers|": [
     "Gilded Slippers",
     "",
-    "unavailable",
+    "available",
     "0",
     "Tailoring 150",
     "1450",
@@ -9798,7 +11126,7 @@
    "Golden Slippers|": [
     "Golden Slippers",
     "",
-    "unavailable",
+    "available",
     "0",
     "Tailoring 150",
     "1450",
@@ -9807,7 +11135,7 @@
    "Gray Woolen Shirt|": [
     "Gray Woolen Shirt",
     "",
-    "used",
+    "available",
     "0",
     "Tailoring 80",
     "200",
@@ -9816,7 +11144,7 @@
    "Green Linen Bracers|": [
     "Green Linen Bracers",
     "",
-    "used",
+    "available",
     "0",
     "Tailoring 35",
     "200",
@@ -9825,7 +11153,7 @@
    "Green Linen Shirt|": [
     "Green Linen Shirt",
     "",
-    "used",
+    "available",
     "0",
     "Tailoring 40",
     "200",
@@ -9834,7 +11162,7 @@
    "Green Silken Shoulders|": [
     "Green Silken Shoulders",
     "",
-    "available",
+    "used",
     "0",
     "Tailoring 145",
     "1000",
@@ -9861,7 +11189,7 @@
    "Heavy Linen Gloves|": [
     "Heavy Linen Gloves",
     "",
-    "used",
+    "available",
     "0",
     "Tailoring 25",
     "100",
@@ -9933,7 +11261,7 @@
    "Long Silken Cloak|": [
     "Long Silken Cloak",
     "",
-    "unavailable",
+    "used",
     "0",
     "Tailoring 150",
     "1000",
@@ -9960,7 +11288,7 @@
    "Novice Ardent's Sash|": [
     "Novice Ardent's Sash",
     "",
-    "used",
+    "available",
     "0",
     "Tailoring 35",
     "500",
@@ -9987,7 +11315,7 @@
    "Radiant Slippers|": [
     "Radiant Slippers",
     "",
-    "unavailable",
+    "available",
     "0",
     "Tailoring 150",
     "1450",
@@ -9996,7 +11324,7 @@
    "Red Linen Shirt|": [
     "Red Linen Shirt",
     "",
-    "used",
+    "available",
     "0",
     "Tailoring 25",
     "50",
@@ -10014,7 +11342,7 @@
    "Reinforced Linen Cape|": [
     "Reinforced Linen Cape",
     "",
-    "used",
+    "available",
     "0",
     "Tailoring 35",
     "200",
@@ -10023,7 +11351,7 @@
    "Robe of Power|": [
     "Robe of Power",
     "",
-    "unavailable",
+    "available",
     "0",
     "Tailoring 155",
     "1000",
@@ -10032,7 +11360,7 @@
    "Silk Headband|": [
     "Silk Headband",
     "",
-    "available",
+    "used",
     "0",
     "Tailoring 125",
     "750",
@@ -10041,7 +11369,7 @@
    "Simple Dress|": [
     "Simple Dress",
     "",
-    "used",
+    "available",
     "0",
     "Tailoring 25",
     "50",
@@ -10095,7 +11423,7 @@
    "Stylish Red Shirt|": [
     "Stylish Red Shirt",
     "",
-    "used",
+    "available",
     "0",
     "Tailoring 85",
     "250",
@@ -10140,7 +11468,7 @@
    "Woolen Bag|": [
     "Woolen Bag",
     "",
-    "used",
+    "available",
     "0",
     "Tailoring 50",
     "200",
@@ -10168,14 +11496,14 @@
   "skill": 197
  },
  "1382": {
-  "confirmations": 19,
+  "confirmations": 21,
   "loc": {
    "m": 1434,
    "x": 31.4,
    "y": 28.0
   },
   "name": "Mudduk",
-  "reports": 39,
+  "reports": 43,
   "seenAt": 1796437024,
   "services": {
    "Apprentice Cook|": [
@@ -10272,15 +11600,15 @@
   "skill": 185
  },
  "1383": {
-  "confirmations": 23,
+  "confirmations": 25,
   "loc": {
    "m": 1454,
-   "x": 79.6,
-   "y": 23.3
+   "x": 79.7,
+   "y": 23.4
   },
   "name": "Snarl",
-  "reports": 61,
-  "seenAt": 1795343658,
+  "reports": 65,
+  "seenAt": 1796764950,
   "services": {
    "Apprentice Blacksmith|": [
     "Apprentice Blacksmith",
@@ -10303,7 +11631,7 @@
    "Bronze Axe|": [
     "Bronze Axe",
     "",
-    "available",
+    "unavailable",
     "0",
     "Blacksmithing 90",
     "200",
@@ -10312,7 +11640,7 @@
    "Bronze Battle Axe|": [
     "Bronze Battle Axe",
     "",
-    "available",
+    "unavailable",
     "0",
     "Blacksmithing 110",
     "500",
@@ -10321,7 +11649,7 @@
    "Bronze Greatsword|": [
     "Bronze Greatsword",
     "",
-    "available",
+    "unavailable",
     "0",
     "Blacksmithing 105",
     "500",
@@ -10339,7 +11667,7 @@
    "Bronze Shortsword|": [
     "Bronze Shortsword",
     "",
-    "available",
+    "unavailable",
     "0",
     "Blacksmithing 95",
     "200",
@@ -10348,7 +11676,7 @@
    "Bronze Warhammer|": [
     "Bronze Warhammer",
     "",
-    "available",
+    "unavailable",
     "0",
     "Blacksmithing 100",
     "250",
@@ -10483,7 +11811,7 @@
    "Golden Rod|": [
     "Golden Rod",
     "",
-    "used",
+    "unavailable",
     "0",
     "Blacksmithing 125",
     "250",
@@ -10492,7 +11820,7 @@
    "Golden Skeleton Key|": [
     "Golden Skeleton Key",
     "",
-    "used",
+    "unavailable",
     "0",
     "Blacksmithing 125",
     "250",
@@ -10501,7 +11829,7 @@
    "Heavy Bronze Mace|": [
     "Heavy Bronze Mace",
     "",
-    "available",
+    "unavailable",
     "0",
     "Blacksmithing 105",
     "1000",
@@ -10510,7 +11838,7 @@
    "Heavy Copper Broadsword|": [
     "Heavy Copper Broadsword",
     "",
-    "available",
+    "used",
     "0",
     "Blacksmithing 70",
     "500",
@@ -10528,7 +11856,7 @@
    "Heavy Grinding Stone|": [
     "Heavy Grinding Stone",
     "",
-    "used",
+    "unavailable",
     "0",
     "Blacksmithing 100",
     "1000",
@@ -10537,7 +11865,7 @@
    "Heavy Sharpening Stone|": [
     "Heavy Sharpening Stone",
     "",
-    "used",
+    "unavailable",
     "0",
     "Blacksmithing 100",
     "1000",
@@ -10546,7 +11874,7 @@
    "Heavy Weightstone|": [
     "Heavy Weightstone",
     "",
-    "used",
+    "unavailable",
     "0",
     "Blacksmithing 100",
     "1000",
@@ -10555,7 +11883,7 @@
    "Iron Buckle|": [
     "Iron Buckle",
     "",
-    "used",
+    "unavailable",
     "0",
     "Blacksmithing 125",
     "250",
@@ -10591,7 +11919,7 @@
    "Patterned Bronze Bracers|": [
     "Patterned Bronze Bracers",
     "",
-    "used",
+    "unavailable",
     "0",
     "Blacksmithing 95",
     "500",
@@ -10618,7 +11946,7 @@
    "Rough Bronze Boots|": [
     "Rough Bronze Boots",
     "",
-    "available",
+    "used",
     "0",
     "Blacksmithing 70",
     "200",
@@ -10636,7 +11964,7 @@
    "Rough Bronze Leggings|": [
     "Rough Bronze Leggings",
     "",
-    "used",
+    "available",
     "0",
     "Blacksmithing 80",
     "300",
@@ -10672,7 +12000,7 @@
    "Runed Copper Bracers|": [
     "Runed Copper Bracers",
     "",
-    "available",
+    "used",
     "0",
     "Blacksmithing 65",
     "500",
@@ -10717,7 +12045,7 @@
    "Shining Silver Breastplate|": [
     "Shining Silver Breastplate",
     "",
-    "used",
+    "unavailable",
     "0",
     "Blacksmithing 120",
     "1000",
@@ -10744,7 +12072,7 @@
    "Silvered Bronze Boots|": [
     "Silvered Bronze Boots",
     "",
-    "available",
+    "unavailable",
     "0",
     "Blacksmithing 105",
     "500",
@@ -10753,7 +12081,7 @@
    "Silvered Bronze Gauntlets|": [
     "Silvered Bronze Gauntlets",
     "",
-    "available",
+    "unavailable",
     "0",
     "Blacksmithing 110",
     "1000",
@@ -10789,15 +12117,460 @@
   },
   "skill": 164
  },
+ "1385": {
+  "loc": {
+   "m": 1434,
+   "x": 31.8,
+   "y": 28.8
+  },
+  "name": "Brawn",
+  "reports": 2,
+  "seenAt": 1796532708,
+  "services": {
+   "Apprentice Leatherworking|": [
+    "Apprentice Leatherworking",
+    "",
+    "used",
+    "1",
+    "0",
+    "10",
+    "prof"
+   ],
+   "Black Whelp Slippers|": [
+    "Black Whelp Slippers",
+    "",
+    "used",
+    "0",
+    "Leatherworking 35",
+    "500",
+    ""
+   ],
+   "Camp Tent|Tier 1": [
+    "Camp Tent",
+    "Tier 1",
+    "used",
+    "0",
+    "Leatherworking 20",
+    "100",
+    ""
+   ],
+   "Cured Heavy Hide|": [
+    "Cured Heavy Hide",
+    "",
+    "used",
+    "0",
+    "Leatherworking 125",
+    "500",
+    ""
+   ],
+   "Cured Light Hide|": [
+    "Cured Light Hide",
+    "",
+    "used",
+    "0",
+    "Leatherworking 30",
+    "50",
+    ""
+   ],
+   "Cured Medium Hide|": [
+    "Cured Medium Hide",
+    "",
+    "used",
+    "0",
+    "Leatherworking 75",
+    "200",
+    ""
+   ],
+   "Dark Leather Belt|": [
+    "Dark Leather Belt",
+    "",
+    "used",
+    "0",
+    "Leatherworking 100",
+    "400",
+    ""
+   ],
+   "Dark Leather Boots|": [
+    "Dark Leather Boots",
+    "",
+    "used",
+    "0",
+    "Leatherworking 35",
+    "500",
+    ""
+   ],
+   "Dark Leather Cloak|": [
+    "Dark Leather Cloak",
+    "",
+    "used",
+    "0",
+    "Leatherworking 85",
+    "350",
+    ""
+   ],
+   "Dark Leather Pants|": [
+    "Dark Leather Pants",
+    "",
+    "available",
+    "0",
+    "Leatherworking 90",
+    "400",
+    ""
+   ],
+   "Embossed Leather Boots|": [
+    "Embossed Leather Boots",
+    "",
+    "used",
+    "0",
+    "Leatherworking 50",
+    "100",
+    ""
+   ],
+   "Embossed Leather Cloak|": [
+    "Embossed Leather Cloak",
+    "",
+    "used",
+    "0",
+    "Leatherworking 40",
+    "100",
+    ""
+   ],
+   "Embossed Leather Gloves|": [
+    "Embossed Leather Gloves",
+    "",
+    "used",
+    "0",
+    "Leatherworking 40",
+    "150",
+    ""
+   ],
+   "Embossed Leather Pants|": [
+    "Embossed Leather Pants",
+    "",
+    "used",
+    "0",
+    "Leatherworking 50",
+    "200",
+    ""
+   ],
+   "Embossed Leather Vest|": [
+    "Embossed Leather Vest",
+    "",
+    "used",
+    "0",
+    "Leatherworking 35",
+    "100",
+    ""
+   ],
+   "Fine Leather Belt|": [
+    "Fine Leather Belt",
+    "",
+    "used",
+    "0",
+    "Leatherworking 55",
+    "300",
+    ""
+   ],
+   "Fine Leather Cloak|": [
+    "Fine Leather Cloak",
+    "",
+    "used",
+    "0",
+    "Leatherworking 50",
+    "250",
+    ""
+   ],
+   "Fine Leather Tunic|": [
+    "Fine Leather Tunic",
+    "",
+    "used",
+    "0",
+    "Leatherworking 60",
+    "350",
+    ""
+   ],
+   "Fletcher's Gloves|": [
+    "Fletcher's Gloves",
+    "",
+    "available",
+    "0",
+    "Leatherworking 100",
+    "500",
+    ""
+   ],
+   "Gray Leather Boots|": [
+    "Gray Leather Boots",
+    "",
+    "used",
+    "0",
+    "Leatherworking 75",
+    "350",
+    ""
+   ],
+   "Handstitched Leather Belt|": [
+    "Handstitched Leather Belt",
+    "",
+    "used",
+    "0",
+    "Leatherworking 25",
+    "75",
+    ""
+   ],
+   "Handstitched Leather Pants|": [
+    "Handstitched Leather Pants",
+    "",
+    "used",
+    "0",
+    "Leatherworking 15",
+    "50",
+    ""
+   ],
+   "Heavy Armor Kit|": [
+    "Heavy Armor Kit",
+    "",
+    "used",
+    "0",
+    "Leatherworking 125",
+    "750",
+    ""
+   ],
+   "Heavy Leather Ammo Pouch|": [
+    "Heavy Leather Ammo Pouch",
+    "",
+    "used",
+    "0",
+    "Leatherworking 125",
+    "500",
+    ""
+   ],
+   "Heavy Leather|": [
+    "Heavy Leather",
+    "",
+    "used",
+    "0",
+    "Leatherworking 125",
+    "1000",
+    ""
+   ],
+   "Heavy Quiver|": [
+    "Heavy Quiver",
+    "",
+    "available",
+    "0",
+    "Leatherworking 125",
+    "500",
+    ""
+   ],
+   "Hillman's Cloak|": [
+    "Hillman's Cloak",
+    "",
+    "used",
+    "0",
+    "Leatherworking 125",
+    "600",
+    ""
+   ],
+   "Hillman's Leather Gloves|": [
+    "Hillman's Leather Gloves",
+    "",
+    "available",
+    "0",
+    "Leatherworking 120",
+    "500",
+    ""
+   ],
+   "Hillman's Shoulders|": [
+    "Hillman's Shoulders",
+    "",
+    "used",
+    "0",
+    "Leatherworking 105",
+    "500",
+    ""
+   ],
+   "Journeyman Leatherworking|": [
+    "Journeyman Leatherworking",
+    "",
+    "used",
+    "10",
+    "Leatherworking 50",
+    "500",
+    ""
+   ],
+   "Light Leather Bracers|": [
+    "Light Leather Bracers",
+    "",
+    "used",
+    "0",
+    "Leatherworking 45",
+    "150",
+    ""
+   ],
+   "Light Leather Pants|": [
+    "Light Leather Pants",
+    "",
+    "used",
+    "0",
+    "Leatherworking 70",
+    "400",
+    ""
+   ],
+   "Light Leather Quiver|": [
+    "Light Leather Quiver",
+    "",
+    "used",
+    "0",
+    "Leatherworking 25",
+    "100",
+    ""
+   ],
+   "Medium Armor Kit|": [
+    "Medium Armor Kit",
+    "",
+    "used",
+    "0",
+    "Leatherworking 75",
+    "250",
+    ""
+   ],
+   "Medium Leather|": [
+    "Medium Leather",
+    "",
+    "used",
+    "0",
+    "Leatherworking 75",
+    "500",
+    ""
+   ],
+   "Mender's Leather Belt|": [
+    "Mender's Leather Belt",
+    "",
+    "available",
+    "0",
+    "Leatherworking 150",
+    "2000",
+    ""
+   ],
+   "Moonglow Boots|": [
+    "Moonglow Boots",
+    "",
+    "used",
+    "0",
+    "Leatherworking 35",
+    "500",
+    ""
+   ],
+   "Murloc Scale Shoes|": [
+    "Murloc Scale Shoes",
+    "",
+    "used",
+    "0",
+    "Leatherworking 35",
+    "500",
+    ""
+   ],
+   "Nimble Leather Gloves|": [
+    "Nimble Leather Gloves",
+    "",
+    "available",
+    "0",
+    "Leatherworking 95",
+    "500",
+    ""
+   ],
+   "Prowler's Leather Belt|": [
+    "Prowler's Leather Belt",
+    "",
+    "available",
+    "0",
+    "Leatherworking 150",
+    "2000",
+    ""
+   ],
+   "Skirmisher's Leather Belt|": [
+    "Skirmisher's Leather Belt",
+    "",
+    "available",
+    "0",
+    "Leatherworking 150",
+    "2000",
+    ""
+   ],
+   "Skulker's Leather Belt|": [
+    "Skulker's Leather Belt",
+    "",
+    "available",
+    "0",
+    "Leatherworking 150",
+    "2000",
+    ""
+   ],
+   "Skycaller's Leather Belt|": [
+    "Skycaller's Leather Belt",
+    "",
+    "available",
+    "0",
+    "Leatherworking 150",
+    "2000",
+    ""
+   ],
+   "Small Leather Ammo Pouch|": [
+    "Small Leather Ammo Pouch",
+    "",
+    "used",
+    "0",
+    "Leatherworking 25",
+    "100",
+    ""
+   ],
+   "Stalker's Leather Belt|": [
+    "Stalker's Leather Belt",
+    "",
+    "available",
+    "0",
+    "Leatherworking 150",
+    "2000",
+    ""
+   ],
+   "Toughened Leather Armor|": [
+    "Toughened Leather Armor",
+    "",
+    "available",
+    "0",
+    "Leatherworking 95",
+    "450",
+    ""
+   ],
+   "Toughened Leather Gloves|": [
+    "Toughened Leather Gloves",
+    "",
+    "available",
+    "0",
+    "Leatherworking 110",
+    "500",
+    ""
+   ],
+   "Warden's Leather Belt|": [
+    "Warden's Leather Belt",
+    "",
+    "available",
+    "0",
+    "Leatherworking 150",
+    "2000",
+    ""
+   ]
+  },
+  "skill": 165
+ },
  "1430": {
-  "confirmations": 37,
+  "confirmations": 39,
   "loc": {
    "m": 1429,
    "x": 44.3,
    "y": 66.0
   },
   "name": "Tomas",
-  "reports": 85,
+  "reports": 89,
   "seenAt": 1796135762,
   "services": {
    "Apprentice Cook|": [
@@ -10900,7 +12673,7 @@
    "y": 55.9
   },
   "name": "Telurinon Moonshadow",
-  "reports": 25,
+  "reports": 27,
   "seenAt": 1795302563,
   "services": {
    "Apprentice Herbalism|": [
@@ -10952,14 +12725,14 @@
   "skill": 182
  },
  "1466": {
-  "confirmations": 4,
+  "confirmations": 6,
   "loc": {
    "m": 1455,
    "x": 39.0,
    "y": 32.8
   },
   "name": "Gretta Finespindle",
-  "reports": 52,
+  "reports": 56,
   "seenAt": 1795932160,
   "services": {
    "Apprentice Leatherworking|": [
@@ -11119,14 +12892,14 @@
   "skill": 165
  },
  "1473": {
-  "confirmations": 4,
+  "confirmations": 6,
   "loc": {
    "m": 1432,
    "x": 36.5,
    "y": 48.3
   },
   "name": "Kali Healtouch",
-  "reports": 9,
+  "reports": 13,
   "seenAt": 1796254003,
   "services": {
    "Apprentice Herbalism|": [
@@ -11178,14 +12951,14 @@
   "skill": 182
  },
  "14740": {
-  "confirmations": 12,
+  "confirmations": 14,
   "loc": {
    "m": 1425,
    "x": 80.3,
    "y": 81.4
   },
   "name": "Katoom the Angler",
-  "reports": 28,
+  "reports": 32,
   "seenAt": 1796059162,
   "services": {
    "Apprentice Fishing|": [
@@ -11225,7 +12998,7 @@
    "y": 62.2
   },
   "name": "Adele Fielder",
-  "reports": 48,
+  "reports": 50,
   "seenAt": 1794715147,
   "services": {
    "Apprentice Leatherworking|": [
@@ -11385,14 +13158,14 @@
   "skill": 165
  },
  "1651": {
-  "confirmations": 37,
+  "confirmations": 39,
   "loc": {
    "m": 1429,
    "x": 47.5,
    "y": 62.3
   },
   "name": "Lee Brown",
-  "reports": 85,
+  "reports": 89,
   "seenAt": 1794886857,
   "services": {
    "Apprentice Fishing|": [
@@ -11426,14 +13199,14 @@
   "skill": 356
  },
  "1699": {
-  "confirmations": 31,
+  "confirmations": 33,
   "loc": {
    "m": 1426,
    "x": 47.6,
    "y": 52.4
   },
   "name": "Gremlock Pilsnor",
-  "reports": 79,
+  "reports": 83,
   "seenAt": 1795333313,
   "services": {
    "Apprentice Cook|": [
@@ -11536,7 +13309,7 @@
    "y": 50.4
   },
   "name": "Bronk Guzzlegear",
-  "reports": 12,
+  "reports": 14,
   "seenAt": 1795435311,
   "services": {
    "Apprentice Engineer|": [
@@ -11657,7 +13430,7 @@
    "y": 28.4
   },
   "name": "Uthrar Threx",
-  "reports": 48,
+  "reports": 50,
   "seenAt": 1794718151,
   "services": {
    "Apprentice Tailoring|": [
@@ -11889,14 +13662,14 @@
   "skill": 197
  },
  "2114": {
-  "confirmations": 19,
+  "confirmations": 21,
   "loc": {
    "m": 1420,
    "x": 59.9,
    "y": 52.1
   },
   "name": "Faruza",
-  "reports": 71,
+  "reports": 75,
   "seenAt": 1795744624,
   "services": {
    "Apprentice Herbalism|": [
@@ -11948,15 +13721,15 @@
   "skill": 182
  },
  "2132": {
-  "confirmations": 40,
+  "confirmations": 42,
   "loc": {
    "m": 1420,
    "x": 59.5,
    "y": 52.3
   },
   "name": "Carolai Anise",
-  "reports": 92,
-  "seenAt": 1795984095,
+  "reports": 96,
+  "seenAt": 1796713956,
   "services": {
    "Apprentice Alchemist|": [
     "Apprentice Alchemist",
@@ -12043,14 +13816,14 @@
   "skill": 171
  },
  "223": {
-  "confirmations": 19,
+  "confirmations": 21,
   "loc": {
    "m": 1458,
    "x": 71.0,
    "y": 59.0
   },
   "name": "Dan Golthas",
-  "reports": 70,
+  "reports": 74,
   "seenAt": 1795990672,
   "services": {
    "Apprentice Leatherworking|": [
@@ -12210,15 +13983,15 @@
   "skill": 165
  },
  "2326": {
-  "confirmations": 28,
+  "confirmations": 30,
   "loc": {
    "m": 1426,
    "x": 47.2,
    "y": 52.5
   },
   "name": "Thamner Pol",
-  "reports": 76,
-  "seenAt": 1795084244,
+  "reports": 80,
+  "seenAt": 1796228378,
   "services": {
    "Anti-Venom|": [
     "Anti-Venom",
@@ -12341,15 +14114,15 @@
   "skill": 129
  },
  "2327": {
-  "confirmations": 37,
+  "confirmations": 39,
   "loc": {
    "m": 1453,
    "x": 52.9,
    "y": 44.9
   },
   "name": "Shaina Fuller",
-  "reports": 85,
-  "seenAt": 1796102089,
+  "reports": 89,
+  "seenAt": 1796602497,
   "services": {
    "Anti-Venom|": [
     "Anti-Venom",
@@ -12472,14 +14245,14 @@
   "skill": 129
  },
  "2329": {
-  "confirmations": 28,
+  "confirmations": 30,
   "loc": {
    "m": 1429,
    "x": 43.4,
    "y": 65.7
   },
   "name": "Michelle Belle",
-  "reports": 76,
+  "reports": 80,
   "seenAt": 1794906296,
   "services": {
    "Anti-Venom|": [
@@ -12609,7 +14382,7 @@
    "y": 64.3
   },
   "name": "Donald Rabonne",
-  "reports": 3,
+  "reports": 5,
   "seenAt": 1796368336,
   "services": {
    "Apprentice Fishing|": [
@@ -12643,14 +14416,14 @@
   "skill": 356
  },
  "2390": {
-  "confirmations": 30,
+  "confirmations": 32,
   "loc": {
    "m": 1424,
    "x": 61.8,
    "y": 19.6
   },
   "name": "Aranae Venomblood",
-  "reports": 74,
+  "reports": 78,
   "seenAt": 1796071680,
   "services": {
    "Apprentice Herbalism|": [
@@ -12701,16 +14474,209 @@
   },
   "skill": 182
  },
+ "2391": {
+  "loc": {
+   "m": 1424,
+   "x": 61.6,
+   "y": 19.2
+  },
+  "name": "Serge Hinott",
+  "reports": 2,
+  "seenAt": 1796507203,
+  "services": {
+   "Apprentice Alchemist|": [
+    "Apprentice Alchemist",
+    "",
+    "used",
+    "1",
+    "0",
+    "10",
+    "prof"
+   ],
+   "Blackmouth Oil|": [
+    "Blackmouth Oil",
+    "",
+    "used",
+    "0",
+    "Alchemy 80",
+    "250",
+    ""
+   ],
+   "Cerulean Dye|": [
+    "Cerulean Dye",
+    "",
+    "used",
+    "0",
+    "Alchemy 40",
+    "150",
+    ""
+   ],
+   "Draught of Water Breathing|": [
+    "Draught of Water Breathing",
+    "",
+    "used",
+    "0",
+    "Alchemy 90",
+    "450",
+    ""
+   ],
+   "Elixir of Fire Power|": [
+    "Elixir of Fire Power",
+    "",
+    "unavailable",
+    "0",
+    "Alchemy 140",
+    "3000",
+    ""
+   ],
+   "Elixir of Lesser Defense|": [
+    "Elixir of Lesser Defense",
+    "",
+    "unavailable",
+    "0",
+    "Alchemy 130",
+    "2000",
+    ""
+   ],
+   "Elixir of Minor Fortitude|": [
+    "Elixir of Minor Fortitude",
+    "",
+    "used",
+    "0",
+    "Alchemy 50",
+    "250",
+    ""
+   ],
+   "Elixir of Minor Strength|": [
+    "Elixir of Minor Strength",
+    "",
+    "used",
+    "0",
+    "Alchemy 15",
+    "50",
+    ""
+   ],
+   "Elixir of Wisdom|": [
+    "Elixir of Wisdom",
+    "",
+    "used",
+    "0",
+    "Alchemy 90",
+    "500",
+    ""
+   ],
+   "Fire Oil|": [
+    "Fire Oil",
+    "",
+    "unavailable",
+    "0",
+    "Alchemy 130",
+    "1000",
+    ""
+   ],
+   "Journeyman Alchemist|": [
+    "Journeyman Alchemist",
+    "",
+    "used",
+    "10",
+    "Alchemy 50",
+    "500",
+    ""
+   ],
+   "Lesser Mana Potion|": [
+    "Lesser Mana Potion",
+    "",
+    "unavailable",
+    "0",
+    "Alchemy 120",
+    "1500",
+    ""
+   ],
+   "Lesser Troll's Blood Elixir|": [
+    "Lesser Troll's Blood Elixir",
+    "",
+    "unavailable",
+    "0",
+    "Alchemy 125",
+    "1500",
+    ""
+   ],
+   "Magenta Dye|": [
+    "Magenta Dye",
+    "",
+    "unavailable",
+    "0",
+    "Alchemy 120",
+    "1500",
+    ""
+   ],
+   "Mana Well|Tier 1": [
+    "Mana Well",
+    "Tier 1",
+    "used",
+    "0",
+    "Alchemy 20",
+    "100",
+    ""
+   ],
+   "Minor Mana Potion|": [
+    "Minor Mana Potion",
+    "",
+    "used",
+    "0",
+    "Alchemy 25",
+    "100",
+    ""
+   ],
+   "Minor Rejuvenation Potion|": [
+    "Minor Rejuvenation Potion",
+    "",
+    "used",
+    "0",
+    "Alchemy 40",
+    "150",
+    ""
+   ],
+   "Minor Troll's Blood Elixir|": [
+    "Minor Troll's Blood Elixir",
+    "",
+    "used",
+    "0",
+    "Alchemy 15",
+    "50",
+    ""
+   ],
+   "Sulfuric Acid|": [
+    "Sulfuric Acid",
+    "",
+    "used",
+    "0",
+    "Alchemy 40",
+    "150",
+    ""
+   ],
+   "Swim Speed Potion|": [
+    "Swim Speed Potion",
+    "",
+    "used",
+    "0",
+    "Alchemy 100",
+    "1000",
+    ""
+   ]
+  },
+  "skill": 171
+ },
  "2399": {
-  "confirmations": 20,
+  "confirmations": 22,
   "loc": {
    "m": 1424,
    "x": 63.7,
-   "y": 20.8
+   "y": 20.9
   },
   "name": "Daryl Stack",
-  "reports": 42,
-  "seenAt": 1796051255,
+  "reports": 46,
+  "seenAt": 1796717322,
   "services": {
    "Apprentice Tailoring|": [
     "Apprentice Tailoring",
@@ -12778,7 +14744,7 @@
    "Black Mageweave Boots|": [
     "Black Mageweave Boots",
     "",
-    "used",
+    "available",
     "0",
     "Tailoring 190",
     "5400",
@@ -12787,7 +14753,7 @@
    "Black Mageweave Gloves|": [
     "Black Mageweave Gloves",
     "",
-    "used",
+    "available",
     "0",
     "Tailoring 180",
     "4500",
@@ -12796,7 +14762,7 @@
    "Black Mageweave Headband|": [
     "Black Mageweave Headband",
     "",
-    "used",
+    "available",
     "0",
     "Tailoring 190",
     "5400",
@@ -12814,7 +14780,7 @@
    "Black Mageweave Robe|": [
     "Black Mageweave Robe",
     "",
-    "used",
+    "available",
     "0",
     "Tailoring 175",
     "3600",
@@ -12823,7 +14789,7 @@
    "Black Mageweave Shoulders|": [
     "Black Mageweave Shoulders",
     "",
-    "used",
+    "available",
     "0",
     "Tailoring 190",
     "5400",
@@ -12832,7 +14798,7 @@
    "Black Mageweave Vest|": [
     "Black Mageweave Vest",
     "",
-    "used",
+    "available",
     "0",
     "Tailoring 170",
     "3600",
@@ -12841,7 +14807,7 @@
    "Black Slippers|": [
     "Black Slippers",
     "",
-    "used",
+    "available",
     "0",
     "Tailoring 150",
     "1305",
@@ -12922,7 +14888,7 @@
    "Cindercloth Boots|": [
     "Cindercloth Boots",
     "",
-    "used",
+    "available",
     "0",
     "Tailoring 200",
     "6750",
@@ -12931,7 +14897,7 @@
    "Cindercloth Robe|": [
     "Cindercloth Robe",
     "",
-    "used",
+    "available",
     "0",
     "Tailoring 190",
     "4500",
@@ -12949,7 +14915,7 @@
    "Crimson Silk Gloves|": [
     "Crimson Silk Gloves",
     "",
-    "used",
+    "available",
     "0",
     "Tailoring 175",
     "4500",
@@ -12958,7 +14924,7 @@
    "Crimson Silk Pantaloons|": [
     "Crimson Silk Pantaloons",
     "",
-    "used",
+    "available",
     "0",
     "Tailoring 160",
     "2700",
@@ -12967,7 +14933,7 @@
    "Crimson Silk Vest|": [
     "Crimson Silk Vest",
     "",
-    "used",
+    "available",
     "0",
     "Tailoring 150",
     "2250",
@@ -12985,7 +14951,7 @@
    "Dreamweave Circlet|": [
     "Dreamweave Circlet",
     "",
-    "used",
+    "available",
     "0",
     "Tailoring 205",
     "6750",
@@ -12994,7 +14960,7 @@
    "Dreamweave Gloves|": [
     "Dreamweave Gloves",
     "",
-    "used",
+    "available",
     "0",
     "Tailoring 190",
     "4500",
@@ -13003,7 +14969,7 @@
    "Dreamweave Vest|": [
     "Dreamweave Vest",
     "",
-    "used",
+    "available",
     "0",
     "Tailoring 190",
     "4500",
@@ -13039,7 +15005,7 @@
    "Fiery Slippers|": [
     "Fiery Slippers",
     "",
-    "used",
+    "available",
     "0",
     "Tailoring 150",
     "1305",
@@ -13057,7 +15023,7 @@
    "Frothing Slippers|": [
     "Frothing Slippers",
     "",
-    "used",
+    "available",
     "0",
     "Tailoring 150",
     "1305",
@@ -13066,7 +15032,7 @@
    "Gilded Slippers|": [
     "Gilded Slippers",
     "",
-    "used",
+    "available",
     "0",
     "Tailoring 150",
     "1305",
@@ -13084,7 +15050,7 @@
    "Golden Slippers|": [
     "Golden Slippers",
     "",
-    "used",
+    "available",
     "0",
     "Tailoring 150",
     "1305",
@@ -13120,7 +15086,7 @@
    "Green Silken Shoulders|": [
     "Green Silken Shoulders",
     "",
-    "used",
+    "available",
     "0",
     "Tailoring 145",
     "900",
@@ -13219,7 +15185,7 @@
    "Long Silken Cloak|": [
     "Long Silken Cloak",
     "",
-    "used",
+    "available",
     "0",
     "Tailoring 150",
     "900",
@@ -13228,7 +15194,7 @@
    "Mageweave Bag|": [
     "Mageweave Bag",
     "",
-    "used",
+    "available",
     "0",
     "Tailoring 190",
     "4500",
@@ -13255,7 +15221,7 @@
    "Orange Mageweave Shirt|": [
     "Orange Mageweave Shirt",
     "",
-    "used",
+    "available",
     "0",
     "Tailoring 180",
     "2250",
@@ -13273,7 +15239,7 @@
    "Radiant Slippers|": [
     "Radiant Slippers",
     "",
-    "used",
+    "available",
     "0",
     "Tailoring 150",
     "1305",
@@ -13291,7 +15257,7 @@
    "Red Mageweave Bag|": [
     "Red Mageweave Bag",
     "",
-    "used",
+    "available",
     "0",
     "Tailoring 195",
     "5850",
@@ -13318,7 +15284,7 @@
    "Robe of Power|": [
     "Robe of Power",
     "",
-    "used",
+    "available",
     "0",
     "Tailoring 155",
     "900",
@@ -13345,7 +15311,7 @@
    "Simple Black Dress|": [
     "Simple Black Dress",
     "",
-    "used",
+    "available",
     "0",
     "Tailoring 195",
     "4500",
@@ -13487,7 +15453,7 @@
    "y": 62.4
   },
   "name": "Linzy Blackbolt",
-  "reports": 3,
+  "reports": 5,
   "seenAt": 1796236100,
   "services": {
    "Apprentice Alchemist|": [
@@ -13773,14 +15739,14 @@
   "skill": 171
  },
  "247226": {
-  "confirmations": 13,
+  "confirmations": 15,
   "loc": {
    "m": 1429,
    "x": 47.2,
    "y": 32.3
   },
   "name": "Kelsey Fargo",
-  "reports": 61,
+  "reports": 65,
   "seenAt": 1795486587,
   "services": {
    "Apprentice Mining|": [
@@ -13802,7 +15768,7 @@
    "y": 40.0
   },
   "name": "Riley Peltskinner",
-  "reports": 48,
+  "reports": 50,
   "seenAt": 1794714940,
   "services": {
    "Apprentice Skinning|": [
@@ -13821,16 +15787,16 @@
   "loc": {
    "m": 2482,
    "x": 60.2,
-   "y": 61.4
+   "y": 61.3
   },
   "name": "Kaylaena Springwhisper",
-  "reports": 3,
-  "seenAt": 1796386609,
+  "reports": 5,
+  "seenAt": 1796758082,
   "services": {
    "Advanced Target Dummy|": [
     "Advanced Target Dummy",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 185",
     "1200",
@@ -13839,7 +15805,7 @@
    "Apprentice Engineer|": [
     "Apprentice Engineer",
     "",
-    "available",
+    "used",
     "1",
     "0",
     "10",
@@ -13848,7 +15814,7 @@
    "Aquadynamic Fish Attractor|": [
     "Aquadynamic Fish Attractor",
     "",
-    "unavailable",
+    "available",
     "0",
     "Engineering 150",
     "500",
@@ -13857,7 +15823,7 @@
    "Arclight Spanner|": [
     "Arclight Spanner",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 50",
     "150",
@@ -13866,7 +15832,7 @@
    "Artisan Engineer|": [
     "Artisan Engineer",
     "",
-    "unavailable",
+    "used",
     "35",
     "Engineering 200",
     "50000",
@@ -13875,7 +15841,7 @@
    "Big Bronze Bomb|": [
     "Big Bronze Bomb",
     "",
-    "unavailable",
+    "available",
     "0",
     "Engineering 140",
     "600",
@@ -13884,7 +15850,7 @@
    "Big Iron Bomb|": [
     "Big Iron Bomb",
     "",
-    "unavailable",
+    "available",
     "0",
     "Engineering 190",
     "1400",
@@ -13893,7 +15859,7 @@
    "Bronze Framework|": [
     "Bronze Framework",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 145",
     "600",
@@ -13902,7 +15868,7 @@
    "Bronze Tube|": [
     "Bronze Tube",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 105",
     "450",
@@ -13911,7 +15877,7 @@
    "Coarse Blasting Powder|": [
     "Coarse Blasting Powder",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 75",
     "250",
@@ -13920,7 +15886,7 @@
    "Coarse Dynamite|": [
     "Coarse Dynamite",
     "",
-    "unavailable",
+    "available",
     "0",
     "Engineering 75",
     "250",
@@ -13929,7 +15895,7 @@
    "Compact Harvest Reaper Kit|": [
     "Compact Harvest Reaper Kit",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 175",
     "1000",
@@ -13938,7 +15904,7 @@
    "Copper Modulator|": [
     "Copper Modulator",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 65",
     "225",
@@ -13947,7 +15913,7 @@
    "Copper Tube|": [
     "Copper Tube",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 50",
     "150",
@@ -13956,7 +15922,7 @@
    "Crafted Heavy Shot|": [
     "Crafted Heavy Shot",
     "",
-    "unavailable",
+    "available",
     "0",
     "Engineering 75",
     "250",
@@ -13965,7 +15931,7 @@
    "Crafted Solid Shot|": [
     "Crafted Solid Shot",
     "",
-    "unavailable",
+    "available",
     "0",
     "Engineering 125",
     "300",
@@ -13974,7 +15940,7 @@
    "Crude Scope|": [
     "Crude Scope",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 60",
     "200",
@@ -13983,7 +15949,7 @@
    "Deadly Blunderbuss|": [
     "Deadly Blunderbuss",
     "",
-    "unavailable",
+    "available",
     "0",
     "Engineering 105",
     "420",
@@ -13992,7 +15958,7 @@
    "Dense Blasting Powder|": [
     "Dense Blasting Powder",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 250",
     "4000",
@@ -14001,7 +15967,7 @@
    "Dense Dynamite|": [
     "Dense Dynamite",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 250",
     "5000",
@@ -14010,7 +15976,7 @@
    "Expert Engineer|": [
     "Expert Engineer",
     "",
-    "unavailable",
+    "used",
     "20",
     "Engineering 125",
     "5000",
@@ -14019,7 +15985,7 @@
    "Explosive Sheep|": [
     "Explosive Sheep",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 150",
     "750",
@@ -14028,7 +15994,7 @@
    "Fire Goggles|": [
     "Fire Goggles",
     "",
-    "unavailable",
+    "available",
     "0",
     "Engineering 205",
     "1600",
@@ -14037,7 +16003,7 @@
    "Flying Tiger Goggles|": [
     "Flying Tiger Goggles",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 100",
     "400",
@@ -14046,7 +16012,7 @@
    "Gold Power Core|": [
     "Gold Power Core",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 150",
     "1000",
@@ -14055,7 +16021,7 @@
    "Green Lens|": [
     "Green Lens",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 245",
     "2800",
@@ -14064,7 +16030,7 @@
    "Green Tinted Goggles|": [
     "Green Tinted Goggles",
     "",
-    "unavailable",
+    "available",
     "0",
     "Engineering 150",
     "750",
@@ -14073,7 +16039,7 @@
    "Gyrochronatom|": [
     "Gyrochronatom",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 170",
     "900",
@@ -14082,7 +16048,7 @@
    "Gyromatic Micro-Adjustor|": [
     "Gyromatic Micro-Adjustor",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 175",
     "1000",
@@ -14091,7 +16057,7 @@
    "Handful of Copper Bolts|": [
     "Handful of Copper Bolts",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 30",
     "115",
@@ -14100,7 +16066,7 @@
    "Heavy Blasting Powder|": [
     "Heavy Blasting Powder",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 125",
     "500",
@@ -14109,7 +16075,7 @@
    "Heavy Dynamite|": [
     "Heavy Dynamite",
     "",
-    "unavailable",
+    "available",
     "0",
     "Engineering 125",
     "500",
@@ -14118,7 +16084,7 @@
    "Hi-Explosive Bomb|": [
     "Hi-Explosive Bomb",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 235",
     "2400",
@@ -14127,7 +16093,7 @@
    "Hi-Impact Mithril Slugs|": [
     "Hi-Impact Mithril Slugs",
     "",
-    "unavailable",
+    "available",
     "0",
     "Engineering 210",
     "1700",
@@ -14136,7 +16102,7 @@
    "Iron Grenade|": [
     "Iron Grenade",
     "",
-    "unavailable",
+    "available",
     "0",
     "Engineering 175",
     "1000",
@@ -14145,7 +16111,7 @@
    "Iron Strut|": [
     "Iron Strut",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 160",
     "800",
@@ -14154,7 +16120,7 @@
    "Journeyman Engineer|": [
     "Journeyman Engineer",
     "",
-    "unavailable",
+    "used",
     "10",
     "Engineering 50",
     "500",
@@ -14163,7 +16129,7 @@
    "Large Copper Bomb|": [
     "Large Copper Bomb",
     "",
-    "unavailable",
+    "available",
     "0",
     "Engineering 105",
     "450",
@@ -14172,7 +16138,7 @@
    "Mechanical Repair Kit|": [
     "Mechanical Repair Kit",
     "",
-    "unavailable",
+    "available",
     "0",
     "Engineering 200",
     "1500",
@@ -14181,7 +16147,7 @@
    "Mithril Blunderbuss|": [
     "Mithril Blunderbuss",
     "",
-    "unavailable",
+    "available",
     "0",
     "Engineering 205",
     "1600",
@@ -14190,7 +16156,7 @@
    "Mithril Casing|": [
     "Mithril Casing",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 215",
     "1800",
@@ -14199,7 +16165,7 @@
    "Mithril Frag Bomb|": [
     "Mithril Frag Bomb",
     "",
-    "unavailable",
+    "available",
     "0",
     "Engineering 215",
     "1800",
@@ -14208,7 +16174,7 @@
    "Mithril Gyro-Shot|": [
     "Mithril Gyro-Shot",
     "",
-    "unavailable",
+    "available",
     "0",
     "Engineering 245",
     "2800",
@@ -14217,7 +16183,7 @@
    "Mithril Tube|": [
     "Mithril Tube",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 195",
     "1300",
@@ -14226,7 +16192,7 @@
    "Ornate Spyglass|": [
     "Ornate Spyglass",
     "",
-    "unavailable",
+    "available",
     "0",
     "Engineering 135",
     "400",
@@ -14235,7 +16201,7 @@
    "Practice Lock|": [
     "Practice Lock",
     "",
-    "unavailable",
+    "available",
     "0",
     "Engineering 100",
     "300",
@@ -14244,7 +16210,7 @@
    "Reagent Bot|Tier 1": [
     "Reagent Bot",
     "Tier 1",
-    "unavailable",
+    "used",
     "0",
     "Engineering 20",
     "100",
@@ -14253,7 +16219,7 @@
    "Rose Colored Goggles|": [
     "Rose Colored Goggles",
     "",
-    "unavailable",
+    "available",
     "0",
     "Engineering 230",
     "2200",
@@ -14262,7 +16228,7 @@
    "Rough Boomstick|": [
     "Rough Boomstick",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 50",
     "150",
@@ -14271,7 +16237,7 @@
    "Rough Copper Bomb|": [
     "Rough Copper Bomb",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 30",
     "130",
@@ -14280,7 +16246,7 @@
    "Salt Shaker|": [
     "Salt Shaker",
     "",
-    "unavailable",
+    "available",
     "0",
     "Engineering 250",
     "4000",
@@ -14289,7 +16255,7 @@
    "Sandpaper|": [
     "Sandpaper",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 120",
     "500",
@@ -14298,7 +16264,7 @@
    "Silver Contact|": [
     "Silver Contact",
     "",
-    "unavailable",
+    "available",
     "0",
     "Engineering 90",
     "300",
@@ -14307,7 +16273,7 @@
    "Silver-plated Shotgun|": [
     "Silver-plated Shotgun",
     "",
-    "unavailable",
+    "available",
     "0",
     "Engineering 130",
     "550",
@@ -14316,7 +16282,7 @@
    "Small Bronze Bomb|": [
     "Small Bronze Bomb",
     "",
-    "unavailable",
+    "available",
     "0",
     "Engineering 120",
     "500",
@@ -14325,7 +16291,7 @@
    "Solid Blasting Powder|": [
     "Solid Blasting Powder",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 175",
     "1000",
@@ -14334,7 +16300,7 @@
    "Solid Dynamite|": [
     "Solid Dynamite",
     "",
-    "unavailable",
+    "available",
     "0",
     "Engineering 175",
     "1000",
@@ -14343,7 +16309,7 @@
    "Standard Scope|": [
     "Standard Scope",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 110",
     "475",
@@ -14352,7 +16318,7 @@
    "Target Dummy|": [
     "Target Dummy",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 85",
     "300",
@@ -14361,7 +16327,7 @@
    "Unstable Trigger|": [
     "Unstable Trigger",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 200",
     "1500",
@@ -14370,7 +16336,7 @@
    "Whirring Bronze Gizmo|": [
     "Whirring Bronze Gizmo",
     "",
-    "unavailable",
+    "used",
     "0",
     "Engineering 125",
     "500",
@@ -14380,14 +16346,14 @@
   "skill": 202
  },
  "251684": {
-  "confirmations": 30,
+  "confirmations": 32,
   "loc": {
    "m": 2521,
    "x": 54.0,
    "y": 38.9
   },
   "name": "Strange Hermit",
-  "reports": 68,
+  "reports": 72,
   "seenAt": 1795589779,
   "services": {
    "Apprentice Engineer|": [
@@ -14502,14 +16468,14 @@
   "skill": 202
  },
  "251905": {
-  "confirmations": 38,
+  "confirmations": 40,
   "loc": {
    "m": 2521,
    "x": 43.8,
    "y": 43.9
   },
   "name": "Zerril Softbreeze",
-  "reports": 91,
+  "reports": 95,
   "seenAt": 1796058607,
   "services": {
    "Apprentice Cook|": [
@@ -14615,14 +16581,14 @@
   "skill": 185
  },
  "251913": {
-  "confirmations": 28,
+  "confirmations": 30,
   "loc": {
    "m": 2521,
    "x": 44.8,
    "y": 44.3
   },
   "name": "Aedi Thriceforged",
-  "reports": 81,
+  "reports": 85,
   "seenAt": 1796058631,
   "services": {
    "Apprentice Blacksmith|": [
@@ -14845,14 +16811,14 @@
   "skill": 164
  },
  "251977": {
-  "confirmations": 5,
+  "confirmations": 7,
   "loc": {
    "m": 1416,
    "x": 17.2,
    "y": 61.1
   },
   "name": "Angelique Butler",
-  "reports": 13,
+  "reports": 17,
   "seenAt": 1796205786,
   "services": {
    "Anti-Venom|": [
@@ -14982,7 +16948,7 @@
    "y": 44.2
   },
   "name": "Taleen Shimmerthread",
-  "reports": 53,
+  "reports": 55,
   "seenAt": 1796058626,
   "services": {
    "Apprentice Tailoring|": [
@@ -15457,14 +17423,14 @@
   "skill": 197
  },
  "251992": {
-  "confirmations": 34,
+  "confirmations": 36,
   "loc": {
    "m": 2521,
    "x": 45.0,
    "y": 48.3
   },
   "name": "Fenn Fairweather",
-  "reports": 83,
+  "reports": 87,
   "seenAt": 1795331204,
   "services": {
    "Apprentice Fishing|": [
@@ -15498,14 +17464,14 @@
   "skill": 356
  },
  "251993": {
-  "confirmations": 26,
+  "confirmations": 28,
   "loc": {
    "m": 2521,
    "x": 44.7,
    "y": 44.5
   },
   "name": "Indari Sunseam",
-  "reports": 79,
+  "reports": 83,
   "seenAt": 1796058645,
   "services": {
    "Apprentice Leatherworking|": [
@@ -15676,7 +17642,7 @@
  "252376": {
   "loc": null,
   "name": "Emerii Tallgust",
-  "reports": 54,
+  "reports": 56,
   "seenAt": 1794680634,
   "services": {
    "Apprentice Leatherworking|": [
@@ -16117,7 +18083,7 @@
  "252380": {
   "loc": null,
   "name": "Othesia Evengale",
-  "reports": 54,
+  "reports": 56,
   "seenAt": 1794680648,
   "services": {
    "Apprentice Tailoring|": [
@@ -16589,7 +18555,7 @@
    "y": 80.4
   },
   "name": "Halavuul Cragwind",
-  "reports": 54,
+  "reports": 56,
   "seenAt": 1796097378,
   "services": {
    "Apprentice Mining|": [
@@ -16845,7 +18811,7 @@
    "y": 79.9
   },
   "name": "Daeann Steelwind",
-  "reports": 54,
+  "reports": 56,
   "seenAt": 1796097369,
   "services": {
    "Apprentice Blacksmith|": [
@@ -17362,7 +19328,7 @@
    "y": 79.5
   },
   "name": "Iaadaria Bitterwind",
-  "reports": 12,
+  "reports": 14,
   "seenAt": 1796097397,
   "services": {
    "Apprentice Alchemist|": [
@@ -17452,7 +19418,7 @@
  "254345": {
   "loc": null,
   "name": "Syriel Nightrain",
-  "reports": 54,
+  "reports": 56,
   "seenAt": 1794681132,
   "services": {
    "Apprentice Herbalism|": [
@@ -17504,14 +19470,14 @@
   "skill": 182
  },
  "255891": {
-  "confirmations": 16,
+  "confirmations": 18,
   "loc": {
    "m": 2548,
    "x": 77.8,
    "y": 52.0
   },
   "name": "Grungle",
-  "reports": 35,
+  "reports": 39,
   "seenAt": 1796346628,
   "services": {
    "Apprentice Mining|": [
@@ -17668,7 +19634,7 @@
    "y": 44.7
   },
   "name": "Gorg",
-  "reports": 19,
+  "reports": 21,
   "seenAt": 1796346808,
   "services": {
    "Apprentice Cook|": [
@@ -17774,14 +19740,14 @@
   "skill": 185
  },
  "257003": {
-  "confirmations": 3,
+  "confirmations": 5,
   "loc": {
    "m": 2521,
    "x": 59.6,
    "y": 76.0
   },
   "name": "Ishlee Breezewhisper",
-  "reports": 57,
+  "reports": 61,
   "seenAt": 1796189319,
   "services": {
    "Apprentice Skinning|": [
@@ -17835,7 +19801,7 @@
  "257004": {
   "loc": null,
   "name": "Eaysaa Brightgust",
-  "reports": 54,
+  "reports": 56,
   "seenAt": 1794681178,
   "services": {
    "Apprentice Enchanting|": [
@@ -17934,7 +19900,7 @@
  "257005": {
   "loc": null,
   "name": "Valiena Swiftgale",
-  "reports": 54,
+  "reports": 56,
   "seenAt": 1794681170,
   "services": {
    "Apprentice Alchemist|": [
@@ -18028,7 +19994,7 @@
    "y": 72.7
   },
   "name": "Nyalah Brightfire",
-  "reports": 54,
+  "reports": 56,
   "seenAt": 1796097078,
   "services": {
    "Apprentice Cook|": [
@@ -18134,10 +20100,10 @@
   "skill": 185
  },
  "257007": {
-  "confirmations": 38,
+  "confirmations": 40,
   "loc": null,
   "name": "Melasa Fairmend",
-  "reports": 92,
+  "reports": 96,
   "seenAt": 1794728407,
   "services": {
    "Anti-Venom|": [
@@ -18261,14 +20227,14 @@
   "skill": 129
  },
  "257008": {
-  "confirmations": 4,
+  "confirmations": 6,
   "loc": {
    "m": 2521,
    "x": 63.2,
    "y": 75.8
   },
   "name": "Baelann Swiftcurrent",
-  "reports": 58,
+  "reports": 62,
   "seenAt": 1796097147,
   "services": {
    "Apprentice Fishing|": [
@@ -18302,15 +20268,15 @@
   "skill": 356
  },
  "257018": {
-  "confirmations": 35,
+  "confirmations": 37,
   "loc": {
    "m": 2521,
    "x": 43.1,
    "y": 46.4
   },
   "name": "Naleeia Tattermend",
-  "reports": 88,
-  "seenAt": 1795323791,
+  "reports": 92,
+  "seenAt": 1796735176,
   "services": {
    "Anti-Venom|": [
     "Anti-Venom",
@@ -18433,14 +20399,14 @@
   "skill": 129
  },
  "257019": {
-  "confirmations": 40,
+  "confirmations": 42,
   "loc": {
    "m": 2521,
    "x": 43.7,
    "y": 43.5
   },
   "name": "Nyassa Swiftdraught",
-  "reports": 93,
+  "reports": 97,
   "seenAt": 1796058613,
   "services": {
    "Apprentice Alchemist|": [
@@ -18537,14 +20503,14 @@
   "skill": 171
  },
  "257020": {
-  "confirmations": 28,
+  "confirmations": 30,
   "loc": {
    "m": 2521,
    "x": 43.2,
    "y": 43.2
   },
   "name": "Nasalanna Windsinger",
-  "reports": 81,
+  "reports": 85,
   "seenAt": 1796058583,
   "services": {
    "Apprentice Enchanting|": [
@@ -18650,14 +20616,14 @@
   "skill": 333
  },
  "257021": {
-  "confirmations": 35,
+  "confirmations": 37,
   "loc": {
    "m": 2521,
    "x": 43.0,
    "y": 43.5
   },
   "name": "Halassa Fernbreeze",
-  "reports": 88,
+  "reports": 92,
   "seenAt": 1796058596,
   "services": {
    "Apprentice Herbalism|": [
@@ -18724,7 +20690,7 @@
    "y": 44.4
   },
   "name": "Messana Crestwind",
-  "reports": 53,
+  "reports": 55,
   "seenAt": 1796058636,
   "services": {
    "Apprentice Mining|": [
@@ -18938,14 +20904,14 @@
   "skill": 186
  },
  "257024": {
-  "confirmations": 26,
+  "confirmations": 28,
   "loc": {
    "m": 2521,
    "x": 43.2,
    "y": 43.3
   },
   "name": "Mendalass Tattermend",
-  "reports": 79,
+  "reports": 83,
   "seenAt": 1796058591,
   "services": {
    "Apprentice Skinning|": [
@@ -19006,14 +20972,14 @@
   "skill": 393
  },
  "259250": {
-  "confirmations": 4,
+  "confirmations": 6,
   "loc": {
    "m": 2548,
    "x": 64.4,
    "y": 82.0
   },
   "name": "Alphonse Dumas",
-  "reports": 16,
+  "reports": 20,
   "seenAt": 1795995547,
   "services": {
    "Apprentice Blacksmith|": [
@@ -19227,14 +21193,14 @@
   "skill": 164
  },
  "260558": {
-  "confirmations": 16,
+  "confirmations": 18,
   "loc": {
    "m": 2548,
    "x": 79.3,
    "y": 54.7
   },
   "name": "Krix",
-  "reports": 35,
+  "reports": 39,
   "seenAt": 1796346505,
   "services": {
    "Apprentice Fishing|": [
@@ -19268,14 +21234,14 @@
   "skill": 356
  },
  "260562": {
-  "confirmations": 4,
+  "confirmations": 6,
   "loc": {
    "m": 2548,
    "x": 77.7,
    "y": 50.9
   },
   "name": "Melbin Powderfuse",
-  "reports": 20,
+  "reports": 24,
   "seenAt": 1796346608,
   "services": {
    "Goblin Bomb Dispenser|": [
@@ -19372,14 +21338,14 @@
   "skill": 202
  },
  "2627": {
-  "confirmations": 23,
+  "confirmations": 25,
   "loc": {
    "m": 1434,
    "x": 28.7,
    "y": 76.8
   },
   "name": "Grarnik Goodstitch",
-  "reports": 49,
+  "reports": 53,
   "seenAt": 1796210262,
   "services": {
    "Apprentice Tailoring|": [
@@ -19845,15 +21811,15 @@
   "skill": 197
  },
  "265944": {
-  "confirmations": 43,
+  "confirmations": 45,
   "loc": {
    "m": 1420,
    "x": 61.8,
    "y": 51.5
   },
   "name": "William Pickman",
-  "reports": 95,
-  "seenAt": 1796417890,
+  "reports": 99,
+  "seenAt": 1796716849,
   "services": {
    "Apprentice Cook|": [
     "Apprentice Cook",
@@ -19955,7 +21921,7 @@
    "y": 73.7
   },
   "name": "Pa'zula",
-  "reports": 22,
+  "reports": 24,
   "seenAt": 1795456005,
   "services": {
    "Apprentice Enchanting|": [
@@ -20052,14 +22018,14 @@
   "skill": 333
  },
  "267324": {
-  "confirmations": 26,
+  "confirmations": 28,
   "loc": {
    "m": 1420,
    "x": 32.6,
    "y": 65.7
   },
   "name": "Margaret Weaver",
-  "reports": 75,
+  "reports": 79,
   "seenAt": 1795733448,
   "services": {
    "Apprentice Skinning|": [
@@ -20075,14 +22041,14 @@
   "skill": 393
  },
  "267325": {
-  "confirmations": 26,
+  "confirmations": 28,
   "loc": {
    "m": 1420,
    "x": 32.2,
    "y": 65.7
   },
   "name": "Walter Mason",
-  "reports": 75,
+  "reports": 79,
   "seenAt": 1796381480,
   "services": {
    "Apprentice Mining|": [
@@ -20104,7 +22070,7 @@
    "y": 65.2
   },
   "name": "Florence Nightshade",
-  "reports": 49,
+  "reports": 51,
   "seenAt": 1794712307,
   "services": {
    "Apprentice Herbalism|": [
@@ -20120,15 +22086,15 @@
   "skill": 182
  },
  "267327": {
-  "confirmations": 39,
+  "confirmations": 41,
   "loc": {
    "m": 1411,
    "x": 40.8,
    "y": 67.9
   },
   "name": "Kagil",
-  "reports": 89,
-  "seenAt": 1795170755,
+  "reports": 93,
+  "seenAt": 1796446507,
   "services": {
    "Apprentice Skinning|": [
     "Apprentice Skinning",
@@ -20143,14 +22109,14 @@
   "skill": 393
  },
  "267328": {
-  "confirmations": 39,
+  "confirmations": 41,
   "loc": {
    "m": 1411,
    "x": 40.5,
    "y": 68.1
   },
   "name": "Norzsh",
-  "reports": 89,
+  "reports": 93,
   "seenAt": 1795113065,
   "services": {
    "Apprentice Mining|": [
@@ -20166,15 +22132,15 @@
   "skill": 186
  },
  "267329": {
-  "confirmations": 39,
+  "confirmations": 41,
   "loc": {
    "m": 1411,
    "x": 42.6,
    "y": 67.4
   },
   "name": "Zor'la",
-  "reports": 89,
-  "seenAt": 1795170598,
+  "reports": 93,
+  "seenAt": 1796446567,
   "services": {
    "Apprentice Herbalism|": [
     "Apprentice Herbalism",
@@ -20195,7 +22161,7 @@
    "y": 38.7
   },
   "name": "Terunne Bearshaper",
-  "reports": 47,
+  "reports": 49,
   "seenAt": 1794723381,
   "services": {
    "Apprentice Skinning|": [
@@ -20217,7 +22183,7 @@
    "y": 41.5
   },
   "name": "Fanorran Stilloak",
-  "reports": 47,
+  "reports": 49,
   "seenAt": 1794723308,
   "services": {
    "Apprentice Mining|": [
@@ -20233,14 +22199,14 @@
   "skill": 186
  },
  "267335": {
-  "confirmations": 36,
+  "confirmations": 38,
   "loc": {
    "m": 1438,
    "x": 59.8,
    "y": 41.4
   },
   "name": "Eleyna Duskbreeze",
-  "reports": 83,
+  "reports": 87,
   "seenAt": 1795035241,
   "services": {
    "Apprentice Herbalism|": [
@@ -20256,14 +22222,14 @@
   "skill": 182
  },
  "267336": {
-  "confirmations": 28,
+  "confirmations": 30,
   "loc": {
    "m": 1426,
    "x": 29.2,
    "y": 67.6
   },
   "name": "Brighid Stormflayer",
-  "reports": 76,
+  "reports": 80,
   "seenAt": 1795099938,
   "services": {
    "Apprentice Skinning|": [
@@ -20279,14 +22245,14 @@
   "skill": 393
  },
  "267337": {
-  "confirmations": 31,
+  "confirmations": 33,
   "loc": {
    "m": 1426,
    "x": 28.9,
    "y": 67.8
   },
   "name": "Sally Swiftwrench",
-  "reports": 79,
+  "reports": 83,
   "seenAt": 1795328387,
   "services": {
    "Apprentice Mining|": [
@@ -20308,7 +22274,7 @@
    "y": 66.5
   },
   "name": "Emrys Flintbeard",
-  "reports": 48,
+  "reports": 50,
   "seenAt": 1794719263,
   "services": {
    "Apprentice Herbalism|": [
@@ -20324,14 +22290,14 @@
   "skill": 182
  },
  "275321": {
-  "confirmations": 4,
+  "confirmations": 6,
   "loc": {
    "m": 1416,
    "x": 18.5,
    "y": 63.3
   },
   "name": "Edward Egan",
-  "reports": 9,
+  "reports": 13,
   "seenAt": 1796236072,
   "services": {
    "Apprentice Herbalism|": [
@@ -20389,7 +22355,7 @@
    "y": 62.4
   },
   "name": "Patricia Egan",
-  "reports": 3,
+  "reports": 5,
   "seenAt": 1796236105,
   "services": {
    "Apprentice Alchemist|": [
@@ -20675,15 +22641,15 @@
   "skill": 171
  },
  "276067": {
-  "confirmations": 19,
+  "confirmations": 21,
   "loc": {
    "m": 1420,
    "x": 21.2,
    "y": 45.8
   },
   "name": "Angus Hammerhand",
-  "reports": 68,
-  "seenAt": 1795933832,
+  "reports": 72,
+  "seenAt": 1796605618,
   "services": {
    "Apprentice Blacksmith|": [
     "Apprentice Blacksmith",
@@ -21193,15 +23159,15 @@
   "skill": 164
  },
  "2798": {
-  "confirmations": 22,
+  "confirmations": 24,
   "loc": {
    "m": 1456,
    "x": 29.7,
    "y": 21.3
   },
   "name": "Pand Stonebinder",
-  "reports": 76,
-  "seenAt": 1795769522,
+  "reports": 80,
+  "seenAt": 1796763613,
   "services": {
    "Anti-Venom|": [
     "Anti-Venom",
@@ -21330,7 +23296,7 @@
    "y": 33.7
   },
   "name": "Slagg",
-  "reports": 3,
+  "reports": 5,
   "seenAt": 1796393663,
   "services": {
    "Barbecued Buzzard Wing|": [
@@ -21346,14 +23312,14 @@
   "skill": 185
  },
  "2834": {
-  "confirmations": 23,
+  "confirmations": 25,
   "loc": {
    "m": 1434,
    "x": 27.5,
    "y": 77.1
   },
   "name": "Myizz Luckycatch",
-  "reports": 48,
+  "reports": 52,
   "seenAt": 1796451455,
   "services": {
    "Apprentice Fishing|": [
@@ -21386,15 +23352,784 @@
   },
   "skill": 356
  },
+ "2836": {
+  "loc": {
+   "m": 1434,
+   "x": 29.0,
+   "y": 75.5
+  },
+  "name": "Brikk Keencraft",
+  "reports": 2,
+  "seenAt": 1796662694,
+  "services": {
+   "Apprentice Blacksmith|": [
+    "Apprentice Blacksmith",
+    "",
+    "used",
+    "1",
+    "0",
+    "10",
+    "prof"
+   ],
+   "Arcanite Rod|": [
+    "Arcanite Rod",
+    "",
+    "unavailable",
+    "0",
+    "Blacksmithing 250",
+    "10000",
+    ""
+   ],
+   "Arcanite Skeleton Key|": [
+    "Arcanite Skeleton Key",
+    "",
+    "unavailable",
+    "0",
+    "Blacksmithing 250",
+    "10000",
+    ""
+   ],
+   "Artisan Blacksmith|": [
+    "Artisan Blacksmith",
+    "",
+    "used",
+    "35",
+    "Blacksmithing 200",
+    "50000",
+    ""
+   ],
+   "Big Black Mace|": [
+    "Big Black Mace",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 205",
+    "15000",
+    ""
+   ],
+   "Big Bronze Knife|": [
+    "Big Bronze Knife",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 80",
+    "600",
+    ""
+   ],
+   "Bronze Axe|": [
+    "Bronze Axe",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 90",
+    "200",
+    ""
+   ],
+   "Bronze Battle Axe|": [
+    "Bronze Battle Axe",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 110",
+    "500",
+    ""
+   ],
+   "Bronze Greatsword|": [
+    "Bronze Greatsword",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 105",
+    "500",
+    ""
+   ],
+   "Bronze Mace|": [
+    "Bronze Mace",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 85",
+    "200",
+    ""
+   ],
+   "Bronze Shortsword|": [
+    "Bronze Shortsword",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 95",
+    "200",
+    ""
+   ],
+   "Bronze Warhammer|": [
+    "Bronze Warhammer",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 100",
+    "250",
+    ""
+   ],
+   "Coarse Grinding Stone|": [
+    "Coarse Grinding Stone",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 50",
+    "250",
+    ""
+   ],
+   "Coarse Sharpening Stone|": [
+    "Coarse Sharpening Stone",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 40",
+    "100",
+    ""
+   ],
+   "Coarse Weightstone|": [
+    "Coarse Weightstone",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 40",
+    "100",
+    ""
+   ],
+   "Copper Axe|": [
+    "Copper Axe",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 20",
+    "50",
+    ""
+   ],
+   "Copper Battle Axe|": [
+    "Copper Battle Axe",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 30",
+    "250",
+    ""
+   ],
+   "Copper Chain Belt|": [
+    "Copper Chain Belt",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 30",
+    "100",
+    ""
+   ],
+   "Copper Chain Boots|": [
+    "Copper Chain Boots",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 20",
+    "50",
+    ""
+   ],
+   "Copper Chain Pants|": [
+    "Copper Chain Pants",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 15",
+    "50",
+    ""
+   ],
+   "Copper Claymore|": [
+    "Copper Claymore",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 25",
+    "100",
+    ""
+   ],
+   "Copper Dagger|": [
+    "Copper Dagger",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 25",
+    "100",
+    ""
+   ],
+   "Copper Mace|": [
+    "Copper Mace",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 15",
+    "50",
+    ""
+   ],
+   "Copper Shortsword|": [
+    "Copper Shortsword",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 25",
+    "50",
+    ""
+   ],
+   "Dense Grinding Stone|": [
+    "Dense Grinding Stone",
+    "",
+    "available",
+    "0",
+    "Blacksmithing 225",
+    "10000",
+    ""
+   ],
+   "Dense Sharpening Stone|": [
+    "Dense Sharpening Stone",
+    "",
+    "available",
+    "0",
+    "Blacksmithing 225",
+    "10000",
+    ""
+   ],
+   "Dense Weightstone|": [
+    "Dense Weightstone",
+    "",
+    "available",
+    "0",
+    "Blacksmithing 225",
+    "10000",
+    ""
+   ],
+   "Expert Blacksmith|": [
+    "Expert Blacksmith",
+    "",
+    "used",
+    "20",
+    "Blacksmithing 125",
+    "5000",
+    ""
+   ],
+   "Gemmed Copper Boots|": [
+    "Gemmed Copper Boots",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 35",
+    "100",
+    ""
+   ],
+   "Glinting Steel Dagger|": [
+    "Glinting Steel Dagger",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 155",
+    "7500",
+    ""
+   ],
+   "Glowing Copper Boots|": [
+    "Glowing Copper Boots",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 35",
+    "100",
+    ""
+   ],
+   "Golden Rod|": [
+    "Golden Rod",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 125",
+    "250",
+    ""
+   ],
+   "Golden Scale Bracers|": [
+    "Golden Scale Bracers",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 160",
+    "1000",
+    ""
+   ],
+   "Golden Skeleton Key|": [
+    "Golden Skeleton Key",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 125",
+    "250",
+    ""
+   ],
+   "Green Iron Bracers|": [
+    "Green Iron Bracers",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 140",
+    "1000",
+    ""
+   ],
+   "Green Iron Hauberk|": [
+    "Green Iron Hauberk",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 155",
+    "7500",
+    ""
+   ],
+   "Green Iron Helm|": [
+    "Green Iron Helm",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 145",
+    "1250",
+    ""
+   ],
+   "Green Iron Leggings|": [
+    "Green Iron Leggings",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 130",
+    "5000",
+    ""
+   ],
+   "Heavy Bronze Mace|": [
+    "Heavy Bronze Mace",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 105",
+    "1000",
+    ""
+   ],
+   "Heavy Copper Broadsword|": [
+    "Heavy Copper Broadsword",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 70",
+    "500",
+    ""
+   ],
+   "Heavy Copper Maul|": [
+    "Heavy Copper Maul",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 40",
+    "300",
+    ""
+   ],
+   "Heavy Grinding Stone|": [
+    "Heavy Grinding Stone",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 100",
+    "1000",
+    ""
+   ],
+   "Heavy Mithril Axe|": [
+    "Heavy Mithril Axe",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 185",
+    "10000",
+    ""
+   ],
+   "Heavy Mithril Boots|": [
+    "Heavy Mithril Boots",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 210",
+    "20000",
+    ""
+   ],
+   "Heavy Mithril Breastplate|": [
+    "Heavy Mithril Breastplate",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 205",
+    "15000",
+    ""
+   ],
+   "Heavy Mithril Gauntlet|": [
+    "Heavy Mithril Gauntlet",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 180",
+    "5000",
+    ""
+   ],
+   "Heavy Mithril Shoulder|": [
+    "Heavy Mithril Shoulder",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 180",
+    "5000",
+    ""
+   ],
+   "Heavy Sharpening Stone|": [
+    "Heavy Sharpening Stone",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 100",
+    "1000",
+    ""
+   ],
+   "Heavy Weightstone|": [
+    "Heavy Weightstone",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 100",
+    "1000",
+    ""
+   ],
+   "Iron Buckle|": [
+    "Iron Buckle",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 125",
+    "250",
+    ""
+   ],
+   "Journeyman Blacksmith|": [
+    "Journeyman Blacksmith",
+    "",
+    "used",
+    "10",
+    "Blacksmithing 50",
+    "500",
+    ""
+   ],
+   "Justicar's Belt|": [
+    "Justicar's Belt",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 150",
+    "4250",
+    ""
+   ],
+   "Mithril Coif|": [
+    "Mithril Coif",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 205",
+    "15000",
+    ""
+   ],
+   "Mithril Plate Pants|": [
+    "Mithril Plate Pants",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 185",
+    "5000",
+    ""
+   ],
+   "Officer's Belt|": [
+    "Officer's Belt",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 150",
+    "4250",
+    ""
+   ],
+   "Patterned Bronze Bracers|": [
+    "Patterned Bronze Bracers",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 95",
+    "500",
+    ""
+   ],
+   "Pearl-handled Dagger|": [
+    "Pearl-handled Dagger",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 85",
+    "800",
+    ""
+   ],
+   "Prefect's Belt|": [
+    "Prefect's Belt",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 150",
+    "4250",
+    ""
+   ],
+   "Rough Bronze Boots|": [
+    "Rough Bronze Boots",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 70",
+    "200",
+    ""
+   ],
+   "Rough Bronze Cuirass|": [
+    "Rough Bronze Cuirass",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 80",
+    "500",
+    ""
+   ],
+   "Rough Bronze Leggings|": [
+    "Rough Bronze Leggings",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 80",
+    "300",
+    ""
+   ],
+   "Rough Bronze Shoulders|": [
+    "Rough Bronze Shoulders",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 85",
+    "500",
+    ""
+   ],
+   "Rough Grinding Stone|": [
+    "Rough Grinding Stone",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 25",
+    "100",
+    ""
+   ],
+   "Runed Copper Belt|": [
+    "Runed Copper Belt",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 45",
+    "200",
+    ""
+   ],
+   "Runed Copper Bracers|": [
+    "Runed Copper Bracers",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 65",
+    "500",
+    ""
+   ],
+   "Runed Copper Gauntlets|": [
+    "Runed Copper Gauntlets",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 35",
+    "100",
+    ""
+   ],
+   "Runed Copper Pants|": [
+    "Runed Copper Pants",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 35",
+    "200",
+    ""
+   ],
+   "Sentinel's Belt|": [
+    "Sentinel's Belt",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 150",
+    "4250",
+    ""
+   ],
+   "Sharpening Wheel|Tier 1": [
+    "Sharpening Wheel",
+    "Tier 1",
+    "used",
+    "0",
+    "Blacksmithing 20",
+    "100",
+    ""
+   ],
+   "Shining Silver Breastplate|": [
+    "Shining Silver Breastplate",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 120",
+    "1000",
+    ""
+   ],
+   "Silver Rod|": [
+    "Silver Rod",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 75",
+    "100",
+    ""
+   ],
+   "Silver Skeleton Key|": [
+    "Silver Skeleton Key",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 75",
+    "100",
+    ""
+   ],
+   "Silvered Bronze Boots|": [
+    "Silvered Bronze Boots",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 105",
+    "500",
+    ""
+   ],
+   "Silvered Bronze Gauntlets|": [
+    "Silvered Bronze Gauntlets",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 110",
+    "1000",
+    ""
+   ],
+   "Solid Grinding Stone|": [
+    "Solid Grinding Stone",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 175",
+    "2500",
+    ""
+   ],
+   "Solid Sharpening Stone|": [
+    "Solid Sharpening Stone",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 175",
+    "2500",
+    ""
+   ],
+   "Solid Weightstone|": [
+    "Solid Weightstone",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 175",
+    "2500",
+    ""
+   ],
+   "Steel Breastplate|": [
+    "Steel Breastplate",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 175",
+    "2500",
+    ""
+   ],
+   "Steel Plate Helm|": [
+    "Steel Plate Helm",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 190",
+    "5000",
+    ""
+   ],
+   "Strange Copper Boots|": [
+    "Strange Copper Boots",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 35",
+    "100",
+    ""
+   ],
+   "Thick War Axe|": [
+    "Thick War Axe",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 45",
+    "500",
+    ""
+   ],
+   "Truesilver Rod|": [
+    "Truesilver Rod",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 175",
+    "2500",
+    ""
+   ],
+   "Truesilver Skeleton Key|": [
+    "Truesilver Skeleton Key",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 175",
+    "2500",
+    ""
+   ],
+   "Warder's Belt|": [
+    "Warder's Belt",
+    "",
+    "used",
+    "0",
+    "Blacksmithing 150",
+    "4250",
+    ""
+   ]
+  },
+  "skill": 164
+ },
  "2855": {
-  "confirmations": 29,
+  "confirmations": 31,
   "loc": {
    "m": 1454,
    "x": 62.8,
    "y": 49.7
   },
   "name": "Snang",
-  "reports": 83,
+  "reports": 87,
   "seenAt": 1796386349,
   "services": {
    "Apprentice Tailoring|": [
@@ -21635,15 +24370,15 @@
   "skill": 197
  },
  "2857": {
-  "confirmations": 23,
+  "confirmations": 25,
   "loc": {
    "m": 1454,
    "x": 76.0,
    "y": 24.5
   },
   "name": "Thund",
-  "reports": 62,
-  "seenAt": 1796456392,
+  "reports": 66,
+  "seenAt": 1796595293,
   "services": {
    "Apprentice Engineer|": [
     "Apprentice Engineer",
@@ -21757,14 +24492,14 @@
   "skill": 202
  },
  "2998": {
-  "confirmations": 19,
+  "confirmations": 21,
   "loc": {
    "m": 1456,
    "x": 39.6,
    "y": 54.7
   },
   "name": "Karn Stonehoof",
-  "reports": 57,
+  "reports": 61,
   "seenAt": 1795973872,
   "services": {
    "Apprentice Blacksmith|": [
@@ -22281,7 +25016,7 @@
    "y": 57.4
   },
   "name": "Brek Stonehoof",
-  "reports": 54,
+  "reports": 56,
   "seenAt": 1796348693,
   "services": {
    "Apprentice Mining|": [
@@ -22513,15 +25248,15 @@
   "skill": 186
  },
  "3004": {
-  "confirmations": 23,
+  "confirmations": 25,
   "loc": {
    "m": 1456,
    "x": 44.3,
-   "y": 45.1
+   "y": 44.9
   },
   "name": "Tepa",
-  "reports": 49,
-  "seenAt": 1796398525,
+  "reports": 53,
+  "seenAt": 1796609397,
   "services": {
    "Apprentice Tailoring|": [
     "Apprentice Tailoring",
@@ -22535,7 +25270,7 @@
    "Azure Silk Hood|": [
     "Azure Silk Hood",
     "",
-    "used",
+    "unavailable",
     "0",
     "Tailoring 120",
     "600",
@@ -22544,7 +25279,7 @@
    "Azure Silk Pants|": [
     "Azure Silk Pants",
     "",
-    "used",
+    "unavailable",
     "0",
     "Tailoring 115",
     "600",
@@ -22553,7 +25288,7 @@
    "Azure Silk Vest|": [
     "Azure Silk Vest",
     "",
-    "used",
+    "unavailable",
     "0",
     "Tailoring 125",
     "750",
@@ -22571,7 +25306,7 @@
    "Black Slippers|": [
     "Black Slippers",
     "",
-    "available",
+    "unavailable",
     "0",
     "Tailoring 150",
     "1450",
@@ -22661,7 +25396,7 @@
    "Fiery Slippers|": [
     "Fiery Slippers",
     "",
-    "available",
+    "unavailable",
     "0",
     "Tailoring 150",
     "1450",
@@ -22670,7 +25405,7 @@
    "Frothing Slippers|": [
     "Frothing Slippers",
     "",
-    "available",
+    "unavailable",
     "0",
     "Tailoring 150",
     "1450",
@@ -22679,7 +25414,7 @@
    "Gilded Slippers|": [
     "Gilded Slippers",
     "",
-    "available",
+    "unavailable",
     "0",
     "Tailoring 150",
     "1450",
@@ -22688,7 +25423,7 @@
    "Gloves of Meditation|": [
     "Gloves of Meditation",
     "",
-    "used",
+    "unavailable",
     "0",
     "Tailoring 105",
     "750",
@@ -22697,7 +25432,7 @@
    "Golden Slippers|": [
     "Golden Slippers",
     "",
-    "available",
+    "unavailable",
     "0",
     "Tailoring 150",
     "1450",
@@ -22787,7 +25522,7 @@
    "Lesser Wizard's Robe|": [
     "Lesser Wizard's Robe",
     "",
-    "used",
+    "unavailable",
     "0",
     "Tailoring 110",
     "1000",
@@ -22850,7 +25585,7 @@
    "Radiant Slippers|": [
     "Radiant Slippers",
     "",
-    "available",
+    "unavailable",
     "0",
     "Tailoring 150",
     "1450",
@@ -22904,7 +25639,7 @@
    "Small Silk Pack|": [
     "Small Silk Pack",
     "",
-    "used",
+    "unavailable",
     "0",
     "Tailoring 125",
     "800",
@@ -22995,15 +25730,15 @@
   "skill": 197
  },
  "3007": {
-  "confirmations": 25,
+  "confirmations": 27,
   "loc": {
    "m": 1456,
    "x": 41.7,
    "y": 42.8
   },
   "name": "Una",
-  "reports": 56,
-  "seenAt": 1796390900,
+  "reports": 60,
+  "seenAt": 1796544774,
   "services": {
    "Apprentice Leatherworking|": [
     "Apprentice Leatherworking",
@@ -23621,14 +26356,14 @@
   "skill": 165
  },
  "3008": {
-  "confirmations": 26,
+  "confirmations": 28,
   "loc": {
    "m": 1456,
    "x": 42.2,
    "y": 43.0
   },
   "name": "Mak",
-  "reports": 79,
+  "reports": 83,
   "seenAt": 1796414625,
   "services": {
    "Apprentice Leatherworking|": [
@@ -23788,15 +26523,15 @@
   "skill": 165
  },
  "3009": {
-  "confirmations": 28,
+  "confirmations": 30,
   "loc": {
    "m": 1456,
    "x": 46.8,
    "y": 33.6
   },
   "name": "Bena Winterhoof",
-  "reports": 59,
-  "seenAt": 1795721948,
+  "reports": 63,
+  "seenAt": 1796489725,
   "services": {
    "Apprentice Alchemist|": [
     "Apprentice Alchemist",
@@ -23981,16 +26716,290 @@
   },
   "skill": 171
  },
+ "3011": {
+  "loc": {
+   "m": 1456,
+   "x": 45.1,
+   "y": 37.9
+  },
+  "name": "Teg Dawnstrider",
+  "reports": 2,
+  "seenAt": 1796730209,
+  "services": {
+   "Apprentice Enchanting|": [
+    "Apprentice Enchanting",
+    "",
+    "used",
+    "1",
+    "0",
+    "10",
+    "prof"
+   ],
+   "Enchant 2H Weapon - Lesser Impact|": [
+    "Enchant 2H Weapon - Lesser Impact",
+    "",
+    "used",
+    "0",
+    "Enchanting 145",
+    "2400",
+    ""
+   ],
+   "Enchant 2H Weapon - Minor Impact|": [
+    "Enchant 2H Weapon - Minor Impact",
+    "",
+    "used",
+    "0",
+    "Enchanting 100",
+    "500",
+    ""
+   ],
+   "Enchant Boots - Minor Stamina|": [
+    "Enchant Boots - Minor Stamina",
+    "",
+    "used",
+    "0",
+    "Enchanting 125",
+    "1400",
+    ""
+   ],
+   "Enchant Bracer - Lesser Intellect|": [
+    "Enchant Bracer - Lesser Intellect",
+    "",
+    "used",
+    "0",
+    "Enchanting 150",
+    "2500",
+    ""
+   ],
+   "Enchant Bracer - Lesser Stamina|": [
+    "Enchant Bracer - Lesser Stamina",
+    "",
+    "used",
+    "0",
+    "Enchanting 130",
+    "1500",
+    ""
+   ],
+   "Enchant Bracer - Minor Agility|": [
+    "Enchant Bracer - Minor Agility",
+    "",
+    "used",
+    "0",
+    "Enchanting 80",
+    "400",
+    ""
+   ],
+   "Enchant Bracer - Minor Stamina|": [
+    "Enchant Bracer - Minor Stamina",
+    "",
+    "used",
+    "0",
+    "Enchanting 50",
+    "250",
+    ""
+   ],
+   "Enchant Chest - Inferior Stamina|": [
+    "Enchant Chest - Inferior Stamina",
+    "",
+    "used",
+    "0",
+    "Enchanting 15",
+    "50",
+    ""
+   ],
+   "Enchant Chest - Intellect|": [
+    "Enchant Chest - Intellect",
+    "",
+    "used",
+    "0",
+    "Enchanting 145",
+    "2400",
+    ""
+   ],
+   "Enchant Chest - Lesser Absorption|": [
+    "Enchant Chest - Lesser Absorption",
+    "",
+    "used",
+    "0",
+    "Enchanting 140",
+    "2500",
+    ""
+   ],
+   "Enchant Chest - Lesser Stamina|": [
+    "Enchant Chest - Lesser Stamina",
+    "",
+    "used",
+    "0",
+    "Enchanting 60",
+    "250",
+    ""
+   ],
+   "Enchant Chest - Minor Absorption|": [
+    "Enchant Chest - Minor Absorption",
+    "",
+    "used",
+    "0",
+    "Enchanting 40",
+    "100",
+    ""
+   ],
+   "Enchant Chest - Minor Stats|": [
+    "Enchant Chest - Minor Stats",
+    "",
+    "used",
+    "0",
+    "Enchanting 150",
+    "2500",
+    ""
+   ],
+   "Enchant Chest - Stamina|": [
+    "Enchant Chest - Stamina",
+    "",
+    "used",
+    "0",
+    "Enchanting 120",
+    "1000",
+    ""
+   ],
+   "Enchant Cloak - Lesser Fire Resistance|": [
+    "Enchant Cloak - Lesser Fire Resistance",
+    "",
+    "used",
+    "0",
+    "Enchanting 125",
+    "1250",
+    ""
+   ],
+   "Enchant Cloak - Lesser Protection|": [
+    "Enchant Cloak - Lesser Protection",
+    "",
+    "used",
+    "0",
+    "Enchanting 115",
+    "800",
+    ""
+   ],
+   "Enchant Cloak - Minor Protection|": [
+    "Enchant Cloak - Minor Protection",
+    "",
+    "used",
+    "0",
+    "Enchanting 70",
+    "200",
+    ""
+   ],
+   "Enchant Cloak - Minor Resistance|": [
+    "Enchant Cloak - Minor Resistance",
+    "",
+    "used",
+    "0",
+    "Enchanting 45",
+    "100",
+    ""
+   ],
+   "Enchant Shield - Lesser Spirit|": [
+    "Enchant Shield - Lesser Spirit",
+    "",
+    "used",
+    "0",
+    "Enchanting 130",
+    "1500",
+    ""
+   ],
+   "Enchant Shield - Minor Stamina|": [
+    "Enchant Shield - Minor Stamina",
+    "",
+    "used",
+    "0",
+    "Enchanting 105",
+    "600",
+    ""
+   ],
+   "Enchant Weapon - Lesser Striking|": [
+    "Enchant Weapon - Lesser Striking",
+    "",
+    "used",
+    "0",
+    "Enchanting 140",
+    "2000",
+    ""
+   ],
+   "Enchant Weapon - Minor Striking|": [
+    "Enchant Weapon - Minor Striking",
+    "",
+    "used",
+    "0",
+    "Enchanting 90",
+    "500",
+    ""
+   ],
+   "Enchanted Lute|Tier 1": [
+    "Enchanted Lute",
+    "Tier 1",
+    "used",
+    "0",
+    "Enchanting 20",
+    "100",
+    ""
+   ],
+   "Greater Magic Wand|": [
+    "Greater Magic Wand",
+    "",
+    "used",
+    "0",
+    "Enchanting 70",
+    "200",
+    ""
+   ],
+   "Journeyman Enchanting|": [
+    "Journeyman Enchanting",
+    "",
+    "used",
+    "10",
+    "Enchanting 50",
+    "500",
+    ""
+   ],
+   "Lesser Magic Wand|": [
+    "Lesser Magic Wand",
+    "",
+    "used",
+    "0",
+    "Enchanting 10",
+    "50",
+    ""
+   ],
+   "Runed Golden Rod|": [
+    "Runed Golden Rod",
+    "",
+    "used",
+    "0",
+    "Enchanting 150",
+    "2500",
+    ""
+   ],
+   "Runed Silver Rod|": [
+    "Runed Silver Rod",
+    "",
+    "used",
+    "0",
+    "Enchanting 100",
+    "1000",
+    ""
+   ]
+  },
+  "skill": 333
+ },
  "3013": {
-  "confirmations": 31,
+  "confirmations": 33,
   "loc": {
    "m": 1456,
    "x": 49.7,
    "y": 39.8
   },
   "name": "Komin Winterhoof",
-  "reports": 84,
-  "seenAt": 1795470426,
+  "reports": 88,
+  "seenAt": 1796505308,
   "services": {
    "Apprentice Herbalism|": [
     "Apprentice Herbalism",
@@ -24041,15 +27050,15 @@
   "skill": 182
  },
  "3026": {
-  "confirmations": 23,
+  "confirmations": 25,
   "loc": {
    "m": 1456,
    "x": 51.0,
    "y": 52.6
   },
   "name": "Aska Mistrunner",
-  "reports": 76,
-  "seenAt": 1796287344,
+  "reports": 80,
+  "seenAt": 1796706902,
   "services": {
    "Apprentice Cook|": [
     "Apprentice Cook",
@@ -24145,14 +27154,14 @@
   "skill": 185
  },
  "3028": {
-  "confirmations": 22,
+  "confirmations": 24,
   "loc": {
    "m": 1456,
    "x": 56.3,
    "y": 46.9
   },
   "name": "Kah Mistrunner",
-  "reports": 75,
+  "reports": 79,
   "seenAt": 1796102570,
   "services": {
    "Apprentice Fishing|": [
@@ -24195,15 +27204,15 @@
   "skill": 356
  },
  "3067": {
-  "confirmations": 22,
+  "confirmations": 24,
   "loc": {
    "m": 1412,
    "x": 45.0,
    "y": 61.7
   },
   "name": "Pyall Silentstride",
-  "reports": 45,
-  "seenAt": 1796247606,
+  "reports": 49,
+  "seenAt": 1796663961,
   "services": {
    "Apprentice Cook|": [
     "Apprentice Cook",
@@ -24305,7 +27314,7 @@
    "y": 61.6
   },
   "name": "Chaw Stronghide",
-  "reports": 50,
+  "reports": 52,
   "seenAt": 1794699614,
   "services": {
    "Apprentice Leatherworking|": [
@@ -24471,7 +27480,7 @@
    "y": 43.6
   },
   "name": "Crystal Boughman",
-  "reports": 19,
+  "reports": 21,
   "seenAt": 1796096996,
   "services": {
    "Apprentice Cook|": [
@@ -24574,7 +27583,7 @@
    "y": 49.6
   },
   "name": "Matt Johnson",
-  "reports": 12,
+  "reports": 14,
   "seenAt": 1795882561,
   "services": {
    "Apprentice Mining|": [
@@ -24725,15 +27734,15 @@
   "skill": 186
  },
  "3174": {
-  "confirmations": 10,
+  "confirmations": 12,
   "loc": {
    "m": 1411,
    "x": 52.0,
    "y": 40.6
   },
   "name": "Dwukk",
-  "reports": 32,
-  "seenAt": 1795570962,
+  "reports": 36,
+  "seenAt": 1796756312,
   "services": {
    "Apprentice Blacksmith|": [
     "Apprentice Blacksmith",
@@ -24946,15 +27955,15 @@
   "skill": 164
  },
  "3175": {
-  "confirmations": 19,
+  "confirmations": 21,
   "loc": {
    "m": 1411,
    "x": 51.9,
    "y": 40.9
   },
   "name": "Krunn",
-  "reports": 41,
-  "seenAt": 1795899749,
+  "reports": 45,
+  "seenAt": 1796756291,
   "services": {
    "Apprentice Mining|": [
     "Apprentice Mining",
@@ -25103,6 +28112,46 @@
   },
   "skill": 186
  },
+ "3179": {
+  "loc": {
+   "m": 1437,
+   "x": 8.1,
+   "y": 58.5
+  },
+  "name": "Harold Riggs",
+  "reports": 2,
+  "seenAt": 1796702128,
+  "services": {
+   "Apprentice Fishing|": [
+    "Apprentice Fishing",
+    "",
+    "used",
+    "1",
+    "0",
+    "100",
+    ""
+   ],
+   "Fish Bowl|Tier 1": [
+    "Fish Bowl",
+    "Tier 1",
+    "available",
+    "0",
+    "Fishing 20",
+    "100",
+    ""
+   ],
+   "Journeyman Fishing|": [
+    "Journeyman Fishing",
+    "",
+    "unavailable",
+    "10",
+    "Fishing 50",
+    "500",
+    ""
+   ]
+  },
+  "skill": 356
+ },
  "3181": {
   "loc": {
    "m": 1437,
@@ -25110,7 +28159,7 @@
    "y": 61.3
   },
   "name": "Fremal Doohickey",
-  "reports": 25,
+  "reports": 27,
   "seenAt": 1795302198,
   "services": {
    "Anti-Venom|": [
@@ -25240,7 +28289,7 @@
    "y": 74.0
   },
   "name": "Miao'zan",
-  "reports": 22,
+  "reports": 24,
   "seenAt": 1795455981,
   "services": {
    "Apprentice Alchemist|": [
@@ -25328,14 +28377,14 @@
   "skill": 171
  },
  "3185": {
-  "confirmations": 22,
+  "confirmations": 24,
   "loc": {
    "m": 1411,
    "x": 55.5,
    "y": 75.0
   },
   "name": "Mishiki",
-  "reports": 45,
+  "reports": 49,
   "seenAt": 1795455879,
   "services": {
    "Apprentice Herbalism|": [
@@ -25396,14 +28445,14 @@
   "skill": 182
  },
  "3191": {
-  "confirmations": 28,
+  "confirmations": 30,
   "loc": {
    "m": 1411,
    "x": 51.1,
    "y": 42.5
   },
   "name": "Cook Torka",
-  "reports": 58,
+  "reports": 62,
   "seenAt": 1796013734,
   "services": {
    "Apprentice Cook|": [
@@ -25509,14 +28558,14 @@
   "skill": 185
  },
  "3332": {
-  "confirmations": 23,
+  "confirmations": 25,
   "loc": {
    "m": 1454,
    "x": 69.7,
    "y": 29.1
   },
   "name": "Lumak",
-  "reports": 73,
+  "reports": 77,
   "seenAt": 1796186998,
   "services": {
    "Apprentice Fishing|": [
@@ -25550,15 +28599,15 @@
   "skill": 356
  },
  "3345": {
-  "confirmations": 19,
+  "confirmations": 21,
   "loc": {
    "m": 1454,
    "x": 53.9,
    "y": 38.6
   },
   "name": "Godan",
-  "reports": 73,
-  "seenAt": 1796459767,
+  "reports": 77,
+  "seenAt": 1796524596,
   "services": {
    "Apprentice Enchanting|": [
     "Apprentice Enchanting",
@@ -25825,15 +28874,15 @@
   "skill": 333
  },
  "3347": {
-  "confirmations": 26,
+  "confirmations": 28,
   "loc": {
    "m": 1454,
-   "x": 56.6,
-   "y": 33.2
+   "x": 56.8,
+   "y": 33.3
   },
   "name": "Yelmak",
-  "reports": 65,
-  "seenAt": 1795759916,
+  "reports": 69,
+  "seenAt": 1796765014,
   "services": {
    "Apprentice Alchemist|": [
     "Apprentice Alchemist",
@@ -25847,7 +28896,7 @@
    "Blackmouth Oil|": [
     "Blackmouth Oil",
     "",
-    "available",
+    "unavailable",
     "0",
     "Alchemy 80",
     "250",
@@ -25865,7 +28914,7 @@
    "Draught of Water Breathing|": [
     "Draught of Water Breathing",
     "",
-    "used",
+    "unavailable",
     "0",
     "Alchemy 90",
     "450",
@@ -25910,7 +28959,7 @@
    "Elixir of Wisdom|": [
     "Elixir of Wisdom",
     "",
-    "used",
+    "unavailable",
     "0",
     "Alchemy 90",
     "500",
@@ -25928,7 +28977,7 @@
    "Journeyman Alchemist|": [
     "Journeyman Alchemist",
     "",
-    "used",
+    "available",
     "10",
     "Alchemy 50",
     "500",
@@ -26019,15 +29068,15 @@
   "skill": 171
  },
  "3355": {
-  "confirmations": 23,
+  "confirmations": 25,
   "loc": {
    "m": 1454,
    "x": 82.2,
-   "y": 22.9
+   "y": 23.1
   },
   "name": "Saru Steelfury",
-  "reports": 61,
-  "seenAt": 1796339102,
+  "reports": 65,
+  "seenAt": 1796778353,
   "services": {
    "Apprentice Blacksmith|": [
     "Apprentice Blacksmith",
@@ -26212,7 +29261,7 @@
    "Expert Blacksmith|": [
     "Expert Blacksmith",
     "",
-    "used",
+    "available",
     "20",
     "Blacksmithing 125",
     "5000",
@@ -26230,7 +29279,7 @@
    "Glinting Steel Dagger|": [
     "Glinting Steel Dagger",
     "",
-    "used",
+    "unavailable",
     "0",
     "Blacksmithing 155",
     "7500",
@@ -26257,7 +29306,7 @@
    "Golden Scale Bracers|": [
     "Golden Scale Bracers",
     "",
-    "used",
+    "unavailable",
     "0",
     "Blacksmithing 160",
     "1000",
@@ -26284,7 +29333,7 @@
    "Green Iron Hauberk|": [
     "Green Iron Hauberk",
     "",
-    "used",
+    "unavailable",
     "0",
     "Blacksmithing 155",
     "7500",
@@ -26347,7 +29396,7 @@
    "Heavy Mithril Axe|": [
     "Heavy Mithril Axe",
     "",
-    "used",
+    "unavailable",
     "0",
     "Blacksmithing 185",
     "10000",
@@ -26356,7 +29405,7 @@
    "Heavy Mithril Gauntlet|": [
     "Heavy Mithril Gauntlet",
     "",
-    "used",
+    "unavailable",
     "0",
     "Blacksmithing 180",
     "5000",
@@ -26365,7 +29414,7 @@
    "Heavy Mithril Shoulder|": [
     "Heavy Mithril Shoulder",
     "",
-    "used",
+    "unavailable",
     "0",
     "Blacksmithing 180",
     "5000",
@@ -26419,7 +29468,7 @@
    "Mithril Plate Pants|": [
     "Mithril Plate Pants",
     "",
-    "used",
+    "unavailable",
     "0",
     "Blacksmithing 185",
     "5000",
@@ -26608,7 +29657,7 @@
    "Solid Grinding Stone|": [
     "Solid Grinding Stone",
     "",
-    "used",
+    "unavailable",
     "0",
     "Blacksmithing 175",
     "2500",
@@ -26617,7 +29666,7 @@
    "Solid Sharpening Stone|": [
     "Solid Sharpening Stone",
     "",
-    "used",
+    "unavailable",
     "0",
     "Blacksmithing 175",
     "2500",
@@ -26626,7 +29675,7 @@
    "Solid Weightstone|": [
     "Solid Weightstone",
     "",
-    "used",
+    "unavailable",
     "0",
     "Blacksmithing 175",
     "2500",
@@ -26635,7 +29684,7 @@
    "Steel Breastplate|": [
     "Steel Breastplate",
     "",
-    "used",
+    "unavailable",
     "0",
     "Blacksmithing 175",
     "2500",
@@ -26644,7 +29693,7 @@
    "Steel Plate Helm|": [
     "Steel Plate Helm",
     "",
-    "used",
+    "unavailable",
     "0",
     "Blacksmithing 190",
     "5000",
@@ -26671,7 +29720,7 @@
    "Truesilver Rod|": [
     "Truesilver Rod",
     "",
-    "used",
+    "unavailable",
     "0",
     "Blacksmithing 175",
     "2500",
@@ -26680,7 +29729,7 @@
    "Truesilver Skeleton Key|": [
     "Truesilver Skeleton Key",
     "",
-    "used",
+    "unavailable",
     "0",
     "Blacksmithing 175",
     "2500",
@@ -26705,7 +29754,7 @@
    "y": 26.3
   },
   "name": "Makaru",
-  "reports": 50,
+  "reports": 52,
   "seenAt": 1796012660,
   "services": {
    "Apprentice Mining|": [
@@ -26961,7 +30010,7 @@
    "y": 50.0
   },
   "name": "Magar",
-  "reports": 54,
+  "reports": 56,
   "seenAt": 1794702154,
   "services": {
    "Apprentice Tailoring|": [
@@ -27436,14 +30485,14 @@
   "skill": 197
  },
  "3365": {
-  "confirmations": 23,
+  "confirmations": 25,
   "loc": {
    "m": 1454,
    "x": 62.9,
    "y": 44.5
   },
   "name": "Karolek",
-  "reports": 56,
+  "reports": 60,
   "seenAt": 1796386392,
   "services": {
    "Apprentice Leatherworking|": [
@@ -27882,20 +30931,20 @@
   "skill": 165
  },
  "3373": {
-  "confirmations": 24,
+  "confirmations": 26,
   "loc": {
    "m": 1454,
-   "x": 34.1,
-   "y": 84.4
+   "x": 34.0,
+   "y": 84.5
   },
   "name": "Arnok",
-  "reports": 50,
-  "seenAt": 1796343178,
+  "reports": 54,
+  "seenAt": 1796703528,
   "services": {
    "Anti-Venom|": [
     "Anti-Venom",
     "",
-    "unavailable",
+    "used",
     "0",
     "First Aid 80",
     "250",
@@ -27922,7 +30971,7 @@
    "Healing Potion|": [
     "Healing Potion",
     "",
-    "unavailable",
+    "used",
     "0",
     "First Aid 110",
     "800",
@@ -27931,7 +30980,7 @@
    "Heavy Linen Bandage|": [
     "Heavy Linen Bandage",
     "",
-    "available",
+    "used",
     "0",
     "First Aid 40",
     "100",
@@ -27940,7 +30989,7 @@
    "Heavy Wool Bandage|": [
     "Heavy Wool Bandage",
     "",
-    "unavailable",
+    "used",
     "0",
     "First Aid 115",
     "1000",
@@ -27949,7 +30998,7 @@
    "Journeyman First Aid|": [
     "Journeyman First Aid",
     "",
-    "unavailable",
+    "used",
     "0",
     "First Aid 50",
     "500",
@@ -27958,7 +31007,7 @@
    "Lesser Healing Potion|": [
     "Lesser Healing Potion",
     "",
-    "unavailable",
+    "used",
     "0",
     "First Aid 55",
     "150",
@@ -27976,7 +31025,7 @@
    "Silk Bandage|": [
     "Silk Bandage",
     "",
-    "unavailable",
+    "used",
     "0",
     "First Aid 150",
     "5000",
@@ -27985,7 +31034,7 @@
    "Simple Poultice|": [
     "Simple Poultice",
     "",
-    "unavailable",
+    "used",
     "0",
     "First Aid 90",
     "250",
@@ -27994,7 +31043,7 @@
    "Wool Bandage|": [
     "Wool Bandage",
     "",
-    "unavailable",
+    "used",
     "0",
     "First Aid 80",
     "250",
@@ -28003,7 +31052,7 @@
    "Woolen Tourniquet|": [
     "Woolen Tourniquet",
     "",
-    "unavailable",
+    "used",
     "0",
     "First Aid 120",
     "1200",
@@ -28015,7 +31064,7 @@
  "3399": {
   "loc": null,
   "name": "Zamja",
-  "reports": 54,
+  "reports": 56,
   "seenAt": 1794674918,
   "services": {
    "Apprentice Cook|": [
@@ -28111,16 +31160,74 @@
   },
   "skill": 185
  },
+ "3404": {
+  "loc": {
+   "m": 1454,
+   "x": 55.4,
+   "y": 39.7
+  },
+  "name": "Jandi",
+  "reports": 2,
+  "seenAt": 1796492724,
+  "services": {
+   "Apprentice Herbalism|": [
+    "Apprentice Herbalism",
+    "",
+    "used",
+    "0",
+    "0",
+    "10",
+    "prof"
+   ],
+   "Artisan Herbalism|": [
+    "Artisan Herbalism",
+    "",
+    "unavailable",
+    "0",
+    "Herbalism 200",
+    "50000",
+    ""
+   ],
+   "Expert Herbalism|": [
+    "Expert Herbalism",
+    "",
+    "unavailable",
+    "0",
+    "Herbalism 125",
+    "5000",
+    ""
+   ],
+   "Incense Candle|Tier 1": [
+    "Incense Candle",
+    "Tier 1",
+    "used",
+    "0",
+    "Herbalism 20",
+    "100",
+    ""
+   ],
+   "Journeyman Herbalism|": [
+    "Journeyman Herbalism",
+    "",
+    "available",
+    "0",
+    "Herbalism 50",
+    "500",
+    ""
+   ]
+  },
+  "skill": 182
+ },
  "3412": {
-  "confirmations": 23,
+  "confirmations": 25,
   "loc": {
    "m": 1454,
    "x": 75.9,
    "y": 25.2
   },
   "name": "Nogg",
-  "reports": 62,
-  "seenAt": 1796456600,
+  "reports": 66,
+  "seenAt": 1796623106,
   "services": {
    "Apprentice Engineer|": [
     "Apprentice Engineer",
@@ -28432,15 +31539,15 @@
   "skill": 202
  },
  "3484": {
-  "confirmations": 20,
+  "confirmations": 22,
   "loc": {
    "m": 1413,
    "x": 52.2,
    "y": 31.8
   },
   "name": "Kil'hala",
-  "reports": 59,
-  "seenAt": 1796402499,
+  "reports": 63,
+  "seenAt": 1796536449,
   "services": {
    "Apprentice Tailoring|": [
     "Apprentice Tailoring",
@@ -28677,7 +31784,7 @@
    "y": 36.3
   },
   "name": "Tinkerwiz",
-  "reports": 50,
+  "reports": 52,
   "seenAt": 1794701342,
   "services": {
    "Apprentice Engineer|": [
@@ -28792,15 +31899,15 @@
   "skill": 202
  },
  "3523": {
-  "confirmations": 42,
+  "confirmations": 44,
   "loc": {
    "m": 1420,
    "x": 52.6,
    "y": 55.6
   },
   "name": "Bowen Brisboise",
-  "reports": 91,
-  "seenAt": 1796430109,
+  "reports": 95,
+  "seenAt": 1796695737,
   "services": {
    "Apprentice Tailoring|": [
     "Apprentice Tailoring",
@@ -29031,15 +32138,15 @@
   "skill": 197
  },
  "3549": {
-  "confirmations": 28,
+  "confirmations": 30,
   "loc": {
    "m": 1420,
-   "x": 65.5,
+   "x": 65.4,
    "y": 60.1
   },
   "name": "Shelene Rhobart",
-  "reports": 66,
-  "seenAt": 1795223771,
+  "reports": 70,
+  "seenAt": 1796695858,
   "services": {
    "Apprentice Leatherworking|": [
     "Apprentice Leatherworking",
@@ -29053,7 +32160,7 @@
    "Black Whelp Slippers|": [
     "Black Whelp Slippers",
     "",
-    "unavailable",
+    "used",
     "0",
     "Leatherworking 35",
     "500",
@@ -29071,7 +32178,7 @@
    "Cured Light Hide|": [
     "Cured Light Hide",
     "",
-    "available",
+    "used",
     "0",
     "Leatherworking 30",
     "50",
@@ -29080,7 +32187,7 @@
    "Dark Leather Boots|": [
     "Dark Leather Boots",
     "",
-    "unavailable",
+    "used",
     "0",
     "Leatherworking 35",
     "500",
@@ -29089,7 +32196,7 @@
    "Embossed Leather Boots|": [
     "Embossed Leather Boots",
     "",
-    "unavailable",
+    "used",
     "0",
     "Leatherworking 50",
     "100",
@@ -29098,7 +32205,7 @@
    "Embossed Leather Cloak|": [
     "Embossed Leather Cloak",
     "",
-    "unavailable",
+    "used",
     "0",
     "Leatherworking 40",
     "100",
@@ -29107,7 +32214,7 @@
    "Embossed Leather Gloves|": [
     "Embossed Leather Gloves",
     "",
-    "unavailable",
+    "used",
     "0",
     "Leatherworking 40",
     "150",
@@ -29116,7 +32223,7 @@
    "Embossed Leather Pants|": [
     "Embossed Leather Pants",
     "",
-    "unavailable",
+    "used",
     "0",
     "Leatherworking 50",
     "200",
@@ -29125,7 +32232,7 @@
    "Embossed Leather Vest|": [
     "Embossed Leather Vest",
     "",
-    "unavailable",
+    "used",
     "0",
     "Leatherworking 35",
     "100",
@@ -29134,7 +32241,7 @@
    "Handstitched Leather Belt|": [
     "Handstitched Leather Belt",
     "",
-    "available",
+    "used",
     "0",
     "Leatherworking 25",
     "75",
@@ -29143,7 +32250,7 @@
    "Handstitched Leather Pants|": [
     "Handstitched Leather Pants",
     "",
-    "available",
+    "used",
     "0",
     "Leatherworking 15",
     "50",
@@ -29152,7 +32259,7 @@
    "Light Leather Bracers|": [
     "Light Leather Bracers",
     "",
-    "unavailable",
+    "used",
     "0",
     "Leatherworking 45",
     "150",
@@ -29161,7 +32268,7 @@
    "Light Leather Quiver|": [
     "Light Leather Quiver",
     "",
-    "available",
+    "used",
     "0",
     "Leatherworking 25",
     "100",
@@ -29170,7 +32277,7 @@
    "Moonglow Boots|": [
     "Moonglow Boots",
     "",
-    "unavailable",
+    "used",
     "0",
     "Leatherworking 35",
     "500",
@@ -29179,7 +32286,7 @@
    "Murloc Scale Shoes|": [
     "Murloc Scale Shoes",
     "",
-    "unavailable",
+    "used",
     "0",
     "Leatherworking 35",
     "500",
@@ -29188,7 +32295,7 @@
    "Small Leather Ammo Pouch|": [
     "Small Leather Ammo Pouch",
     "",
-    "available",
+    "used",
     "0",
     "Leatherworking 25",
     "100",
@@ -29204,7 +32311,7 @@
    "y": 40.6
   },
   "name": "Johan Focht",
-  "reports": 48,
+  "reports": 50,
   "seenAt": 1794714759,
   "services": {
    "Apprentice Mining|": [
@@ -29355,14 +32462,14 @@
   "skill": 186
  },
  "3557": {
-  "confirmations": 12,
+  "confirmations": 14,
   "loc": {
    "m": 1421,
    "x": 43.2,
    "y": 41.1
   },
   "name": "Guillaume Sorouy",
-  "reports": 60,
+  "reports": 64,
   "seenAt": 1795947674,
   "services": {
    "Apprentice Blacksmith|": [
@@ -29582,7 +32689,7 @@
    "y": 60.7
   },
   "name": "Cyndra Kindwhisper",
-  "reports": 48,
+  "reports": 50,
   "seenAt": 1794723006,
   "services": {
    "Apprentice Alchemist|": [
@@ -29676,7 +32783,7 @@
    "y": 60.6
   },
   "name": "Malorne Bladeleaf",
-  "reports": 48,
+  "reports": 50,
   "seenAt": 1794723007,
   "services": {
    "Apprentice Herbalism|": [
@@ -29728,14 +32835,14 @@
   "skill": 182
  },
  "3605": {
-  "confirmations": 41,
+  "confirmations": 43,
   "loc": {
    "m": 1438,
    "x": 41.8,
    "y": 49.5
   },
   "name": "Nadyia Maneweaver",
-  "reports": 89,
+  "reports": 93,
   "seenAt": 1795335646,
   "services": {
    "Apprentice Leatherworking|": [
@@ -29901,7 +33008,7 @@
    "y": 93.5
   },
   "name": "Androl Oakhand",
-  "reports": 48,
+  "reports": 50,
   "seenAt": 1794721637,
   "services": {
    "Apprentice Fishing|": [
@@ -29935,15 +33042,15 @@
   "skill": 356
  },
  "3703": {
-  "confirmations": 4,
+  "confirmations": 6,
   "loc": {
    "m": 1413,
-   "x": 44.8,
+   "x": 44.9,
    "y": 59.4
   },
   "name": "Krulmoo Fullmoon",
-  "reports": 24,
-  "seenAt": 1796285026,
+  "reports": 28,
+  "seenAt": 1796769934,
   "services": {
    "Apprentice Leatherworking|": [
     "Apprentice Leatherworking",
@@ -29951,7 +33058,7 @@
     "used",
     "1",
     "0",
-    "9",
+    "10",
     "prof"
    ],
    "Black Whelp Slippers|": [
@@ -29960,7 +33067,7 @@
     "used",
     "0",
     "Leatherworking 35",
-    "450",
+    "500",
     ""
    ],
    "Camp Tent|Tier 1": [
@@ -29969,16 +33076,16 @@
     "used",
     "0",
     "Leatherworking 20",
-    "90",
+    "100",
     ""
    ],
    "Cured Heavy Hide|": [
     "Cured Heavy Hide",
     "",
-    "used",
+    "unavailable",
     "0",
     "Leatherworking 125",
-    "450",
+    "500",
     ""
    ],
    "Cured Light Hide|": [
@@ -29987,7 +33094,7 @@
     "used",
     "0",
     "Leatherworking 30",
-    "45",
+    "50",
     ""
    ],
    "Cured Medium Hide|": [
@@ -29996,7 +33103,7 @@
     "used",
     "0",
     "Leatherworking 75",
-    "180",
+    "200",
     ""
    ],
    "Dark Leather Belt|": [
@@ -30005,7 +33112,7 @@
     "used",
     "0",
     "Leatherworking 100",
-    "360",
+    "400",
     ""
    ],
    "Dark Leather Boots|": [
@@ -30014,7 +33121,7 @@
     "used",
     "0",
     "Leatherworking 35",
-    "450",
+    "500",
     ""
    ],
    "Dark Leather Cloak|": [
@@ -30023,7 +33130,7 @@
     "used",
     "0",
     "Leatherworking 85",
-    "315",
+    "350",
     ""
    ],
    "Dark Leather Pants|": [
@@ -30032,7 +33139,7 @@
     "used",
     "0",
     "Leatherworking 90",
-    "360",
+    "400",
     ""
    ],
    "Embossed Leather Boots|": [
@@ -30041,7 +33148,7 @@
     "used",
     "0",
     "Leatherworking 50",
-    "90",
+    "100",
     ""
    ],
    "Embossed Leather Cloak|": [
@@ -30050,7 +33157,7 @@
     "used",
     "0",
     "Leatherworking 40",
-    "90",
+    "100",
     ""
    ],
    "Embossed Leather Gloves|": [
@@ -30059,7 +33166,7 @@
     "used",
     "0",
     "Leatherworking 40",
-    "135",
+    "150",
     ""
    ],
    "Embossed Leather Pants|": [
@@ -30068,7 +33175,7 @@
     "used",
     "0",
     "Leatherworking 50",
-    "180",
+    "200",
     ""
    ],
    "Embossed Leather Vest|": [
@@ -30077,7 +33184,7 @@
     "used",
     "0",
     "Leatherworking 35",
-    "90",
+    "100",
     ""
    ],
    "Fine Leather Belt|": [
@@ -30086,7 +33193,7 @@
     "used",
     "0",
     "Leatherworking 55",
-    "270",
+    "300",
     ""
    ],
    "Fine Leather Cloak|": [
@@ -30095,7 +33202,7 @@
     "used",
     "0",
     "Leatherworking 50",
-    "225",
+    "250",
     ""
    ],
    "Fine Leather Tunic|": [
@@ -30104,7 +33211,7 @@
     "used",
     "0",
     "Leatherworking 60",
-    "315",
+    "350",
     ""
    ],
    "Fletcher's Gloves|": [
@@ -30113,7 +33220,7 @@
     "used",
     "0",
     "Leatherworking 100",
-    "450",
+    "500",
     ""
    ],
    "Gray Leather Boots|": [
@@ -30122,7 +33229,7 @@
     "used",
     "0",
     "Leatherworking 75",
-    "315",
+    "350",
     ""
    ],
    "Handstitched Leather Belt|": [
@@ -30131,7 +33238,7 @@
     "used",
     "0",
     "Leatherworking 25",
-    "67",
+    "75",
     ""
    ],
    "Handstitched Leather Pants|": [
@@ -30140,61 +33247,61 @@
     "used",
     "0",
     "Leatherworking 15",
-    "45",
+    "50",
     ""
    ],
    "Heavy Armor Kit|": [
     "Heavy Armor Kit",
     "",
-    "used",
+    "unavailable",
     "0",
     "Leatherworking 125",
-    "675",
+    "750",
     ""
    ],
    "Heavy Leather Ammo Pouch|": [
     "Heavy Leather Ammo Pouch",
     "",
-    "used",
+    "unavailable",
     "0",
     "Leatherworking 125",
-    "450",
+    "500",
     ""
    ],
    "Heavy Leather|": [
     "Heavy Leather",
     "",
-    "used",
+    "unavailable",
     "0",
     "Leatherworking 125",
-    "900",
+    "1000",
     ""
    ],
    "Heavy Quiver|": [
     "Heavy Quiver",
     "",
-    "used",
+    "unavailable",
     "0",
     "Leatherworking 125",
-    "450",
+    "500",
     ""
    ],
    "Hillman's Cloak|": [
     "Hillman's Cloak",
     "",
-    "used",
+    "unavailable",
     "0",
     "Leatherworking 125",
-    "540",
+    "600",
     ""
    ],
    "Hillman's Leather Gloves|": [
     "Hillman's Leather Gloves",
     "",
-    "used",
+    "unavailable",
     "0",
     "Leatherworking 120",
-    "450",
+    "500",
     ""
    ],
    "Hillman's Shoulders|": [
@@ -30203,7 +33310,7 @@
     "used",
     "0",
     "Leatherworking 105",
-    "450",
+    "500",
     ""
    ],
    "Journeyman Leatherworking|": [
@@ -30212,7 +33319,7 @@
     "used",
     "10",
     "Leatherworking 50",
-    "450",
+    "500",
     ""
    ],
    "Light Leather Bracers|": [
@@ -30221,7 +33328,7 @@
     "used",
     "0",
     "Leatherworking 45",
-    "135",
+    "150",
     ""
    ],
    "Light Leather Pants|": [
@@ -30230,7 +33337,7 @@
     "used",
     "0",
     "Leatherworking 70",
-    "360",
+    "400",
     ""
    ],
    "Light Leather Quiver|": [
@@ -30239,7 +33346,7 @@
     "used",
     "0",
     "Leatherworking 25",
-    "90",
+    "100",
     ""
    ],
    "Medium Armor Kit|": [
@@ -30248,7 +33355,7 @@
     "used",
     "0",
     "Leatherworking 75",
-    "225",
+    "250",
     ""
    ],
    "Medium Leather|": [
@@ -30257,7 +33364,7 @@
     "used",
     "0",
     "Leatherworking 75",
-    "450",
+    "500",
     ""
    ],
    "Mender's Leather Belt|": [
@@ -30266,7 +33373,7 @@
     "unavailable",
     "0",
     "Leatherworking 150",
-    "1800",
+    "2000",
     ""
    ],
    "Moonglow Boots|": [
@@ -30275,7 +33382,7 @@
     "used",
     "0",
     "Leatherworking 35",
-    "450",
+    "500",
     ""
    ],
    "Murloc Scale Shoes|": [
@@ -30284,7 +33391,7 @@
     "used",
     "0",
     "Leatherworking 35",
-    "450",
+    "500",
     ""
    ],
    "Nimble Leather Gloves|": [
@@ -30293,7 +33400,7 @@
     "used",
     "0",
     "Leatherworking 95",
-    "450",
+    "500",
     ""
    ],
    "Prowler's Leather Belt|": [
@@ -30302,7 +33409,7 @@
     "unavailable",
     "0",
     "Leatherworking 150",
-    "1800",
+    "2000",
     ""
    ],
    "Skirmisher's Leather Belt|": [
@@ -30311,7 +33418,7 @@
     "unavailable",
     "0",
     "Leatherworking 150",
-    "1800",
+    "2000",
     ""
    ],
    "Skulker's Leather Belt|": [
@@ -30320,7 +33427,7 @@
     "unavailable",
     "0",
     "Leatherworking 150",
-    "1800",
+    "2000",
     ""
    ],
    "Skycaller's Leather Belt|": [
@@ -30329,7 +33436,7 @@
     "unavailable",
     "0",
     "Leatherworking 150",
-    "1800",
+    "2000",
     ""
    ],
    "Small Leather Ammo Pouch|": [
@@ -30338,7 +33445,7 @@
     "used",
     "0",
     "Leatherworking 25",
-    "90",
+    "100",
     ""
    ],
    "Stalker's Leather Belt|": [
@@ -30347,7 +33454,7 @@
     "unavailable",
     "0",
     "Leatherworking 150",
-    "1800",
+    "2000",
     ""
    ],
    "Toughened Leather Armor|": [
@@ -30356,16 +33463,16 @@
     "used",
     "0",
     "Leatherworking 95",
-    "405",
+    "450",
     ""
    ],
    "Toughened Leather Gloves|": [
     "Toughened Leather Gloves",
     "",
-    "used",
+    "available",
     "0",
     "Leatherworking 110",
-    "450",
+    "500",
     ""
    ],
    "Warden's Leather Belt|": [
@@ -30374,21 +33481,21 @@
     "unavailable",
     "0",
     "Leatherworking 150",
-    "1800",
+    "2000",
     ""
    ]
   },
   "skill": 165
  },
  "3704": {
-  "confirmations": 4,
+  "confirmations": 6,
   "loc": {
    "m": 1413,
    "x": 44.9,
    "y": 59.4
   },
   "name": "Mahani",
-  "reports": 23,
+  "reports": 27,
   "seenAt": 1795906043,
   "services": {
    "Apprentice Tailoring|": [
@@ -30854,14 +33961,14 @@
   "skill": 197
  },
  "4156": {
-  "confirmations": 12,
+  "confirmations": 14,
   "loc": {
    "m": 1457,
    "x": 47.4,
    "y": 56.5
   },
   "name": "Astaia",
-  "reports": 60,
+  "reports": 64,
   "seenAt": 1796094733,
   "services": {
    "Apprentice Fishing|": [
@@ -30895,14 +34002,14 @@
   "skill": 356
  },
  "4159": {
-  "confirmations": 31,
+  "confirmations": 33,
   "loc": {
    "m": 1457,
    "x": 63.3,
    "y": 22.5
   },
   "name": "Me'lynn",
-  "reports": 68,
+  "reports": 72,
   "seenAt": 1796424048,
   "services": {
    "Apprentice Tailoring|": [
@@ -31368,14 +34475,14 @@
   "skill": 197
  },
  "4160": {
-  "confirmations": 4,
+  "confirmations": 6,
   "loc": {
    "m": 1457,
    "x": 55.2,
    "y": 23.8
   },
   "name": "Ainethil",
-  "reports": 16,
+  "reports": 20,
   "seenAt": 1796088149,
   "services": {
    "Apprentice Alchemist|": [
@@ -31661,14 +34768,15 @@
   "skill": 171
  },
  "4193": {
+  "confirmations": 2,
   "loc": {
    "m": 1439,
    "x": 38.2,
    "y": 40.5
   },
   "name": "Grondal Moonbreeze",
-  "reports": 48,
-  "seenAt": 1794720045,
+  "reports": 52,
+  "seenAt": 1796695971,
   "services": {
    "Apprentice Tailoring|": [
     "Apprentice Tailoring",
@@ -31905,7 +35013,7 @@
    "y": 68.3
   },
   "name": "Firodren Mooncaller",
-  "reports": 48,
+  "reports": 50,
   "seenAt": 1794722325,
   "services": {
    "Apprentice Herbalism|": [
@@ -31963,7 +35071,7 @@
    "y": 21.3
   },
   "name": "Alegorn",
-  "reports": 48,
+  "reports": 50,
   "seenAt": 1794721868,
   "services": {
    "Apprentice Cook|": [
@@ -32059,15 +35167,145 @@
   },
   "skill": 185
  },
+ "4211": {
+  "loc": {
+   "m": 1457,
+   "x": 51.7,
+   "y": 12.6
+  },
+  "name": "Dannelor",
+  "reports": 2,
+  "seenAt": 1796710393,
+  "services": {
+   "Anti-Venom|": [
+    "Anti-Venom",
+    "",
+    "used",
+    "0",
+    "First Aid 80",
+    "225",
+    ""
+   ],
+   "Apprentice First Aid|": [
+    "Apprentice First Aid",
+    "",
+    "used",
+    "0",
+    "0",
+    "90",
+    ""
+   ],
+   "First Aid Kit|Tier 1": [
+    "First Aid Kit",
+    "Tier 1",
+    "used",
+    "0",
+    "First Aid 20",
+    "90",
+    ""
+   ],
+   "Healing Potion|": [
+    "Healing Potion",
+    "",
+    "used",
+    "0",
+    "First Aid 110",
+    "720",
+    ""
+   ],
+   "Heavy Linen Bandage|": [
+    "Heavy Linen Bandage",
+    "",
+    "used",
+    "0",
+    "First Aid 40",
+    "90",
+    ""
+   ],
+   "Heavy Wool Bandage|": [
+    "Heavy Wool Bandage",
+    "",
+    "used",
+    "0",
+    "First Aid 115",
+    "900",
+    ""
+   ],
+   "Journeyman First Aid|": [
+    "Journeyman First Aid",
+    "",
+    "used",
+    "0",
+    "First Aid 50",
+    "450",
+    ""
+   ],
+   "Lesser Healing Potion|": [
+    "Lesser Healing Potion",
+    "",
+    "used",
+    "0",
+    "First Aid 55",
+    "135",
+    ""
+   ],
+   "Minor Healing Potion|": [
+    "Minor Healing Potion",
+    "",
+    "used",
+    "0",
+    "First Aid 1",
+    "90",
+    ""
+   ],
+   "Silk Bandage|": [
+    "Silk Bandage",
+    "",
+    "used",
+    "0",
+    "First Aid 150",
+    "4500",
+    ""
+   ],
+   "Simple Poultice|": [
+    "Simple Poultice",
+    "",
+    "used",
+    "0",
+    "First Aid 90",
+    "225",
+    ""
+   ],
+   "Wool Bandage|": [
+    "Wool Bandage",
+    "",
+    "used",
+    "0",
+    "First Aid 80",
+    "225",
+    ""
+   ],
+   "Woolen Tourniquet|": [
+    "Woolen Tourniquet",
+    "",
+    "used",
+    "0",
+    "First Aid 120",
+    "1080",
+    ""
+   ]
+  },
+  "skill": 129
+ },
  "4212": {
-  "confirmations": 24,
+  "confirmations": 26,
   "loc": {
    "m": 1457,
    "x": 64.6,
    "y": 21.7
   },
   "name": "Telonis",
-  "reports": 53,
+  "reports": 57,
   "seenAt": 1796185970,
   "services": {
    "Apprentice Leatherworking|": [
@@ -32686,14 +35924,15 @@
   "skill": 165
  },
  "4254": {
+  "confirmations": 2,
   "loc": {
    "m": 1455,
    "x": 50.4,
    "y": 26.1
   },
   "name": "Geofram Bouldertoe",
-  "reports": 48,
-  "seenAt": 1794718192,
+  "reports": 52,
+  "seenAt": 1796228699,
   "services": {
    "Apprentice Mining|": [
     "Apprentice Mining",
@@ -32849,7 +36088,7 @@
    "y": 41.8
   },
   "name": "Bengus Deepforge",
-  "reports": 5,
+  "reports": 7,
   "seenAt": 1796341020,
   "services": {
    "Apprentice Blacksmith|": [
@@ -33522,15 +36761,15 @@
   "skill": 164
  },
  "4552": {
-  "confirmations": 44,
+  "confirmations": 46,
   "loc": {
    "m": 1458,
    "x": 62.5,
    "y": 44.5
   },
   "name": "Eunice Burch",
-  "reports": 98,
-  "seenAt": 1796432646,
+  "reports": 102,
+  "seenAt": 1796689506,
   "services": {
    "Apprentice Cook|": [
     "Apprentice Cook",
@@ -33626,15 +36865,15 @@
   "skill": 185
  },
  "4573": {
-  "confirmations": 43,
+  "confirmations": 45,
   "loc": {
    "m": 1458,
    "x": 80.9,
    "y": 31.2
   },
   "name": "Armand Cromwell",
-  "reports": 92,
-  "seenAt": 1796200072,
+  "reports": 96,
+  "seenAt": 1796688871,
   "services": {
    "Apprentice Fishing|": [
     "Apprentice Fishing",
@@ -33667,15 +36906,15 @@
   "skill": 356
  },
  "4576": {
-  "confirmations": 38,
+  "confirmations": 40,
   "loc": {
    "m": 1458,
-   "x": 70.4,
-   "y": 30.3
+   "x": 70.9,
+   "y": 30.2
   },
   "name": "Josef Gregorian",
-  "reports": 71,
-  "seenAt": 1796175174,
+  "reports": 75,
+  "seenAt": 1796568586,
   "services": {
    "Apprentice Tailoring|": [
     "Apprentice Tailoring",
@@ -33689,7 +36928,7 @@
    "Azure Silk Belt|": [
     "Azure Silk Belt",
     "",
-    "unavailable",
+    "available",
     "0",
     "Tailoring 140",
     "1000",
@@ -33716,7 +36955,7 @@
    "Azure Silk Vest|": [
     "Azure Silk Vest",
     "",
-    "available",
+    "used",
     "0",
     "Tailoring 125",
     "750",
@@ -33788,7 +37027,7 @@
    "Bolt of Mageweave|": [
     "Bolt of Mageweave",
     "",
-    "unavailable",
+    "available",
     "0",
     "Tailoring 140",
     "1000",
@@ -33851,7 +37090,7 @@
    "Crimson Silk Belt|": [
     "Crimson Silk Belt",
     "",
-    "unavailable",
+    "available",
     "0",
     "Tailoring 140",
     "1000",
@@ -33914,7 +37153,7 @@
    "Earthen Vest|": [
     "Earthen Vest",
     "",
-    "unavailable",
+    "used",
     "0",
     "Tailoring 135",
     "900",
@@ -33923,7 +37162,7 @@
    "Expert Tailoring|": [
     "Expert Tailoring",
     "",
-    "available",
+    "used",
     "20",
     "Tailoring 125",
     "5000",
@@ -33950,7 +37189,7 @@
    "Formal White Shirt|": [
     "Formal White Shirt",
     "",
-    "unavailable",
+    "used",
     "0",
     "Tailoring 135",
     "500",
@@ -34193,7 +37432,7 @@
    "Red Swashbuckler's Shirt|": [
     "Red Swashbuckler's Shirt",
     "",
-    "unavailable",
+    "available",
     "0",
     "Tailoring 140",
     "750",
@@ -34220,7 +37459,7 @@
    "Silk Headband|": [
     "Silk Headband",
     "",
-    "available",
+    "used",
     "0",
     "Tailoring 125",
     "750",
@@ -34256,7 +37495,7 @@
    "Small Silk Pack|": [
     "Small Silk Pack",
     "",
-    "available",
+    "used",
     "0",
     "Tailoring 125",
     "800",
@@ -34310,7 +37549,7 @@
    "White Swashbuckler's Shirt|": [
     "White Swashbuckler's Shirt",
     "",
-    "available",
+    "used",
     "0",
     "Tailoring 125",
     "500",
@@ -34356,15 +37595,15 @@
   "skill": 197
  },
  "4586": {
-  "confirmations": 40,
+  "confirmations": 42,
   "loc": {
    "m": 1458,
    "x": 75.3,
    "y": 72.9
   },
   "name": "Graham Van Talen",
-  "reports": 89,
-  "seenAt": 1796012823,
+  "reports": 93,
+  "seenAt": 1796617847,
   "services": {
    "Apprentice Engineer|": [
     "Apprentice Engineer",
@@ -34478,14 +37717,14 @@
   "skill": 202
  },
  "4588": {
-  "confirmations": 25,
+  "confirmations": 27,
   "loc": {
    "m": 1458,
    "x": 70.3,
    "y": 57.6
   },
   "name": "Arthur Moore",
-  "reports": 56,
+  "reports": 60,
   "seenAt": 1795799455,
   "services": {
    "Apprentice Leatherworking|": [
@@ -34924,15 +38163,15 @@
   "skill": 165
  },
  "4591": {
-  "confirmations": 28,
+  "confirmations": 30,
   "loc": {
    "m": 1458,
    "x": 73.4,
    "y": 55.8
   },
   "name": "Mary Edras",
-  "reports": 79,
-  "seenAt": 1796416499,
+  "reports": 83,
+  "seenAt": 1796790167,
   "services": {
    "Anti-Venom|": [
     "Anti-Venom",
@@ -35055,15 +38294,15 @@
   "skill": 129
  },
  "4596": {
-  "confirmations": 23,
+  "confirmations": 25,
   "loc": {
    "m": 1458,
    "x": 61.4,
    "y": 30.3
   },
   "name": "James Van Brunt",
-  "reports": 48,
-  "seenAt": 1796405795,
+  "reports": 52,
+  "seenAt": 1796790042,
   "services": {
    "Apprentice Blacksmith|": [
     "Apprentice Blacksmith",
@@ -35573,15 +38812,15 @@
   "skill": 164
  },
  "4598": {
-  "confirmations": 40,
+  "confirmations": 42,
   "loc": {
    "m": 1458,
    "x": 56.1,
    "y": 36.8
   },
   "name": "Brom Killian",
-  "reports": 92,
-  "seenAt": 1795938308,
+  "reports": 96,
+  "seenAt": 1796616280,
   "services": {
    "Apprentice Mining|": [
     "Apprentice Mining",
@@ -35731,15 +38970,15 @@
   "skill": 186
  },
  "4605": {
-  "confirmations": 40,
+  "confirmations": 42,
   "loc": {
    "m": 1458,
    "x": 60.0,
    "y": 28.5
   },
   "name": "Basil Frye",
-  "reports": 92,
-  "seenAt": 1795938278,
+  "reports": 96,
+  "seenAt": 1796726563,
   "services": {
    "Apprentice Blacksmith|": [
     "Apprentice Blacksmith",
@@ -35952,14 +39191,14 @@
   "skill": 164
  },
  "4609": {
-  "confirmations": 25,
+  "confirmations": 27,
   "loc": {
    "m": 1458,
    "x": 51.4,
    "y": 74.3
   },
   "name": "Doctor Marsh",
-  "reports": 63,
+  "reports": 67,
   "seenAt": 1796122076,
   "services": {
    "Apprentice Alchemist|": [
@@ -36146,15 +39385,15 @@
   "skill": 171
  },
  "4611": {
-  "confirmations": 23,
+  "confirmations": 25,
   "loc": {
    "m": 1458,
    "x": 47.6,
    "y": 73.2
   },
   "name": "Doctor Herbert Halsey",
-  "reports": 54,
-  "seenAt": 1796290610,
+  "reports": 58,
+  "seenAt": 1796594655,
   "services": {
    "Apprentice Alchemist|": [
     "Apprentice Alchemist",
@@ -36439,14 +39678,14 @@
   "skill": 171
  },
  "4614": {
-  "confirmations": 12,
+  "confirmations": 14,
   "loc": {
    "m": 1458,
    "x": 54.3,
    "y": 49.6
   },
   "name": "Martha Alliestar",
-  "reports": 66,
+  "reports": 70,
   "seenAt": 1795606162,
   "services": {
    "Apprentice Herbalism|": [
@@ -36500,7 +39739,7 @@
  "4616": {
   "loc": null,
   "name": "Lavinia Crowe",
-  "reports": 54,
+  "reports": 56,
   "seenAt": 1794619697,
   "services": {
    "Apprentice Enchanting|": [
@@ -36768,14 +40007,14 @@
   "skill": 333
  },
  "5137": {
-  "confirmations": 27,
+  "confirmations": 29,
   "loc": {
    "m": 1455,
    "x": 55.6,
    "y": 58.9
   },
   "name": "Reyna Stonebranch",
-  "reports": 75,
+  "reports": 79,
   "seenAt": 1795566981,
   "services": {
    "Apprentice Herbalism|": [
@@ -36827,14 +40066,14 @@
   "skill": 182
  },
  "514": {
-  "confirmations": 25,
+  "confirmations": 27,
   "loc": {
    "m": 1429,
    "x": 41.8,
    "y": 65.6
   },
   "name": "Smith Argus",
-  "reports": 73,
+  "reports": 77,
   "seenAt": 1796135348,
   "services": {
    "Apprentice Blacksmith|": [
@@ -37048,15 +40287,15 @@
   "skill": 164
  },
  "5150": {
-  "confirmations": 28,
+  "confirmations": 30,
   "loc": {
    "m": 1455,
    "x": 54.7,
    "y": 58.7
   },
   "name": "Nissa Firestone",
-  "reports": 76,
-  "seenAt": 1795337853,
+  "reports": 80,
+  "seenAt": 1796157426,
   "services": {
    "Anti-Venom|": [
     "Anti-Venom",
@@ -37179,14 +40418,14 @@
   "skill": 129
  },
  "5159": {
-  "confirmations": 12,
+  "confirmations": 14,
   "loc": {
    "m": 1455,
    "x": 60.0,
    "y": 36.9
   },
   "name": "Daryl Riknussun",
-  "reports": 60,
+  "reports": 64,
   "seenAt": 1796272212,
   "services": {
    "Apprentice Cook|": [
@@ -37283,15 +40522,15 @@
   "skill": 185
  },
  "5161": {
-  "confirmations": 19,
+  "confirmations": 21,
   "loc": {
    "m": 1455,
    "x": 48.2,
    "y": 6.6
   },
   "name": "Grimnur Stonebrand",
-  "reports": 41,
-  "seenAt": 1795337976,
+  "reports": 45,
+  "seenAt": 1796156050,
   "services": {
    "Apprentice Fishing|": [
     "Apprentice Fishing",
@@ -37324,14 +40563,14 @@
   "skill": 356
  },
  "5392": {
-  "confirmations": 22,
+  "confirmations": 24,
   "loc": {
    "m": 1426,
    "x": 50.1,
    "y": 50.3
   },
   "name": "Yarr Hammerstone",
-  "reports": 53,
+  "reports": 57,
   "seenAt": 1795054381,
   "services": {
    "Apprentice Mining|": [
@@ -37482,14 +40721,14 @@
   "skill": 186
  },
  "5482": {
-  "confirmations": 28,
+  "confirmations": 30,
   "loc": {
    "m": 1453,
    "x": 78.0,
    "y": 53.2
   },
   "name": "Stephen Ryback",
-  "reports": 76,
+  "reports": 80,
   "seenAt": 1796095410,
   "services": {
    "Apprentice Cook|": [
@@ -37595,14 +40834,14 @@
   "skill": 185
  },
  "5493": {
-  "confirmations": 37,
+  "confirmations": 39,
   "loc": {
    "m": 1453,
    "x": 55.1,
    "y": 69.4
   },
   "name": "Arnold Leland",
-  "reports": 85,
+  "reports": 89,
   "seenAt": 1795224317,
   "services": {
    "Apprentice Fishing|": [
@@ -37636,14 +40875,14 @@
   "skill": 356
  },
  "5499": {
-  "confirmations": 27,
+  "confirmations": 29,
   "loc": {
    "m": 1453,
    "x": 55.6,
    "y": 85.8
   },
   "name": "Lilyssia Nightbreeze",
-  "reports": 62,
+  "reports": 66,
   "seenAt": 1796049655,
   "services": {
    "Apprentice Alchemist|": [
@@ -37830,14 +41069,14 @@
   "skill": 171
  },
  "5500": {
-  "confirmations": 37,
+  "confirmations": 39,
   "loc": {
    "m": 1453,
    "x": 55.4,
    "y": 85.4
   },
   "name": "Tel'Athir",
-  "reports": 85,
+  "reports": 89,
   "seenAt": 1796048825,
   "services": {
    "Apprentice Alchemist|": [
@@ -37925,14 +41164,14 @@
   "skill": 171
  },
  "5511": {
-  "confirmations": 5,
+  "confirmations": 7,
   "loc": {
    "m": 1453,
    "x": 63.6,
    "y": 36.9
   },
   "name": "Therum Deepforge",
-  "reports": 34,
+  "reports": 38,
   "seenAt": 1796166743,
   "services": {
    "Apprentice Blacksmith|": [
@@ -38443,14 +41682,14 @@
   "skill": 164
  },
  "5513": {
-  "confirmations": 25,
+  "confirmations": 27,
   "loc": {
    "m": 1453,
    "x": 59.1,
    "y": 37.8
   },
   "name": "Gelman Stonehand",
-  "reports": 73,
+  "reports": 77,
   "seenAt": 1796101783,
   "services": {
    "Apprentice Mining|": [
@@ -38601,14 +41840,14 @@
   "skill": 186
  },
  "5564": {
-  "confirmations": 24,
+  "confirmations": 26,
   "loc": {
    "m": 1453,
    "x": 71.6,
    "y": 62.9
   },
   "name": "Simon Tanner",
-  "reports": 54,
+  "reports": 58,
   "seenAt": 1796184897,
   "services": {
    "Apprentice Leatherworking|": [
@@ -39053,7 +42292,7 @@
    "y": 84.4
   },
   "name": "Tannysa",
-  "reports": 48,
+  "reports": 50,
   "seenAt": 1794716588,
   "services": {
    "Apprentice Herbalism|": [
@@ -39105,15 +42344,15 @@
   "skill": 182
  },
  "5567": {
-  "confirmations": 20,
+  "confirmations": 22,
   "loc": {
    "m": 1453,
    "x": 52.3,
    "y": 83.4
   },
   "name": "Sellandus",
-  "reports": 41,
-  "seenAt": 1796355875,
+  "reports": 45,
+  "seenAt": 1796633610,
   "services": {
    "Apprentice Tailoring|": [
     "Apprentice Tailoring",
@@ -39578,14 +42817,14 @@
   "skill": 197
  },
  "5695": {
-  "confirmations": 42,
+  "confirmations": 44,
   "loc": {
    "m": 1420,
    "x": 61.7,
    "y": 51.6
   },
   "name": "Vance Undergloom",
-  "reports": 94,
+  "reports": 98,
   "seenAt": 1795984849,
   "services": {
    "Apprentice Enchanting|": [
@@ -39682,15 +42921,15 @@
   "skill": 333
  },
  "5759": {
-  "confirmations": 42,
+  "confirmations": 44,
   "loc": {
    "m": 1420,
    "x": 61.8,
    "y": 52.8
   },
   "name": "Nurse Neela",
-  "reports": 94,
-  "seenAt": 1796417851,
+  "reports": 98,
+  "seenAt": 1796553546,
   "services": {
    "Anti-Venom|": [
     "Anti-Venom",
@@ -39813,14 +43052,14 @@
   "skill": 129
  },
  "5784": {
-  "confirmations": 22,
+  "confirmations": 24,
   "loc": {
    "m": 1414,
    "x": 51.9,
    "y": 55.5
   },
   "name": "Waldor",
-  "reports": 55,
+  "reports": 59,
   "seenAt": 1796344285,
   "services": {
    "Apprentice Leatherworking|": [
@@ -39986,7 +43225,7 @@
    "y": 45.0
   },
   "name": "Kamari",
-  "reports": 54,
+  "reports": 56,
   "seenAt": 1794702033,
   "services": {
    "Apprentice Leatherworking|": [
@@ -40155,14 +43394,14 @@
   "skill": 165
  },
  "5938": {
-  "confirmations": 12,
+  "confirmations": 14,
   "loc": {
    "m": 1412,
    "x": 44.2,
    "y": 63.8
   },
   "name": "Uthan Stillwater",
-  "reports": 28,
+  "reports": 32,
   "seenAt": 1796021803,
   "services": {
    "Apprentice Fishing|": [
@@ -40202,7 +43441,7 @@
    "y": 63.9
   },
   "name": "Vira Younghoof",
-  "reports": 50,
+  "reports": 52,
   "seenAt": 1794699551,
   "services": {
    "Anti-Venom|": [
@@ -40326,14 +43565,14 @@
   "skill": 129
  },
  "5941": {
-  "confirmations": 10,
+  "confirmations": 12,
   "loc": {
    "m": 1411,
    "x": 53.2,
    "y": 81.7
   },
   "name": "Lau'Tiki",
-  "reports": 29,
+  "reports": 33,
   "seenAt": 1795803914,
   "services": {
    "Apprentice Fishing|": [
@@ -40367,14 +43606,14 @@
   "skill": 356
  },
  "5943": {
-  "confirmations": 28,
+  "confirmations": 30,
   "loc": {
    "m": 1411,
    "x": 54.2,
    "y": 42.0
   },
   "name": "Rawrk",
-  "reports": 58,
+  "reports": 62,
   "seenAt": 1795561041,
   "services": {
    "Anti-Venom|": [
@@ -40513,7 +43752,7 @@
    "y": 56.9
   },
   "name": "Byancie",
-  "reports": 48,
+  "reports": 50,
   "seenAt": 1794722894,
   "services": {
    "Anti-Venom|": [
@@ -40637,14 +43876,14 @@
   "skill": 129
  },
  "6286": {
-  "confirmations": 12,
+  "confirmations": 14,
   "loc": {
    "m": 1438,
    "x": 57.1,
    "y": 61.2
   },
   "name": "Zarrin",
-  "reports": 60,
+  "reports": 64,
   "seenAt": 1795148557,
   "services": {
    "Apprentice Cook|": [
@@ -40741,14 +43980,14 @@
   "skill": 185
  },
  "6287": {
-  "confirmations": 41,
+  "confirmations": 43,
   "loc": {
    "m": 1438,
    "x": 42.0,
    "y": 50.0
   },
   "name": "Radnaal Maneweaver",
-  "reports": 89,
+  "reports": 93,
   "seenAt": 1794862921,
   "services": {
    "Apprentice Skinning|": [
@@ -40800,14 +44039,14 @@
   "skill": 393
  },
  "6288": {
-  "confirmations": 3,
+  "confirmations": 5,
   "loc": {
    "m": 1440,
    "x": 50.1,
    "y": 67.3
   },
   "name": "Jayla",
-  "reports": 25,
+  "reports": 29,
   "seenAt": 1796332736,
   "services": {
    "Apprentice Skinning|": [
@@ -40859,15 +44098,15 @@
   "skill": 393
  },
  "6289": {
-  "confirmations": 26,
+  "confirmations": 28,
   "loc": {
    "m": 1420,
    "x": 65.6,
-   "y": 60.2
+   "y": 60.1
   },
   "name": "Rand Rhobart",
-  "reports": 55,
-  "seenAt": 1796207263,
+  "reports": 59,
+  "seenAt": 1796695852,
   "services": {
    "Apprentice Skinning|": [
     "Apprentice Skinning",
@@ -40881,7 +44120,7 @@
    "Artisan Skinning|": [
     "Artisan Skinning",
     "",
-    "used",
+    "unavailable",
     "0",
     "Skinning 200",
     "50000",
@@ -40924,7 +44163,7 @@
    "y": 61.5
   },
   "name": "Yonn Deepcut",
-  "reports": 50,
+  "reports": 52,
   "seenAt": 1794699615,
   "services": {
    "Apprentice Skinning|": [
@@ -40982,7 +44221,7 @@
    "y": 33.2
   },
   "name": "Balthus Stoneflayer",
-  "reports": 48,
+  "reports": 50,
   "seenAt": 1794718131,
   "services": {
    "Apprentice Skinning|": [
@@ -41040,7 +44279,7 @@
    "y": 22.2
   },
   "name": "Eladriel",
-  "reports": 48,
+  "reports": 50,
   "seenAt": 1794722009,
   "services": {
    "Apprentice Skinning|": [
@@ -41098,7 +44337,7 @@
    "y": 41.0
   },
   "name": "Kurdram Stonehammer",
-  "reports": 48,
+  "reports": 50,
   "seenAt": 1794720022,
   "services": {
    "Apprentice Mining|": [
@@ -41255,7 +44494,7 @@
    "y": 41.0
   },
   "name": "Delfrum Flintbeard",
-  "reports": 48,
+  "reports": 50,
   "seenAt": 1794720020,
   "services": {
    "Apprentice Blacksmith|": [
@@ -41475,7 +44714,7 @@
    "y": 62.2
   },
   "name": "Helene Peltskinner",
-  "reports": 48,
+  "reports": 50,
   "seenAt": 1794715149,
   "services": {
    "Apprentice Skinning|": [
@@ -41527,14 +44766,14 @@
   "skill": 393
  },
  "6387": {
-  "confirmations": 22,
+  "confirmations": 24,
   "loc": {
    "m": 1413,
    "x": 45.0,
    "y": 59.1
   },
   "name": "Dranh",
-  "reports": 72,
+  "reports": 76,
   "seenAt": 1796419543,
   "services": {
    "Apprentice Skinning|": [
@@ -41586,14 +44825,14 @@
   "skill": 393
  },
  "7087": {
-  "confirmations": 31,
+  "confirmations": 33,
   "loc": {
    "m": 1458,
    "x": 70.3,
    "y": 58.7
   },
   "name": "Killian Hagey",
-  "reports": 82,
+  "reports": 86,
   "seenAt": 1795292633,
   "services": {
    "Apprentice Skinning|": [
@@ -41651,7 +44890,7 @@
    "y": 45.0
   },
   "name": "Thuwd",
-  "reports": 54,
+  "reports": 56,
   "seenAt": 1796189991,
   "services": {
    "Apprentice Skinning|": [
@@ -41712,15 +44951,15 @@
   "skill": 393
  },
  "7089": {
-  "confirmations": 46,
+  "confirmations": 48,
   "loc": {
    "m": 1456,
    "x": 44.7,
    "y": 42.7
   },
   "name": "Mooranta",
-  "reports": 99,
-  "seenAt": 1796414177,
+  "reports": 103,
+  "seenAt": 1796751875,
   "services": {
    "Apprentice Skinning|": [
     "Apprentice Skinning",
@@ -41771,15 +45010,15 @@
   "skill": 393
  },
  "7948": {
-  "confirmations": 4,
+  "confirmations": 6,
   "loc": {
    "m": 1444,
    "x": 32.6,
    "y": 43.8
   },
   "name": "Kylanna Windwhisper",
-  "reports": 16,
-  "seenAt": 1796416641,
+  "reports": 20,
+  "seenAt": 1796701620,
   "services": {
    "Apprentice Alchemist|": [
     "Apprentice Alchemist",
@@ -41856,7 +45095,7 @@
    "Draught of Greater Water Breathing|": [
     "Draught of Greater Water Breathing",
     "",
-    "available",
+    "used",
     "0",
     "Alchemy 215",
     "10000",
@@ -42009,7 +45248,7 @@
    "Lesser Invisibility Potion|": [
     "Lesser Invisibility Potion",
     "",
-    "available",
+    "used",
     "0",
     "Alchemy 165",
     "5000",
@@ -42090,7 +45329,7 @@
    "Oil of Immolation|": [
     "Oil of Immolation",
     "",
-    "available",
+    "used",
     "0",
     "Alchemy 205",
     "8000",
@@ -42136,14 +45375,14 @@
   "skill": 171
  },
  "8128": {
-  "confirmations": 4,
+  "confirmations": 6,
   "loc": {
    "m": 1446,
    "x": 51.1,
    "y": 28.0
   },
   "name": "Pikkle",
-  "reports": 11,
+  "reports": 15,
   "seenAt": 1796251223,
   "services": {
    "Apprentice Mining|": [
@@ -42399,7 +45638,7 @@
    "y": 43.0
   },
   "name": "Kulleg Stonehorn",
-  "reports": 3,
+  "reports": 5,
   "seenAt": 1796418237,
   "services": {
    "Apprentice Skinning|": [
@@ -42451,15 +45690,15 @@
   "skill": 393
  },
  "8306": {
-  "confirmations": 10,
+  "confirmations": 12,
   "loc": {
    "m": 1413,
    "x": 55.3,
    "y": 31.8
   },
   "name": "Duhng",
-  "reports": 30,
-  "seenAt": 1796176913,
+  "reports": 34,
+  "seenAt": 1796757128,
   "services": {
    "Apprentice Cook|": [
     "Apprentice Cook",
@@ -42500,7 +45739,7 @@
    "Crab Cake|": [
     "Crab Cake",
     "",
-    "used",
+    "unavailable",
     "0",
     "Cooking 75",
     "200",
@@ -42509,7 +45748,7 @@
    "Dry Pork Ribs|": [
     "Dry Pork Ribs",
     "",
-    "used",
+    "unavailable",
     "0",
     "Cooking 80",
     "150",
@@ -42527,7 +45766,7 @@
    "Journeyman Cook|": [
     "Journeyman Cook",
     "",
-    "used",
+    "available",
     "0",
     "Cooking 50",
     "500",
@@ -42554,15 +45793,577 @@
   },
   "skill": 185
  },
+ "8736": {
+  "loc": {
+   "m": 1446,
+   "x": 52.3,
+   "y": 27.8
+  },
+  "name": "Buzzek Bracketswing",
+  "reports": 2,
+  "seenAt": 1796707641,
+  "services": {
+   "Advanced Target Dummy|": [
+    "Advanced Target Dummy",
+    "",
+    "used",
+    "0",
+    "Engineering 185",
+    "1200",
+    ""
+   ],
+   "Apprentice Engineer|": [
+    "Apprentice Engineer",
+    "",
+    "used",
+    "1",
+    "0",
+    "10",
+    "prof"
+   ],
+   "Aquadynamic Fish Attractor|": [
+    "Aquadynamic Fish Attractor",
+    "",
+    "used",
+    "0",
+    "Engineering 150",
+    "500",
+    ""
+   ],
+   "Arclight Spanner|": [
+    "Arclight Spanner",
+    "",
+    "used",
+    "0",
+    "Engineering 50",
+    "150",
+    ""
+   ],
+   "Artisan Engineer|": [
+    "Artisan Engineer",
+    "",
+    "used",
+    "35",
+    "Engineering 200",
+    "50000",
+    ""
+   ],
+   "Big Bronze Bomb|": [
+    "Big Bronze Bomb",
+    "",
+    "used",
+    "0",
+    "Engineering 140",
+    "600",
+    ""
+   ],
+   "Big Iron Bomb|": [
+    "Big Iron Bomb",
+    "",
+    "used",
+    "0",
+    "Engineering 190",
+    "1400",
+    ""
+   ],
+   "Bronze Framework|": [
+    "Bronze Framework",
+    "",
+    "used",
+    "0",
+    "Engineering 145",
+    "600",
+    ""
+   ],
+   "Bronze Tube|": [
+    "Bronze Tube",
+    "",
+    "used",
+    "0",
+    "Engineering 105",
+    "450",
+    ""
+   ],
+   "Coarse Blasting Powder|": [
+    "Coarse Blasting Powder",
+    "",
+    "used",
+    "0",
+    "Engineering 75",
+    "250",
+    ""
+   ],
+   "Coarse Dynamite|": [
+    "Coarse Dynamite",
+    "",
+    "used",
+    "0",
+    "Engineering 75",
+    "250",
+    ""
+   ],
+   "Compact Harvest Reaper Kit|": [
+    "Compact Harvest Reaper Kit",
+    "",
+    "used",
+    "0",
+    "Engineering 175",
+    "1000",
+    ""
+   ],
+   "Copper Modulator|": [
+    "Copper Modulator",
+    "",
+    "used",
+    "0",
+    "Engineering 65",
+    "225",
+    ""
+   ],
+   "Copper Tube|": [
+    "Copper Tube",
+    "",
+    "used",
+    "0",
+    "Engineering 50",
+    "150",
+    ""
+   ],
+   "Crafted Heavy Shot|": [
+    "Crafted Heavy Shot",
+    "",
+    "used",
+    "0",
+    "Engineering 75",
+    "250",
+    ""
+   ],
+   "Crafted Solid Shot|": [
+    "Crafted Solid Shot",
+    "",
+    "used",
+    "0",
+    "Engineering 125",
+    "300",
+    ""
+   ],
+   "Crude Scope|": [
+    "Crude Scope",
+    "",
+    "used",
+    "0",
+    "Engineering 60",
+    "200",
+    ""
+   ],
+   "Deadly Blunderbuss|": [
+    "Deadly Blunderbuss",
+    "",
+    "used",
+    "0",
+    "Engineering 105",
+    "420",
+    ""
+   ],
+   "Dense Blasting Powder|": [
+    "Dense Blasting Powder",
+    "",
+    "available",
+    "0",
+    "Engineering 250",
+    "4000",
+    ""
+   ],
+   "Dense Dynamite|": [
+    "Dense Dynamite",
+    "",
+    "available",
+    "0",
+    "Engineering 250",
+    "5000",
+    ""
+   ],
+   "Expert Engineer|": [
+    "Expert Engineer",
+    "",
+    "used",
+    "20",
+    "Engineering 125",
+    "5000",
+    ""
+   ],
+   "Explosive Sheep|": [
+    "Explosive Sheep",
+    "",
+    "used",
+    "0",
+    "Engineering 150",
+    "750",
+    ""
+   ],
+   "Fire Goggles|": [
+    "Fire Goggles",
+    "",
+    "used",
+    "0",
+    "Engineering 205",
+    "1600",
+    ""
+   ],
+   "Flying Tiger Goggles|": [
+    "Flying Tiger Goggles",
+    "",
+    "used",
+    "0",
+    "Engineering 100",
+    "400",
+    ""
+   ],
+   "Gold Power Core|": [
+    "Gold Power Core",
+    "",
+    "used",
+    "0",
+    "Engineering 150",
+    "1000",
+    ""
+   ],
+   "Green Lens|": [
+    "Green Lens",
+    "",
+    "available",
+    "0",
+    "Engineering 245",
+    "2800",
+    ""
+   ],
+   "Green Tinted Goggles|": [
+    "Green Tinted Goggles",
+    "",
+    "used",
+    "0",
+    "Engineering 150",
+    "750",
+    ""
+   ],
+   "Gyrochronatom|": [
+    "Gyrochronatom",
+    "",
+    "used",
+    "0",
+    "Engineering 170",
+    "900",
+    ""
+   ],
+   "Gyromatic Micro-Adjustor|": [
+    "Gyromatic Micro-Adjustor",
+    "",
+    "used",
+    "0",
+    "Engineering 175",
+    "1000",
+    ""
+   ],
+   "Handful of Copper Bolts|": [
+    "Handful of Copper Bolts",
+    "",
+    "used",
+    "0",
+    "Engineering 30",
+    "115",
+    ""
+   ],
+   "Heavy Blasting Powder|": [
+    "Heavy Blasting Powder",
+    "",
+    "used",
+    "0",
+    "Engineering 125",
+    "500",
+    ""
+   ],
+   "Heavy Dynamite|": [
+    "Heavy Dynamite",
+    "",
+    "used",
+    "0",
+    "Engineering 125",
+    "500",
+    ""
+   ],
+   "Hi-Explosive Bomb|": [
+    "Hi-Explosive Bomb",
+    "",
+    "used",
+    "0",
+    "Engineering 235",
+    "2400",
+    ""
+   ],
+   "Hi-Impact Mithril Slugs|": [
+    "Hi-Impact Mithril Slugs",
+    "",
+    "used",
+    "0",
+    "Engineering 210",
+    "1700",
+    ""
+   ],
+   "Iron Grenade|": [
+    "Iron Grenade",
+    "",
+    "used",
+    "0",
+    "Engineering 175",
+    "1000",
+    ""
+   ],
+   "Iron Strut|": [
+    "Iron Strut",
+    "",
+    "used",
+    "0",
+    "Engineering 160",
+    "800",
+    ""
+   ],
+   "Journeyman Engineer|": [
+    "Journeyman Engineer",
+    "",
+    "used",
+    "10",
+    "Engineering 50",
+    "500",
+    ""
+   ],
+   "Large Copper Bomb|": [
+    "Large Copper Bomb",
+    "",
+    "used",
+    "0",
+    "Engineering 105",
+    "450",
+    ""
+   ],
+   "Mechanical Repair Kit|": [
+    "Mechanical Repair Kit",
+    "",
+    "used",
+    "0",
+    "Engineering 200",
+    "1500",
+    ""
+   ],
+   "Mithril Blunderbuss|": [
+    "Mithril Blunderbuss",
+    "",
+    "used",
+    "0",
+    "Engineering 205",
+    "1600",
+    ""
+   ],
+   "Mithril Casing|": [
+    "Mithril Casing",
+    "",
+    "used",
+    "0",
+    "Engineering 215",
+    "1800",
+    ""
+   ],
+   "Mithril Frag Bomb|": [
+    "Mithril Frag Bomb",
+    "",
+    "used",
+    "0",
+    "Engineering 215",
+    "1800",
+    ""
+   ],
+   "Mithril Gyro-Shot|": [
+    "Mithril Gyro-Shot",
+    "",
+    "available",
+    "0",
+    "Engineering 245",
+    "2800",
+    ""
+   ],
+   "Mithril Tube|": [
+    "Mithril Tube",
+    "",
+    "used",
+    "0",
+    "Engineering 195",
+    "1300",
+    ""
+   ],
+   "Ornate Spyglass|": [
+    "Ornate Spyglass",
+    "",
+    "used",
+    "0",
+    "Engineering 135",
+    "400",
+    ""
+   ],
+   "Practice Lock|": [
+    "Practice Lock",
+    "",
+    "used",
+    "0",
+    "Engineering 100",
+    "300",
+    ""
+   ],
+   "Reagent Bot|Tier 1": [
+    "Reagent Bot",
+    "Tier 1",
+    "used",
+    "0",
+    "Engineering 20",
+    "100",
+    ""
+   ],
+   "Rose Colored Goggles|": [
+    "Rose Colored Goggles",
+    "",
+    "used",
+    "0",
+    "Engineering 230",
+    "2200",
+    ""
+   ],
+   "Rough Boomstick|": [
+    "Rough Boomstick",
+    "",
+    "used",
+    "0",
+    "Engineering 50",
+    "150",
+    ""
+   ],
+   "Rough Copper Bomb|": [
+    "Rough Copper Bomb",
+    "",
+    "used",
+    "0",
+    "Engineering 30",
+    "130",
+    ""
+   ],
+   "Salt Shaker|": [
+    "Salt Shaker",
+    "",
+    "available",
+    "0",
+    "Engineering 250",
+    "4000",
+    ""
+   ],
+   "Sandpaper|": [
+    "Sandpaper",
+    "",
+    "used",
+    "0",
+    "Engineering 120",
+    "500",
+    ""
+   ],
+   "Silver Contact|": [
+    "Silver Contact",
+    "",
+    "used",
+    "0",
+    "Engineering 90",
+    "300",
+    ""
+   ],
+   "Silver-plated Shotgun|": [
+    "Silver-plated Shotgun",
+    "",
+    "used",
+    "0",
+    "Engineering 130",
+    "550",
+    ""
+   ],
+   "Small Bronze Bomb|": [
+    "Small Bronze Bomb",
+    "",
+    "used",
+    "0",
+    "Engineering 120",
+    "500",
+    ""
+   ],
+   "Solid Blasting Powder|": [
+    "Solid Blasting Powder",
+    "",
+    "used",
+    "0",
+    "Engineering 175",
+    "1000",
+    ""
+   ],
+   "Solid Dynamite|": [
+    "Solid Dynamite",
+    "",
+    "used",
+    "0",
+    "Engineering 175",
+    "1000",
+    ""
+   ],
+   "Standard Scope|": [
+    "Standard Scope",
+    "",
+    "used",
+    "0",
+    "Engineering 110",
+    "475",
+    ""
+   ],
+   "Target Dummy|": [
+    "Target Dummy",
+    "",
+    "used",
+    "0",
+    "Engineering 85",
+    "300",
+    ""
+   ],
+   "Unstable Trigger|": [
+    "Unstable Trigger",
+    "",
+    "used",
+    "0",
+    "Engineering 200",
+    "1500",
+    ""
+   ],
+   "Whirring Bronze Gizmo|": [
+    "Whirring Bronze Gizmo",
+    "",
+    "used",
+    "0",
+    "Engineering 125",
+    "500",
+    ""
+   ]
+  },
+  "skill": 202
+ },
  "908": {
-  "confirmations": 28,
+  "confirmations": 30,
   "loc": {
    "m": 1434,
    "x": 27.7,
    "y": 77.8
   },
   "name": "Flora Silverwind",
-  "reports": 65,
+  "reports": 69,
   "seenAt": 1796451437,
   "services": {
    "Apprentice Herbalism|": [
@@ -42623,14 +46424,14 @@
   "skill": 182
  },
  "957": {
-  "confirmations": 28,
+  "confirmations": 30,
   "loc": {
    "m": 1453,
    "x": 64.1,
    "y": 37.3
   },
   "name": "Dane Lindgren",
-  "reports": 76,
+  "reports": 80,
   "seenAt": 1796077732,
   "services": {
    "Apprentice Blacksmith|": [

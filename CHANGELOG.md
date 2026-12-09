@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.18.1
+
+### Fixed
+- **Learned recipes hidden in non-English game clients** (reported for Alchemy in Korean): Tradebook told Season of Discovery extras apart from a profession's own recipes by the English profession name, so learned recipes could be marked as extras and left out of the "Learned" list. It now uses the game's category IDs, which are the same in every language, and repairs the wrong marks when you log in.
+
+### Data
+- Community data from players' visits: 887 vendors, 239 trainers, 1222 disenchants, factions of 635 NPCs.
+
 ## v1.18.0
 
 ### Added
