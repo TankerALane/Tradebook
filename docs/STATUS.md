@@ -37,6 +37,12 @@ Plan: `docs/PLAN.md`. Newest at the top.
   All only with prices on. Site: `data/item-links.js` + `i/index.html` forwarding to the item or recipe page (keeps
   `?h=`), `_redirects` rewrite `/i/:id /i/ 200`. No footer line (window already busy). Tested in game 2026-12-09: every
   link works, Alt+right-click shows the box without using the item. `/i/` published live (v1.18.3). **Item 7 done.**
+- Item 8 built (decided 2026-12-09: Booty Bay only until Gadgetzan/Everlook are confirmed Blackwater in game; placement
+  left to me): `Auction.BLACKWATER_SPOTS` (O'reely 15681, map 1434 26.6/76.4), nearest by world position, route
+  hint across continents (Kalimdor: boat from Ratchet), `/tb blackwater` (`/tb bw`) prints and sets a waypoint
+  (TomTom or the game's own). Recipe cost section: "Materials X cheaper at Blackwater" when the saving is at least
+  50s and 10% of the materials compared; click = directions. Tested in game 2026-12-09 (line, click and
+  `/tb blackwater` all work; tooltips left as they are). **Item 8 done.**
 - Second-player checks (`/tbdev nettest`, dev addon; second account on another PC): same faction, whispers and
   the channel work both ways. Sender names arrive as "Name Surname" (space) and whispering that string works.
   Horde and Alliance can't hear each other: the channel is split by faction, whispers fail.

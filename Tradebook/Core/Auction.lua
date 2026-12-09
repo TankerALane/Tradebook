@@ -42,6 +42,18 @@ Auction.NPCS = {
     [15681] = "Blackwater", -- Booty Bay
 }
 Auction.BLACKWATER_ZONES = { ["Booty Bay"] = true, ["Gadgetzan"] = true, ["Everlook"] = true } -- enUS only
+-- Blackwater auctioneers for directions (item 8), confirmed in game only (docs/research/ah_ingame.md):
+-- map = UiMapID, x/y = 0-100 map coordinates, continent = 0 Eastern Kingdoms, 1 Kalimdor. Gadgetzan
+-- and Everlook join once a visit shows they're Blackwater.
+Auction.BLACKWATER_SPOTS = {
+    { npc = 15681, name = "Auctioneer O'reely", town = "Booty Bay", zone = "Stranglethorn Vale", map = 1434,
+        x = 26.6, y = 76.4, continent = 0 },
+}
+-- How to get there from another continent: ["<from continent>>town"] = locale key.
+Auction.ROUTES = { ["1>Booty Bay"] = "BW_ROUTE_RATCHET" }
+-- A recipe's materials show "cheaper at Blackwater" when they'd cost this much less there.
+Auction.BW_SAVE_MIN = 5000      -- copper (50s)
+Auction.BW_SAVE_SHARE = 0.10    -- and this share of the materials' cost
 Auction.DEPOSIT_ITEM = 2589 -- Linen Cloth
 Auction.DEPOSIT_QTY = 20
 Auction.HISTORY_DAYS = 7
@@ -475,6 +487,86 @@ function Auction.Pick(own, shared)
     end
     if shared and shared.min then return shared, true end
     return own, false
+end
+
+-- PURE. The Blackwater auctioneer to go to: the nearest on your continent, else the first one with
+-- a route from yours, else the first. pos: { continent, x, y } (world position) or nil; worldOf(spot):
+-- its continent, x, y (or nil). Returns spot, distance in yards (same continent) or nil, route key.
+function Auction.NearestBlackwater(spots, pos, worldOf)
+    local best, bestD
+    if pos then
+        for _, s in ipairs(spots) do
+            local c, x, y = worldOf(s)
+            if c == pos.continent and x then
+                local d = math.sqrt((x - pos.x) ^ 2 + (y - pos.y) ^ 2)
+                if not bestD or d < bestD then best, bestD = s, d end
+            end
+        end
+        if best then return best, bestD, nil end
+        for _, s in ipairs(spots) do
+            local route = Auction.ROUTES[tostring(pos.continent) .. ">" .. s.town]
+            if route then return s, nil, route end
+        end
+    end
+    return spots[1], nil, nil
+end
+
+-- PURE. How much less a recipe's materials ({ { itemID, need } }) would cost at Blackwater:
+-- mine(itemID), theirs(itemID): lowest unit prices (nil = none). Only materials priced at both.
+-- Returns the saving and the cost (at your house) of the materials compared.
+function Auction.BlackwaterSaving(materials, mine, theirs)
+    local save, cost = 0, 0
+    for _, m in ipairs(materials) do
+        local a, b = mine(m.itemID), theirs(m.itemID)
+        if a and b then
+            cost = cost + a * m.need
+            if b < a then save = save + (a - b) * m.need end
+        end
+    end
+    return math.floor(save + 0.5), math.floor(cost + 0.5)
+end
+
+local function playerWorld()
+    local map = Compat.Call("C_Map.GetBestMapForUnit", "player")
+    if not map or Compat.IsSecret(map) then return nil end
+    local pos = Compat.Call("C_Map.GetPlayerMapPosition", map, "player")
+    if not pos then return nil end
+    local continent, world = Compat.Call("C_Map.GetWorldPosFromMapPos", map, pos)
+    if not continent or not world then return nil end
+    local x, y = world:GetXY()
+    return { continent = continent, x = x, y = y }
+end
+
+local function spotWorld(s)
+    if not CreateVector2D then return s.continent end
+    local continent, world = Compat.Call("C_Map.GetWorldPosFromMapPos", s.map, CreateVector2D(s.x / 100, s.y / 100))
+    if not continent or not world then return s.continent end
+    local x, y = world:GetXY()
+    return continent, x, y
+end
+
+-- /tb blackwater: the nearest Blackwater auctioneer, how to get there, and a waypoint.
+function Auction.Directions()
+    local spot, yards, route = Auction.NearestBlackwater(Auction.BLACKWATER_SPOTS, playerWorld(), spotWorld)
+    if not spot then return end
+    local where = (L.BW_WHERE):format(spot.name, spot.town, spot.zone)
+    if yards then where = where .. " " .. (L.BW_YARDS):format(yards) end
+    ns.Print(where)
+    if route and L[route] then ns.Print(L[route]) end
+    if ns.Waypoints and ns.Waypoints.SetOnMap then ns.Waypoints.SetOnMap(spot.map, spot.x, spot.y, spot.name) end
+end
+
+-- A recipe's materials, cheaper at Blackwater than at your house? Returns the saving (copper) when
+-- it's worth the trip (BW_SAVE_MIN and BW_SAVE_SHARE), else nil. Not while you're at Blackwater.
+function Auction.RecipeBlackwaterSaving(materials)
+    if not enabled() then return nil end
+    local mine = Auction.CurrentKey()
+    local bw = Auction.HouseKey(ns.char and ns.char.playType, "Blackwater")
+    if not mine or not bw or mine == bw then return nil end
+    local function price(key) return function(id) local e = Auction.Best(id, key) return e and e.min end end
+    local save, cost = Auction.BlackwaterSaving(materials, price(mine), price(bw))
+    if save >= Auction.BW_SAVE_MIN and save >= cost * Auction.BW_SAVE_SHARE then return save end
+    return nil
 end
 
 function Auction.Best(itemID, key)

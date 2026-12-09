@@ -24,6 +24,7 @@ L.HELP_LINES = {
     "/tb vendors - find any item a vendor sells",
     "/tb web [item link or name] - a link to it on the Tradebook website (tradebook.cc)",
     "/tb link <item link or ID> - its price history address on tradebook.cc (with /tb prices on)",
+    "/tb blackwater - the way to the nearest Blackwater auction house, with a waypoint",
     "/tb de - what your disenchants gave, by item level band",
     "/tb share - share your vendor and trainer scans with everyone",
     "/tb net - in-game sharing: what was sent and heard (/tb net test: queue 20 test messages)",
@@ -479,6 +480,13 @@ L.WEB_HELP = "Copy this address (Ctrl+C) and open it in your browser:"
 L.WEB_RIGHT_CLICK = "Right-click: link to the Tradebook website"
 L.LOOKUP_HINT = "Alt+click: find vendors (Tradebook)"
 L.LOOKUP_HINT_WEB = "Alt+right-click: price history link (Tradebook)"
+L.BW_WHERE = "Nearest Blackwater auction house: %s in %s (%s)."
+L.BW_YARDS = "About %.0f yards away."
+L.BW_ROUTE_RATCHET = "From Kalimdor: take the boat from Ratchet to Booty Bay."
+L.BW_CHEAPER = "Materials %s cheaper at Blackwater"
+L.BW_CHEAPER_TITLE = "Cheaper at the Blackwater auction house"
+L.BW_CHEAPER_TIP = "These materials cost less at Blackwater (Booty Bay) than at your auction house. Click: the way"
+    .. " there and a waypoint (/tb blackwater)."
 L.PRICE_HISTORY = "Price history on tradebook.cc"
 L.PRICE_HISTORY_TIP = "A link to copy into your browser: this item's prices at your auction house over time."
 L.LINK_USAGE = "Usage: /tb link <item link or item ID> (the item's price history address on tradebook.cc)."

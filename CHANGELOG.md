@@ -9,6 +9,7 @@ Tradebook 2.0 work in progress (released together as v2.0.0 once tested; off unt
 - **Prices shared between players.** After a finished scan, Tradebook shares what changed with other Tradebook users of your faction (profession items first), and keeps the latest prices it hears from them, marked "shared". Your own scan wins unless a shared one is more than an hour newer; odd prices wait until a second player agrees. When you log in, players with newer prices whisper them to you, each sending a share, so you're caught up within seconds (`/tb prices catchup` asks again).
 - Profit and disenchant value take off the cut of the auction house you'd sell at: 15% at Blackwater, 5% at your faction's.
 - **Price history links.** "Price history on tradebook.cc" in a recipe's cost section, Alt+right-click on an item in your bags or a chat link, right-click on an item in the Vendors tab, and `/tb link <item>`: a link for your browser to the item's prices at your auction house.
+- **Directions to the Blackwater auction house.** `/tb blackwater` gives the way to the nearest Blackwater auctioneer (the boat from Ratchet when you're in Kalimdor) and sets a waypoint. A recipe whose materials are clearly cheaper at Blackwater says so in its cost section ("Materials 2g 10s cheaper at Blackwater"); click it for the directions.
 
 ## v1.18.3
 

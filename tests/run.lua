@@ -1786,6 +1786,30 @@ test("price sharing: taking prices in", function()
     eq(PS.Loses(NOW, "aaaa", NOW - 5, "0000"), false)
 end)
 
+test("auction: nearest Blackwater auctioneer and materials saving", function()
+    local A = loadAddon().Auction
+    local spots = { { town = "Booty Bay", continent = 0, wx = 100, wy = 100 },
+        { town = "Gadgetzan", continent = 1, wx = 500, wy = 500 }, { town = "Everlook", continent = 1, wx = 0, wy = 0 } }
+    local function worldOf(s) return s.continent, s.wx, s.wy end
+    local s, yards, route = A.NearestBlackwater(spots, { continent = 1, x = 450, y = 450 }, worldOf)
+    eq(s.town, "Gadgetzan")
+    eq(math.floor(yards + 0.5), 71)
+    eq(route, nil)
+    -- Only Booty Bay known: from Kalimdor, the boat from Ratchet.
+    s, yards, route = A.NearestBlackwater({ spots[1] }, { continent = 1, x = 0, y = 0 }, worldOf)
+    eq(s.town, "Booty Bay")
+    eq(yards, nil)
+    eq(route, "BW_ROUTE_RATCHET")
+    eq(A.NearestBlackwater({ spots[1] }, nil, worldOf).town, "Booty Bay") -- position unknown
+    -- Saving: only materials priced at both houses count.
+    local mine = { [1] = 100, [2] = 50, [3] = 10 }
+    local theirs = { [1] = 60, [2] = 70 }
+    local save, cost = A.BlackwaterSaving({ { itemID = 1, need = 10 }, { itemID = 2, need = 2 }, { itemID = 3, need = 5 } },
+        function(id) return mine[id] end, function(id) return theirs[id] end)
+    eq(save, 400) -- (100 - 60) x 10; item 2 is dearer there; item 3 has no Blackwater price
+    eq(cost, 1100)
+end)
+
 test("recipes: extras by top category in any language", function()
     local addon = loadAddon()
     local R, P = addon.Recipes, addon.Professions
