@@ -35,9 +35,19 @@ Plan: `docs/PLAN.md`. Newest at the top.
   (ids listed in the last 30 days, 7,841), site 9,787 files / 67 MB; preview checked.
 - **v2.0.0 released** (tag on 39eed51): CurseForge + GitHub release uploaded, tradebook.cc live (map, prices,
   every auction house item), checked after the tag. 24-hour TrueNAS report done (server/DEPLOY.md 9b).
-- Before the tag: CHANGELOG heading set. Tagging publishes CurseForge + GitHub release (release.yml)
-  and the live site (site.yml). After: paste the CurseForge description, r/wowforever post with AI_USE.md. Still to do: the 24-hour TrueNAS report; merge D1
-  submission #1 at the next "import npc data".
+- After the tag: CurseForge description pasted. Still to do: r/wowforever post with AI_USE.md.
+- Website fixes after the release, each published live and checked:
+  - Browsers kept old CSS, JS and data for 4 hours (Cloudflare Browser Cache TTL), so the live site looked
+    broken and search missed new items. Static files and data now carry `?v=` stamps (content hash; build
+    id for data and JSON fetches), 285730a.
+  - That stamp leaked into search result links, which then opened the home page (529ecf6).
+  - **New home page** (0ee428e): search first, with results as you type (the search index loads on first
+    use), example searches, data counts; tiles for map, recipes, Blackwater, character lookup and
+    contributing; the addon pitch with an auction prices card; growth chart and how the data stays fresh.
+    The long what's-new section is gone; the hero links the changelog.
+  - Changelog page (27ca1d3): paragraphs, bold sub-headings, nested bullets and links now show; the oldest
+    release was missing and is back (44 releases).
+- Stale game-data PR #1 (1.60.1.70959) closed.
 
 ## 2026-12-08
 - **Phase 2 started.** Decisions: Scan button + optional auto-scan (off by default); Blackwater told by the
