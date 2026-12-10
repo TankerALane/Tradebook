@@ -60,7 +60,7 @@
   if (box) {
     var list = document.getElementById("search-results");
     var count = document.getElementById("search-count");
-    var root = (document.querySelector("link[rel=stylesheet]").getAttribute("href") || "").replace("static/site.css", "");
+    var root = (document.querySelector("link[rel=stylesheet]").getAttribute("href") || "").split("static/")[0];
     var LIMIT = 100;
     var esc = function (s) {
       return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
