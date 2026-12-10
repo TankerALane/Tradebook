@@ -21,7 +21,17 @@ Plan: `docs/PLAN.md`. Newest at the top.
   houses x 7 days (unmeasured: a real week, login time); "heard" is 2.9 MB (1.x data, may need trimming
   later); no secrets in git; CHANGELOG, CurseForge description, README, docs/AI_USE.md, Auctionator-only
   texts updated.
-- Next: checkpoint J (packaged zip), then the v2.0.0 tag. Still to do: the 24-hour TrueNAS report; merge D1
+- **Checkpoint J passed** (release.yml dry run, run 48624729747, commit 6bab4c0): one Tradebook/ folder, 96
+  files, 572 KB zipped; all 82 TOC entries present and every addon .lua listed in the TOC; new data files in
+  (VendorStacks, Cooldowns, CommunityAuctioneers with 6 auctioneers) plus Auction, PriceShare, Share, Web;
+  prices default on; only the 4 allowed libraries; no server/site/data/dev/docs/tests, no private words, no
+  @project-version@ left. NPC data the same as v1.18.3 (887 vendors, 239 trainers). The dry-run version
+  reads v1.18.0-29 because v1.18.1-3 were tagged on a patch branch; a v2.0.0 tag fixes it.
+- NPC data imported (SavedVariables 11:21): 892 vendors (+5), 242 trainers (+3), 36 disenchant bands (1,292
+  disenchants), 696 NPC factions (+61), 6 auctioneers; website submission #1 merged (all its NPCs confirmed
+  by the in-game scans). 650 of 650 recipes seen at vendors confirmed; 5 limited-stock recipes were missing
+  from their windows (sold out), left as they are.
+- Next: before the tag, "## Unreleased" becomes "## v2.0.0" in CHANGELOG; then the v2.0.0 tag. Still to do: the 24-hour TrueNAS report; merge D1
   submission #1 at the next "import npc data".
 
 ## 2026-12-08

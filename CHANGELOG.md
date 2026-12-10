@@ -37,6 +37,9 @@ Tradebook now knows what things cost at the auction house: it reads the prices i
 **Settings**
 - **A Prices page** in Settings > AddOns > Tradebook: auction prices on or off, price tooltips, the other houses, scanning when the auction house opens (and how often), sharing your scans, using other players' prices, and the Alt+right-click link.
 
+### Data
+- Community data from players' visits: 892 vendors, 242 trainers, 1292 disenchants, factions of 696 NPCs, 6 auction houses.
+
 ## v1.18.3
 
 ### Fixed
