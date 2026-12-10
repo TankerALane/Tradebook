@@ -1611,10 +1611,11 @@ exactly the data of the current release.</p>
 </ul>
 
 <h2>This website</h2>
-<p>No accounts, no forms and no cookies. It is rebuilt with every Tradebook release. Item icons are shown
-unmodified and loaded directly from Blizzard's own icon server, so your browser fetches them from Blizzard;
-everything else (pages, fonts, search) comes from this site. Icons for brand-new WoW Forever items appear
-once Blizzard's server has them; until then they show the game's question mark.</p>
+<p>No accounts, no forms and no cookies (the <a href="$ROOT$privacy/">privacy page</a> has the details). Pages are
+rebuilt with every Tradebook release; live auction prices come from Tradebook's price server, which reads
+Blizzard's auction house API about once an hour. Item icons are shown unmodified from Blizzard's own icon server.
+Icons for brand-new WoW Forever items appear once Blizzard's server has them; until then they show the game's
+question mark.</p>
 
 <h2>Help fill the gaps</h2>
 <p>Install Tradebook and play: every vendor and trainer you open helps. Faction tags fill in as players of
@@ -1632,6 +1633,106 @@ both factions open the same NPCs.</p>
 or open an issue on <a href="https://github.com/TankerALane/Tradebook" rel="noopener">GitHub</a>.</p>
 """
     site.write("about/index.html", "About", body, "How Tradebook's community data is collected and shared.")
+
+
+# The towns with a Blackwater auction house, by uiMapID (where its auctioneers stand), and the
+# ones expected but not yet confirmed in game (the page lists them without coordinates).
+BLACKWATER_TOWNS = {1434: ("Booty Bay", "Eastern Kingdoms, at the southern tip of Stranglethorn Vale. A boat runs to Ratchet."),
+                    1446: ("Gadgetzan", "Kalimdor, in the north of Tanaris.")}
+BLACKWATER_EXPECTED = [("Everlook", 1452, "Kalimdor, in Winterspring.")]
+
+
+def blackwater_auctioneers():
+    """Auctioneers told to be Blackwater in game (Data/CommunityAuctioneers.lua): [(npcID, name, loc)]."""
+    rows = lua_table_rows("CommunityAuctioneers.lua",
+                          r'^\[(\d+)\]=\{name="([^"]+)",side="(\w+)",loc=\{m=(\d+),x=([\d.]+),y=([\d.]+)\}\},')
+    return [(int(i), n, {"m": int(m), "x": float(x), "y": float(y)})
+            for i, n, side, m, x, y in rows if side == "Blackwater"]
+
+
+def blackwater_page(site, names):
+    by_map = {}
+    for npc_id, name, loc in blackwater_auctioneers():
+        by_map.setdefault(loc["m"], []).append((name, loc))
+    cards = []
+    for m in sorted(by_map, key=lambda m: BLACKWATER_TOWNS.get(m, (names.zone(m),))[0]):
+        town, how = BLACKWATER_TOWNS.get(m, (names.zone(m), ""))
+        who = "".join("<li>%s: %s</li>" % (esc(n), where_html(n, loc, names)) for n, loc in sorted(by_map[m]))
+        cards.append('<section class="card"><h2 class="serif">%s</h2><p class="muted">%s</p><ul class="learn">%s</ul></section>'
+                     % (esc(town), esc(how), who))
+    for town, m, how in BLACKWATER_EXPECTED:
+        if m in by_map:
+            continue
+        cards.append('<section class="card"><h2 class="serif">%s</h2><p class="muted">%s</p>'
+                     '<p>Expected, but not yet confirmed in game. It appears here once a Tradebook player has used it.</p></section>'
+                     % (esc(town), esc(how)))
+    body = """
+<h1>Blackwater auction houses</h1>
+<p class="lead">The Blackwater auction house is the neutral one: Alliance and Horde characters of the same ruleset buy
+and sell there together. It's a separate house from your faction's, with its own prices.</p>
+
+<div class="bw-grid">{cards}</div>
+
+<h2>What it costs</h2>
+<table class="facts"><tbody>
+  <tr><th>The cut</th><td><strong>15%</strong> of the sale price, against 5% at the Alliance and Horde houses.</td></tr>
+  <tr><th>Deposit</th><td>About <strong>five times</strong> the faction houses' deposit (measured in game: 65, 260 and 780
+  copper for 20 Linen Cloth, against 13, 52 and 156). You get it back if the item sells, and lose it if it doesn't.</td></tr>
+  <tr><th>Buying</th><td>No extra cost: you pay the listed price.</td></tr>
+</tbody></table>
+
+<h2>When it's worth it</h2>
+<ul>
+  <li><strong>Buying:</strong> whenever it's cheaper than your own house, as long as the trip is worth it to you.</li>
+  <li><strong>Selling:</strong> only when the price there is <strong>about 12% higher</strong> than at your house.
+  After the 15% cut you keep 85% of the price, against 95% at home, so a 10g sale at home (9g 50s kept) needs
+  about 11g 18s at Blackwater to match. The bigger deposit is also lost if it doesn't sell.</li>
+  <li><strong>Trading with the other faction:</strong> it's the only auction house both factions share.</li>
+</ul>
+<p>Item pages on this site do the sums for you: with Blackwater shown, the price box says when it's cheaper to buy
+there, or better to sell there after its cut. In game, <code>/tb blackwater</code> sets a waypoint to a Blackwater
+auction house.</p>
+""".format(cards="".join(cards))
+    site.write("blackwater/index.html", "Blackwater auction houses", body,
+               "Where WoW Forever's neutral Blackwater auction houses are, what they cost (15% cut, bigger deposit) "
+               "and when buying or selling there is worth it.")
+
+
+def privacy_page(site):
+    body = """
+<h1>Privacy</h1>
+<p class="lead">No accounts, no forms and no cookies. This page lists everything this website and Tradebook's price
+server do with your visit.</p>
+
+<h2>Settings in your browser</h2>
+<p>The site remembers a few choices in your browser's local storage: which auction houses you show, the chart's time
+range and the lowest-price checkbox. They never leave your browser; clearing this site's data in your browser
+removes them.</p>
+
+<h2>Live prices</h2>
+<p>Item and recipe pages ask Tradebook's price server (<code>api.tradebook.cc</code>) for prices. A request holds only
+the item number, the auction house and the time range. The server keeps no log of visitors. It runs behind
+Cloudflare, which carries the traffic as it does for every site it serves (see
+<a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare's privacy policy</a>).</p>
+<p>The prices come from Blizzard's auction house API, about once an hour. That data has no seller or buyer names, and
+neither does the server.</p>
+
+<h2>Visitor counts</h2>
+<p>The site uses <a href="https://www.cloudflare.com/web-analytics/" rel="noopener">Cloudflare Web Analytics</a> to
+count page views. It sets no cookies, doesn't fingerprint your browser and doesn't follow you to other sites.</p>
+
+<h2>Item icons</h2>
+<p>Item icons load straight from Blizzard's own icon server, so your browser fetches them from Blizzard.
+Everything else (pages, fonts, search, charts) comes from this site.</p>
+
+<h2>The addon</h2>
+<p>What Tradebook shares in game, and what it never shares, is on the <a href="$ROOT$about/">About page</a>.</p>
+
+<h2>Contact</h2>
+<p><a href="mailto:support@decoupledlane.com">support@decoupledlane.com</a></p>
+"""
+    site.write("privacy/index.html", "Privacy", body, "What tradebook.cc and Tradebook's price server do with your visit: "
+               "no accounts, no cookies, cookieless visitor counts.")
 
 
 def private_words():
@@ -1696,6 +1797,8 @@ def main():
 <a class="button ghost" href="$ROOT$">Home</a></p>
 """, root="/", listed=False)
     about_page(site)
+    privacy_page(site)
+    blackwater_page(site, names)
     changelog_page(site)
     search_page(site)
     vendors_index(site, vendors, names, factions)
