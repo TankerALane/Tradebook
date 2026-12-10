@@ -53,48 +53,111 @@
     if (storeKey) apply();
   });
 
-  // Search page: words typed (or ?q= from the header box) against window.TB_INDEX
-  // ([kind, id, name, detail, quality]; data/search-index.js). Names starting with the
-  // words come first.
+  // Search (window.TB_INDEX: [kind, id, name, detail, quality, icon]; data/search-index.js). Every
+  // typed word must appear in the name or detail; names starting with the first word come first.
+  var root = (document.querySelector("link[rel=stylesheet]").getAttribute("href") || "").split("static/")[0];
+  var esc = function (s) {
+    return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
+  };
+  var KINDS = { i: ["item/", "Item"], v: ["vendor/", "Vendor"], t: ["trainer/", "Trainer"], r: ["recipe/", "Recipe"] };
+  var findHits = function (text) {
+    var index = window.TB_INDEX || [];
+    var words = text.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!words.length) return null;
+    var hits = [];
+    for (var i = 0; i < index.length; i++) {
+      var name = index[i][2].toLowerCase();
+      var hay = name + " " + index[i][3].toLowerCase();
+      if (words.every(function (w) { return hay.indexOf(w) !== -1; })) {
+        hits.push([name.indexOf(words[0]) === 0 ? 0 : 1, index[i]]);
+      }
+    }
+    hits.sort(function (a, b) { return a[0] - b[0]; });
+    return hits.map(function (h) { return h[1]; });
+  };
+  var hitHref = function (r) { return root + (KINDS[r[0]] || KINDS.v)[0] + r[1] + "/"; };
+  var hitIcon = function (r) {
+    return r[5] ? '<img class="icon i18 q' + r[4] + '-edge" src="https://render.worldofwarcraft.com/us/icons/18/' +
+      encodeURIComponent(r[5]) + '.jpg" width="18" height="18" alt="" loading="lazy">' : "";
+  };
+  var hitKind = function (r) { return (KINDS[r[0]] || ["", ""])[1] + (r[3] ? " \u00b7 " + r[3] : ""); };
+  var hitClass = function (r) { return (r[0] === "i" || r[0] === "r") ? "q" + r[4] : ""; };
+
+  // Search page (or ?q= from a link)
   var box = document.getElementById("search-box");
   if (box) {
     var list = document.getElementById("search-results");
     var count = document.getElementById("search-count");
-    var root = (document.querySelector("link[rel=stylesheet]").getAttribute("href") || "").split("static/")[0];
     var LIMIT = 100;
-    var esc = function (s) {
-      return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
-    };
     var run = function () {
-      var index = window.TB_INDEX || [];
-      var words = box.value.toLowerCase().split(/\s+/).filter(Boolean);
-      if (!words.length) { list.innerHTML = ""; count.textContent = ""; return; }
-      var hits = [];
-      for (var i = 0; i < index.length; i++) {
-        var name = index[i][2].toLowerCase();
-        var hay = name + " " + index[i][3].toLowerCase();
-        if (words.every(function (w) { return hay.indexOf(w) !== -1; })) {
-          hits.push([name.indexOf(words[0]) === 0 ? 0 : 1, index[i]]);
-        }
-      }
-      hits.sort(function (a, b) { return a[0] - b[0]; });
+      var hits = findHits(box.value);
+      if (!hits) { list.innerHTML = ""; count.textContent = ""; return; }
       count.textContent = hits.length + (hits.length === 1 ? " result" : " results") +
         (hits.length > LIMIT ? " (first " + LIMIT + " shown)" : "");
-      list.innerHTML = hits.slice(0, LIMIT).map(function (h) {
-        var r = h[1];
-        var kind = { i: ["item/", "Item"], v: ["vendor/", "Vendor"], t: ["trainer/", "Trainer"], r: ["recipe/", "Recipe"] }[r[0]] || ["vendor/", ""];
-        var href = root + kind[0] + r[1] + "/";
-        var cls = (r[0] === "i" || r[0] === "r") ? "q" + r[4] : "";
-        var icon = r[5] ? '<img class="icon i18 q' + r[4] + '-edge" src="https://render.worldofwarcraft.com/us/icons/18/' +
-          encodeURIComponent(r[5]) + '.jpg" width="18" height="18" alt="" loading="lazy">' : "";
-        return '<li>' + icon + '<a class="' + cls + '" href="' + href + '">' + esc(r[2]) + '</a> <span class="muted">' +
-          kind[1] + (r[3] ? " &middot; " + esc(r[3]) : "") + "</span></li>";
+      list.innerHTML = hits.slice(0, LIMIT).map(function (r) {
+        return '<li>' + hitIcon(r) + '<a class="' + hitClass(r) + '" href="' + hitHref(r) + '">' + esc(r[2]) +
+          '</a> <span class="muted">' + esc(hitKind(r)) + "</span></li>";
       }).join("");
     };
     var q = new URLSearchParams(window.location.search).get("q");
     if (q) box.value = q;
     box.addEventListener("input", run);
     if (window.TB_INDEX) run(); else window.addEventListener("load", run);
+  }
+
+  // Home page: the first results under the box as you type. The index (about 650 KB) loads only
+  // once the box is used; Enter (or the button) opens the full search page.
+  var homeBox = document.getElementById("home-q");
+  if (homeBox) {
+    var homeHits = document.getElementById("home-hits");
+    var SHOW = 8;
+    var loading = false;
+    var showHits = function () {
+      var text = homeBox.value.trim();
+      if (!text) { homeHits.hidden = true; homeHits.innerHTML = ""; return; }
+      if (!window.TB_INDEX) {
+        homeHits.hidden = false;
+        homeHits.innerHTML = '<li class="hit-none">Loading search\u2026</li>';
+        return;
+      }
+      var hits = findHits(text) || [];
+      var all = root + "search/?q=" + encodeURIComponent(text);
+      homeHits.hidden = false;
+      if (!hits.length) {
+        homeHits.innerHTML = '<li class="hit-none">Nothing found for \u201c' + esc(text) + '\u201d.</li>';
+        return;
+      }
+      homeHits.innerHTML = hits.slice(0, SHOW).map(function (r) {
+        return '<li><a href="' + hitHref(r) + '">' + hitIcon(r) + '<span class="hit-name ' + hitClass(r) + '">' + esc(r[2]) +
+          '</span><span class="hit-kind">' + esc(hitKind(r)) + "</span></a></li>";
+      }).join("") + '<li><a class="hit-all" href="' + all + '">' +
+        (hits.length > SHOW ? "All " + hits.length + " results" : "Open in search") + "</a></li>";
+    };
+    var loadIndex = function () {
+      if (loading || window.TB_INDEX) return;
+      loading = true;
+      var build = document.querySelector('meta[name="tb-build"]');
+      var s = document.createElement("script");
+      s.src = root + "data/search-index.js" + (build ? "?v=" + encodeURIComponent(build.content) : "");
+      s.onload = showHits;
+      s.onerror = function () { loading = false; };
+      document.head.appendChild(s);
+    };
+    homeBox.addEventListener("focus", loadIndex);
+    homeBox.addEventListener("input", function () { loadIndex(); showHits(); });
+    var links = function () { return Array.prototype.slice.call(homeHits.querySelectorAll("a")); };
+    var wrap = homeBox.closest(".home-search-wrap");
+    wrap.addEventListener("keydown", function (e) {
+      var a = links();
+      var i = a.indexOf(document.activeElement);
+      if (e.key === "ArrowDown" && a.length) { e.preventDefault(); a[Math.min(i + 1, a.length - 1)].focus(); }
+      else if (e.key === "ArrowUp" && i !== -1) { e.preventDefault(); if (i === 0) homeBox.focus(); else a[i - 1].focus(); }
+      else if (e.key === "Escape") { homeHits.hidden = true; homeBox.focus(); }
+    });
+    document.addEventListener("click", function (e) {
+      if (!wrap.contains(e.target)) homeHits.hidden = true;
+    });
+    homeBox.addEventListener("focus", function () { if (homeBox.value.trim()) showHits(); });
   }
 
   // Line charts ([data-chart]: points { x (SVG units), date, version, vendors, trainers }): a

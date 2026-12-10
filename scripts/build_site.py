@@ -22,6 +22,7 @@ import shutil
 import string
 import subprocess
 import sys
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -668,8 +669,8 @@ FEATURES = [
      "Every character's professions, recipes, bags and bank, and a \"who can craft it?\" search across them."),
     ("map", "Where to get every recipe",
      "Trainers, vendors, mob drops and quests, checked for Forever, with waypoints to the nearest one."),
-    ("share", "Shared with other players",
-     "Vendor and trainer scans pass quietly between Tradebook players in game, on a hidden channel."),
+    ("coin", "Auction house prices",
+     "A Scan tab reads every price in about a minute, shown in tooltips and used for craft cost and profit."),
     ("tree", "Reagent trees",
      "What each recipe needs, which of your characters have it, and the nearest vendor selling the rest."),
     ("level", "Level up faster",
@@ -770,40 +771,79 @@ def growth_chart(history):
            grid=grid, xlabels=xlabels, lines="".join(lines), dots="".join(dots), labels="".join(labels), rows=rows)
 
 
-def home(site, vendors, items_sold):
-    cards = "".join('<div class="card">%s<h3>%s</h3><p>%s</p></div>' % (ICONS[i], esc(t), esc(d))
+TOOLS = [
+    ("map/", "map", "Map", "Where every vendor, trainer and auctioneer stands, with what they sell or teach."),
+    ("recipes/", "tree", "Recipes", "Every profession recipe, with reagents, skill-ups, craft cost and profit."),
+    ("blackwater/", "coin", "Blackwater", "Where to find the neutral auction houses, where Alliance and Horde trade."),
+    ("character/", "alts", "Character lookup", "Any character's professions, known recipes and the ones still to learn."),
+    ("contribute/", "share", "Contribute NPC data", "Send the vendors and trainers you scanned, so everyone gets them."),
+]
+TOOL_ICONS = {
+    "map": '<svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>',
+    "coin": '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7"/>'
+            '<path d="M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></svg>',
+}
+SEARCH_ICON = ('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/>'
+               '<path d="m16 16 4.5 4.5"/></svg>')
+HOME_TRY = ["Linen Cloth", "Arcanite Bar", "Major Healing Potion", "Runecloth", "Black Lotus"]
+
+
+def home(site, vendors, items_sold, auction_count):
+    """The home page: search first (every item, recipe, vendor and trainer, with auction prices),
+    then the site's tools, the addon, and how the community data grows."""
+    cards = "".join('<div class="card">%s<h3>%s</h3><p>%s</p></div>' % (TOOL_ICONS.get(i) or ICONS[i], esc(t), esc(d))
                     for i, t, d in FEATURES)
-    new = changelog_section(site.version)
-    whatsnew = ""
-    if new:
-        whatsnew = """
-<section class="band">
-  <div class="band-inner">
-    <h2>New in {v}</h2>
-    <div class="whatsnew">{new}</div>
-    <p class="small"><a href="$ROOT$changelog/">Full changelog</a></p>
-  </div>
-</section>""".format(v=esc(site.version), new=new)
+    tiles = "".join('<a class="tool" href="$ROOT$%s">%s<span class="tool-name">%s</span><span class="tool-text">%s</span></a>'
+                    % (href, TOOL_ICONS.get(icon) or ICONS[icon], esc(name), esc(text))
+                    for href, icon, name, text in TOOLS)
+    tries = " ".join('<a href="$ROOT$search/?q=%s">%s</a>' % (urllib.parse.quote(t), esc(t)) for t in HOME_TRY)
     try:
         released = datetime.date.fromisoformat(site.date).strftime("%b %d, %Y")
     except ValueError:
         released = site.date
+    stats = [("%s" % format(recipe_count(), ","), "recipes"),
+             ("%s" % format(len(vendors), ","), "vendors scanned"),
+             ("%s" % format(len(items_sold), ","), "items sold by vendors")]
+    if auction_count:
+        stats.insert(0, ("%s" % format(auction_count, ","), "items with auction prices"))
+    stats = "".join("<li><strong>%s</strong> %s</li>" % (n, esc(t)) for n, t in stats)
     body = """
-<section class="band">
+<section class="home-hero">
+  <div class="home-hero-inner">
+    <p class="eyebrow">WoW Forever &middot; professions and the auction house</p>
+    <h1>Find any item, recipe or NPC.</h1>
+    <p class="lead">Live prices for every item on the auction house, every profession recipe with its craft cost,
+    and every vendor and trainer Tradebook players have scanned.</p>
+    <div class="home-search-wrap">
+      <form class="home-search" action="$ROOT$search/" role="search">
+        <label for="home-q" class="visually-hidden">Search items, recipes, vendors and trainers</label>
+        {search_icon}
+        <input id="home-q" name="q" type="search" placeholder="Item, recipe, vendor or trainer"
+          autocomplete="off" spellcheck="false" aria-controls="home-hits" aria-describedby="home-hint">
+        <button class="button" type="submit">Search</button>
+      </form>
+      <ul id="home-hits" class="home-hits" aria-live="polite" hidden></ul>
+    </div>
+    <p class="home-try" id="home-hint">Try {tries}</p>
+    <ul class="home-stats">{stats}</ul>
+    <p class="home-updated">Prices update about hourly &middot; data release <a href="$ROOT$changelog/">{version}</a>, {released}</p>
+  </div>
+</section>
+<section class="band home-tools-band">
+  <div class="band-inner">
+    <h2>Tools</h2>
+    <div class="tools">{tiles}</div>
+  </div>
+</section>
+<section class="band alt" id="features">
   <div class="band-inner hero">
     <div>
-      <p class="eyebrow">Profession companion for WoW Forever</p>
-      <h1>Every recipe, every alt, one book.</h1>
+      <p class="eyebrow">The addon</p>
+      <h2 class="home-pitch">Every recipe, every alt, one book.</h2>
       <p class="lead">Tradebook replaces the default Professions window with a better one, tracks every
-      character's crafts, shows where to get every recipe, and shares vendor and trainer data with the
-      whole community.</p>
+      character's crafts, scans the auction house, and shows where to get every recipe.</p>
       <p class="actions"><a class="button" href="{cf}" rel="noopener">Download on CurseForge</a>
-        <a class="button ghost" href="$ROOT$search/">Search vendors and items</a></p>
-      <form class="ch-form home-ch" action="$ROOT$character/" role="search">
-        <label for="home-ch" class="visually-hidden">Look up a character</label>
-        <input id="home-ch" name="n" class="filter" type="search" placeholder="Look up a character: Name Surname" autocomplete="off" spellcheck="false" required>
-        <button class="button ghost" type="submit">Look up</button>
-      </form>
+        <a class="button ghost" href="$ROOT$about/">About Tradebook</a></p>
       <p class="credit">Free and open source (MIT) &middot; by Decoupled Lane Studio</p>
     </div>
     <div class="pwin" aria-hidden="true">
@@ -828,33 +868,17 @@ def home(site, vendors, items_sold):
       <div class="pwin-tabs"><span class="on">Alch</span><span>Smith</span><span>Tailor</span><span>Ench</span><span>Cook</span><span>Camp</span></div>
     </div>
   </div>
-</section>
-<section class="band alt">
-  <div class="band-inner stats-inner stats">
-    <div><strong>{recipes:,}</strong><span>recipes tracked</span></div>
-    <div><strong>{v:,}</strong><span>vendors scanned</span></div>
-    <div><strong>{items:,}</strong><span>items for sale</span></div>
-    <div><strong>{released}</strong><span>last data release</span></div>
-  </div>
-</section>
-<section class="band">
-  <div class="band-inner">
-    <h2>Growing with every release</h2>
-    <p class="lead">Vendors and trainers in Tradebook's data, release by release. All scanned in game by players.</p>
-    {growth}
-    <p class="small"><a href="$ROOT$gaps/">See what nobody has scanned yet</a> &middot; <a href="$ROOT$disenchanting/">Disenchanting results</a></p>
-  </div>
-</section>
-<section class="band alt" id="features">
-  <div class="band-inner">
-    <h2>What it does</h2>
-    <p class="lead">Built to feel like part of the game, with the details the default window never had.</p>
+  <div class="band-inner home-cards">
     <div class="cards">{cards}</div>
   </div>
 </section>
 <section class="band">
-  <div class="band-inner center">
-    <h2>How the data stays fresh</h2>
+  <div class="band-inner">
+    <h2>Built by its players</h2>
+    <p class="lead">Vendors and trainers in Tradebook's data, release by release. All scanned in game by players.</p>
+    {growth}
+    <p class="small"><a href="$ROOT$gaps/">See what nobody has scanned yet</a> &middot; <a href="$ROOT$disenchanting/">Disenchanting results</a></p>
+    <h3 class="serif home-sub">How the data stays fresh</h3>
     <div class="steps">
       <div class="step"><div class="step-num">1</div><h3>You play</h3>
         <p>Open a vendor or a trainer and Tradebook records what it sells or teaches.</p></div>
@@ -863,15 +887,15 @@ def home(site, vendors, items_sold):
       <div class="step"><div class="step-num">3</div><h3>Everyone benefits</h3>
         <p>What two or more players agree on ships in the next release, and on this site.</p></div>
     </div>
-    <p class="small"><a href="$ROOT$about/">What is shared, and what isn't</a></p>
+    <p class="small center"><a href="$ROOT$about/">What is shared, and what isn't</a></p>
   </div>
 </section>
-{whatsnew}
-""".format(cf=CURSEFORGE, recipes=recipe_count(), v=len(vendors), items=len(items_sold), released=esc(released),
-           cards=cards, whatsnew=whatsnew,
+""".format(cf=CURSEFORGE, search_icon=SEARCH_ICON, tries=tries, stats=stats, tiles=tiles, cards=cards,
+           version=esc(site.version), released=esc(released),
            growth=growth_chart(release_history(len(vendors), trainer_counts()[0], site.version, site.date)))
-    site.write("index.html", "Tradebook - Profession companion for WoW Forever", body,
-               "Tradebook: a profession companion for WoW Forever, with a vendor and trainer database built by its players.",
+    site.write("index.html", "Tradebook - Prices, recipes and vendors for WoW Forever", body,
+               "Search every WoW Forever item with live auction prices, every profession recipe with craft cost, "
+               "and every vendor and trainer. Plus Tradebook, the profession addon.",
                wide=True)
 
 
@@ -2130,7 +2154,6 @@ def main():
         shutil.copyfile(SITE / "build" / name, out / "static" / name)
     site = Site(out)
     items_sold = sold_by(vendors)
-    home(site, vendors, items_sold)
     site.write("404.html", "Not found", """
 <h1>Not found</h1>
 <p class="lead">There's no page at this address. It may be an NPC or item Tradebook hasn't seen yet.</p>
@@ -2147,7 +2170,9 @@ def main():
     for npc_id, v in vendors.items():
         vendor_page(site, npc_id, v, names, factions)
     rd = RecipeData(names, trainers, vendors, items_sold)
-    items = priced_items(rd, items_sold, auction_items())
+    auction = auction_items()
+    items = priced_items(rd, items_sold, auction)
+    home(site, vendors, items_sold, len(auction))
     rd.paged = items
     for item_id in sorted(items):
         item_page(site, item_id, items_sold.get(item_id, []), names, factions, rd)
