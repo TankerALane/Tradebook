@@ -69,3 +69,36 @@ test("cheapest and dearest marks", () => {
     assert.deepEqual(extremes(p), { cheapest: ["a", "c"], dearest: ["b"] });
     assert.deepEqual(extremes([price("a", 10, 0.05)]), { cheapest: [], dearest: [] });
 });
+
+test("history: one point per update, steps carried on to now, houses on one time axis", async () => {
+    const { merge, tableRows } = await import("./history.ts");
+    const H = 3600;
+    // Horde at 0 and 2 h (gone at 2 h); Alliance's copy of the same updates comes 20 s later.
+    const a = { resolution: "hourly" as const, t: [0, 2 * H], min: [9, null], market: [10, null], qty: [5, 0] };
+    const b = { resolution: "hourly" as const, t: [H + 20], min: [18], market: [20], qty: [7] };
+    const m = merge([a, b], [null, { min: 17, market: 19, quantity: 8 }], 3 * H);
+    assert.deepEqual(m.t, [0, H + 20, 2 * H, 3 * H]);
+    assert.deepEqual(m.market[0], [10, 10, null, null]); // stopped being listed at 2 h
+    assert.deepEqual(m.market[1], [null, 20, 20, 19]); // nothing before; now = current price
+    assert.deepEqual(m.qty[1], [null, 7, 7, 8]);
+    // Updates seconds apart are one point (the later time); the values are those after both.
+    const close = merge([{ ...a, t: [H, H + 15] , market: [10, 11], min: [1, 1], qty: [1, 1] }, { ...b, t: [H + 30] }], [undefined, undefined], 3 * H);
+    assert.deepEqual(close.t, [H + 30, 3 * H]);
+    assert.deepEqual(close.market, [[11, 11], [20, 20]]);
+    const daily = { resolution: "daily" as const, t: [0, 86400 * 2], min: [1, 2], market: [3, 4], qty: [1, 1] };
+    assert.deepEqual(merge([daily], [undefined], 86400 * 3).market[0], [3, 4, null]); // no current: gap at now
+    assert.deepEqual(merge([{ ...a, t: [], min: [], market: [], qty: [] }], [undefined], 400).t, []);
+    // Table: newest first; many points fold to the last of each day.
+    assert.deepEqual(tableRows(m).map((r) => r.t), [3 * H, 2 * H, H + 20, 0]);
+    const many = merge([{ resolution: "hourly", t: Array.from({ length: 100 }, (_, i) => i * H), min: Array(100).fill(1),
+        market: Array(100).fill(2), qty: Array(100).fill(1) }], [undefined], 100 * H);
+    assert.equal(tableRows(many).length, 5); // 100 hours + now = parts of 5 days
+});
+
+test("chart axis money", async () => {
+    const { axisMoney } = await import("./money.ts");
+    assert.equal(axisMoney(12345), "1g 23s");
+    assert.equal(axisMoney(10000), "1g");
+    assert.equal(axisMoney(4510), "45s 10c");
+    assert.equal(axisMoney(8), "8c");
+});

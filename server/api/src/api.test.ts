@@ -74,7 +74,8 @@ test("bad input: 400, not cached; unknown routes 404; writes refused", async () 
 
 test("history: columnar arrays, hourly up to 90 days, daily for all", async () => {
     const { db, seen } = fakeDb({
-        hourly: [{ ts: new Date("2026-12-09T19:00:00Z"), min_buyout: "100", market_price: "110", quantity: 5 },
+        hourly: [{ ts: new Date("2026-12-01T05:00:00Z"), min_buyout: "95", market_price: "99", quantity: 9 }, // before the range
+            { ts: new Date("2026-12-09T19:00:00Z"), min_buyout: "100", market_price: "110", quantity: 5 },
             { ts: new Date("2026-12-09T20:00:00Z"), min_buyout: null, market_price: null, quantity: 0 }],
         daily: [{ day: "2026-12-08", low: "90", high: "130", avg_market: "105", avg_qty: 7 }],
     });
@@ -82,8 +83,10 @@ test("history: columnar arrays, hourly up to 90 days, daily for all", async () =
     const r = await app.inject({ url: "/v1/items/2589/history?house=normal-horde&range=24h" });
     assert.equal(r.statusCode, 200);
     assert.equal(r.headers["cache-control"], "public, max-age=900");
-    assert.deepEqual(r.json(), { item: 2589, house: "normal-horde", range: "24h", resolution: "hourly",
-        t: [1796842800, 1796846400], min: [100, null], market: [110, null], qty: [5, 0] });
+    // The row in effect at the start moves to the range's start (2026-12-08 21:00).
+    assert.deepEqual(r.json(), { item: 2589, house: "normal-horde", range: "24h", resolution: "hourly", from: 1796763600,
+        t: [1796763600, 1796842800, 1796846400], min: [95, 100, null], market: [99, 110, null], qty: [9, 5, 0] });
+    assert.match(seen[0].sql, /ts < \$3 ORDER BY ts DESC LIMIT 1/);
     assert.equal((seen[0].params?.[2] as Date).toISOString(), "2026-12-08T21:00:00.000Z");
     const all = await app.inject({ url: "/v1/items/2589/history?house=normal-horde&range=all" });
     assert.deepEqual(all.json(), { item: 2589, house: "normal-horde", range: "all", resolution: "daily",

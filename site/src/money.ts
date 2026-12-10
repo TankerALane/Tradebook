@@ -25,3 +25,12 @@ export function moneyText(copper: number): string {
     if (c || parts.length === 0) parts.push(`${c}c`);
     return parts.join(" ");
 }
+
+// Short axis labels: "1g 20s", "45s 10c", "8c".
+// PURE.
+export function axisMoney(copper: number): string {
+    const { g, s, c } = coins(copper);
+    if (g) return s ? `${g.toLocaleString("en-US")}g ${s}s` : `${g.toLocaleString("en-US")}g`;
+    if (s) return c ? `${s}s ${c}c` : `${s}s`;
+    return `${c}c`;
+}

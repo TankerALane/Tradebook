@@ -2,6 +2,7 @@
 // scripts/build_site.py. Without JavaScript it keeps its "needs JavaScript" line.
 
 import { itemPrices, type Price } from "./api.ts";
+import { createChart, type PriceChart } from "./chart.ts";
 import { agoText, OLD_AFTER_S } from "./age.ts";
 import { blackwaterNotes, extremes } from "./compare.ts";
 import {
@@ -31,7 +32,8 @@ function cardHtml(h: House, p: Price | undefined, mine: boolean, marks: { cheape
     if (marks.cheapest.includes(key)) tags.push('<span class="pb-tag cheapest">Cheapest</span>');
     else if (marks.dearest.includes(key)) tags.push('<span class="pb-tag">Most expensive</span>');
     const name = SITE_HOUSES.some((x) => x.ruleset !== h.ruleset) ? `${rulesetName(h.ruleset)} ${h.faction}` : h.faction;
-    const head = `<div class="pb-house"><span>${esc(name)}</span>${tags.join("")}</div>`;
+    // Tags get their own line on every card (empty or not) so the values line up across cards.
+    const head = `<div class="pb-house">${esc(name)}</div><div class="pb-tags">${tags.join("") || "&nbsp;"}</div>`;
     let lines: string;
     if (p && p.quantity > 0 && p.market > 0) {
         lines = `<div class="pb-market" aria-label="Market price ${moneyText(p.market)}">${moneyHtml(p.market)}</div>`
@@ -85,11 +87,16 @@ export function initPriceBox(box: HTMLElement): void {
     let choice = readChoice(search, load(STORE_SHOWN));
     let prices: Price[] | null = null;
     let offline = false;
+    let chart: PriceChart | null = null;
 
     function draw(): void {
         controls!.innerHTML = controlsHtml(choice);
         if (prices) body!.innerHTML = bodyHtml(choice, prices);
         else if (offline) body!.innerHTML = `<p class="pb-offline">${OFFLINE_TEXT}</p>`;
+        if (prices) {
+            chart = chart ?? createChart(box, item);
+            chart.update(choice.shown, prices);
+        }
         controls!.querySelectorAll<HTMLButtonElement>("button[data-house]").forEach((b) => {
             b.addEventListener("click", () => {
                 const h = SITE_HOUSES.find((x) => houseKey(x) === b.dataset.house);

@@ -1644,6 +1644,7 @@ def main():
     if not app.exists():
         sys.exit("site/build/app.js is missing: run `npm ci` and `npm run build` in site/ first")
     shutil.copyfile(app, out / "static" / "app.js")
+    shutil.copyfile(app.with_suffix(".css"), out / "static" / "app.css")
     site = Site(out)
     items_sold = sold_by(vendors)
     home(site, vendors, items_sold)

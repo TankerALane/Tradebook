@@ -157,13 +157,21 @@ export function buildApp(db: Db, opts: { region?: string; now?: () => Date } = {
             const days = RANGES[range];
             reply.header("Cache-Control", "public, max-age=900");
             if (days !== null) {
+                // Rows are written only when something changes, so the row in effect when the range
+                // starts comes too (moved to the range's start): a steady price still has a line.
                 const since = new Date(now().getTime() - days * 86_400_000);
                 const rows = (await db.query<{ ts: Date; min_buyout: string | null; market_price: string | null; quantity: number }>(
-                    `SELECT ts, min_buyout, market_price, quantity FROM price_hourly
-                     WHERE house_id = $1 AND item_id = $2 AND ts >= $3 ORDER BY ts`, [h.id, id, since])).rows;
+                    `SELECT ts, min_buyout, market_price, quantity FROM (
+                       (SELECT ts, min_buyout, market_price, quantity FROM price_hourly
+                        WHERE house_id = $1 AND item_id = $2 AND ts < $3 ORDER BY ts DESC LIMIT 1)
+                       UNION ALL
+                       (SELECT ts, min_buyout, market_price, quantity FROM price_hourly
+                        WHERE house_id = $1 AND item_id = $2 AND ts >= $3)
+                     ) h ORDER BY ts`, [h.id, id, since])).rows;
+                const from = secs(since) as number;
                 return reply.send({
-                    item: id, house: houseKey(h), range, resolution: "hourly",
-                    t: rows.map((r) => secs(r.ts)), min: rows.map((r) => num(r.min_buyout)),
+                    item: id, house: houseKey(h), range, resolution: "hourly", from,
+                    t: rows.map((r) => Math.max(secs(r.ts) as number, from)), min: rows.map((r) => num(r.min_buyout)),
                     market: rows.map((r) => num(r.market_price)), qty: rows.map((r) => r.quantity),
                 });
             }

@@ -12,5 +12,8 @@
     "@types/node": "^22.20.7",
     "esbuild": "0.25.12",
     "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "uplot": "^1.6.32"
   }
 }
