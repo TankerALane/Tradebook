@@ -143,6 +143,24 @@ passwords as in the YAML); then, with the fetcher stopped for a moment (`sudo do
 
 The fetcher fills in from Blizzard's newest dumps; history between the backup and the restore is missing.
 
+## 9b. Report after a day on TrueNAS (2026-12-10, 20 hours)
+
+Read-only queries in the TrueNAS shell (`psql` in `ix-tradebook-db-1` on `houses`, `fetch_log`, `price_hourly`;
+`docker stats`). From 2026-12-09 23:22 to 2026-12-10 19:37 UTC:
+
+- **Houses:** 15 found, 12 with listings. Normal (confirmed in game): Alliance 111 (7,285 items listed), Horde 114
+  (7,195), Blackwater 117 (4,678). set-a: 110 / 113 / 116 (7,230 / 7,126 / 3,914). set-d: 119 / 120 / 121
+  (5,908 / 5,336 / 808). set-e: 123 / 124 / 125 (5,702 / 5,735 / 1,163). set-c (112, 115, 118) has no auctions.
+- **Updates:** 21 per house, one Blizzard update about every 58 minutes. No errors, no failed fetches.
+- **Rows per update:** about 45,300 history rows across all houses (1.13 million a day); big faction houses about
+  6,200 each, Blackwater 350–2,900.
+- **Time per update:** the big faction houses about 15 s each (20 s at most), the rest 0.2–3.6 s; about 77 s for
+  all 15, once an hour. Between rounds: fetcher 24 MiB, API 36 MiB, database 58 MiB, CPU idle (memory while
+  working was about 180 MB in the local test).
+- **Database:** 130 MB for 952k history rows, 72k current and 64k daily rows (about 125 bytes per row with its index).
+- **Projection:** 90 days of hourly history about 12.7 GB, daily summaries about 2.8 GB a year: about **13 GB at 90
+  days, 16 GB after a year**, well under the 100 GB limit.
+
 ## 10. Updating
 
 Pushing changes in `server/` to main builds new `latest` images (GitHub Actions, "Price server images"). To take
@@ -155,7 +173,7 @@ database and folders stay. Check `/v1/health` afterwards.
   credentials (rotate: section 1) or the namespace; 429 = Blizzard throttling (backs off by itself); no lines at all =
   the fetcher container is stopped or unhealthy.
 - API 503 "prices are offline": the database is down or the reader password in the YAML doesn't match.
-- Disk: raw dumps about 1.6–2.4 GB (7 days), database about 9–12 GB in year one, backups 7 copies.
+- Disk: raw dumps about 1.6–2.4 GB (7 days), database about 13 GB at 90 days and 16 GB after a year (section 9b), backups 7 copies.
   `sudo du -sh /mnt/smbshare/tradebook/*`.
 - A container "unhealthy": the fetcher's healthcheck fails when no round started in 30 minutes (stuck or crashing:
   see its logs); the API's when `/v1/health` fails (database).
