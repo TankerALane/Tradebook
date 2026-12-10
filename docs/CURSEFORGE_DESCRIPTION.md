@@ -7,13 +7,21 @@ Every optional addon below must also be listed as an optional dependency on Curs
 
 **Summary** (the one line under the project name):
 
-> Professions for WoW Forever: a better Professions window, every character's recipes, where to get every recipe, leveling plans, and a shared vendor database.
+> Professions for WoW Forever: auction house prices and profit, a better Professions window, every character's recipes, where to get every recipe, leveling plans, and a shared vendor database.
 
 ---
 
 ## Tradebook
 
-The profession companion for **World of Warcraft: Forever**. A better Professions window, all your characters' professions in one place, and **where to get every recipe in Forever**, checked in game.
+The profession companion for **World of Warcraft: Forever**. A better Professions window, all your characters' professions in one place, **where to get every recipe in Forever**, checked in game, and **what everything costs at the auction house**.
+
+### Auction house prices (new in 2.0)
+- **Scan the auction house** with the **Tradebook: Scan** tab: the lowest price and quantity of every item in about a minute. Tradebook tells the Alliance, Horde and **Blackwater** houses apart by itself and keeps each one's prices, with the lowest price of each of the last 7 days.
+- **Craft cost and profit** everywhere: recipe details, the profit column, leveling plans, shopping lists and rank-up costs, after the auction house's cut (15% at Blackwater, 5% at your faction's). Each price says where it's from and how old it is ("your scan, 3 h"). No other addon needed.
+- **Prices in item tooltips**: your house's lowest price, how it compares with the last days, and the other houses of your ruleset.
+- **Shared between players**: your scans are shared with other Tradebook users of your faction, and theirs with you, so you have prices before you've scanned. Odd prices wait until a second player agrees. Turn either way off in the settings.
+- **Blackwater directions**: `/tb blackwater` gives the way to the nearest neutral auction house, and a recipe whose materials are clearly cheaper there says so.
+- **Price history on [tradebook.cc](https://tradebook.cc)**: Alt+right-click an item (or `/tb link <item>`) for a link to its prices and history at your house.
 
 ### Professions tab (press K)
 - **Your professions at a glance**, like the game's Professions book: your **two primary profession slots** (an empty box while one is free) and your **secondary professions** (Cooking, First Aid, Fishing; greyed out until learned), each with its rank and skill bar. Click one to open it.
@@ -33,11 +41,11 @@ The profession companion for **World of Warcraft: Forever**. A better Profession
 - **Only NPCs you can use**: vendors and trainers the game has shown to be the other faction's (seen by Tradebook players in game) are left out of suggestions and marked hostile in the Vendors tab.
 
 ### Vendors tab: a community vendor database
-- Search **any item** and see the **nearest vendors** that sell it, their price (gold, Merchant's Favor or other currency), zone and distance. Items no vendor sells show their **auction price** (with Auctionator and Questie). Filter like the auction house: **level range**, **rarity**, **usable by this character**, item type, zone and more.
+- Search **any item** and see the **nearest vendors** that sell it, their price (gold, Merchant's Favor or other currency), zone and distance. Items no vendor sells show their **auction price** (with Questie). Filter like the auction house: **level range**, **rarity**, **usable by this character**, item type, zone and more.
 - **Alt+click any item** in your bags or in chat to see it here straight away, with its nearest vendors.
-- **Vendor > Auction** (with Auctionator): items listed at the auction house for less than a vendor pays for them, biggest profit first. It checks every item Tradebook and Questie know, not just what vendors sell.
+- **Vendor > Auction**: items listed at the auction house for less than a vendor pays for them, biggest profit first. It checks every item Tradebook and Questie know, not just what vendors sell.
 - **Limited-supply items**: the vendor's tooltip shows how many were left and, from your own visits, when it was sold out and how soon it was back in stock.
-- Ships with **847 vendors and 228 trainers** scanned in game, from Orgrimmar to Teldrassil, and grows with every update. Search it all outside the game at **[tradebook.cc](https://tradebook.cc)**: vendors, trainers, every recipe, where to train each rank and limited-stock items. **Right-click** an item or vendor (or a recipe's icon in the recipe details) for its page on the website, ready to copy.
+- Ships with **847 vendors and 228 trainers** scanned in game, from Orgrimmar to Teldrassil, and grows with every update. Search it all outside the game at **[tradebook.cc](https://tradebook.cc)**: vendors, trainers, every recipe, where to train each rank, limited-stock items, a **map** of every vendor, trainer and auctioneer, live auction prices with history charts, craft cost and profit per recipe, and any character's professions. **Right-click** an item or vendor (or a recipe's icon in the recipe details) for its page on the website, ready to copy.
 - **Built by players**: every vendor and trainer you open is scanned and **shared in game** with other Tradebook users while you play. Log in later and the players online **catch you up** on what was shared in the last week. It runs on a hidden channel (nothing in your chat) and pauses in combat and dungeons. Only NPC data is shared (plus whether an Alliance or Horde character opened the NPC, so neutral vendors can be told apart), never your names or anything else about your characters, and you can turn it off in the settings.
 
 ### A better Professions window
@@ -70,12 +78,12 @@ Tradebook works on its own. These add more when installed:
 | Addon | What it adds |
 |---|---|
 | **Questie** | Vendors nobody has scanned yet in the Vendors tab, finding items no vendor sells there, and many more items for the Vendor > Auction filter. The nearest trainers and vendors for recipes you haven't learned. For each material: the mobs that drop it and the nodes it's gathered from. |
-| **Auctionator** | Material prices, the **cost to craft**, what the result **sells for** and your **profit** selling at auction, to a vendor or by disenchanting it, a **profit column in the recipe list** (vendor, auction house or disenchant), the **disenchant value** in item tooltips, shopping list costs, auction prices for items no vendor sells in the Vendors tab, the **Vendor > Auction** filter, and **Send to Auctionator**. |
+| **Auctionator** | Its prices when you have no recent scan of your own, and **Send to Auctionator** for shopping lists. (Tradebook reads auction prices itself since 2.0.) |
 | **TomTom** | Waypoints use TomTom's arrow (otherwise the game's map pin). |
 | **Fellowship Ledger** | Your **friends' profession ranks** on each profession tab. |
 
 ### Notes
 - **WoW Forever only.**
 - Recipe sources are checked against Forever's own game data, QuestieDB (read while you play, nothing copied) and Forever websites. Anything only one source names is marked "(unconfirmed)".
-- Commands: `/tb` opens Tradebook, `/tb web <item>` gives its tradebook.cc link, `/tb help` lists the rest. `/tb export` gives your scans as a string to paste on [tradebook.cc/contribute](https://tradebook.cc/contribute/) if you'd like to help that way too.
+- Commands: `/tb` opens Tradebook, `/tb scan` scans the auction house, `/tb prices` shows saved prices, `/tb blackwater` points the way to Blackwater, `/tb web <item>` gives its tradebook.cc link, `/tb help` lists the rest. `/tb export` gives your scans as a string to paste on [tradebook.cc/contribute](https://tradebook.cc/contribute/) if you'd like to help that way too.
 - Website: https://tradebook.cc. Free and open source (MIT): https://github.com/TankerALane/Tradebook. Bug reports welcome on GitHub.

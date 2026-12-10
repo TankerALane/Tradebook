@@ -13,7 +13,15 @@ Plan: `docs/PLAN.md`. Newest at the top.
 - **Checkpoint I passed** (step 9): preview loads live prices, history, link previews, Functions; with the
   TrueNAS app stopped the item page says "Live prices are offline right now" and the rest works (prices
   Cloudflare already cached are served stale); prices back after restart.
-- Next: Phase 5 (patch sync, checkpoint J, v2.0.0). Still to do: the 24-hour TrueNAS report; merge D1
+- **Phase 5 started.** Step 1: game-data.yml PRs carry every generated file (VendorStacks, Cooldowns,
+  data/maps.json) and an items/recipes added/removed/changed summary; .pkgmeta skips server/tools/data; PR #6
+  (1.60.1.71346) waits for review, #2/#4 closed. Step 2: prices on by default; upgrade tested on a copy of
+  real SavedVariables made 1.18.3-shaped (14 characters, 2500 recipes, 556 vendors, 160 trainers, settings all
+  kept; format version stays 5); size 5.7 MB, prices 0.67 MB for 2 houses x 2 days, about 2.3 MB expected for 3
+  houses x 7 days (unmeasured: a real week, login time); "heard" is 2.9 MB (1.x data, may need trimming
+  later); no secrets in git; CHANGELOG, CurseForge description, README, docs/AI_USE.md, Auctionator-only
+  texts updated.
+- Next: checkpoint J (packaged zip), then the v2.0.0 tag. Still to do: the 24-hour TrueNAS report; merge D1
   submission #1 at the next "import npc data".
 
 ## 2026-12-08

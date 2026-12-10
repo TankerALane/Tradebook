@@ -1,6 +1,6 @@
 -- Core/Auction.lua
 -- Auction house prices (Tradebook 2.0, docs/PLAN.md section 5, items 1-3): which house you are at,
--- the browse scan, and the price store. Off until 2.0 is tested: settings.prices (/tb prices on).
+-- the browse scan, and the price store. On unless settings.prices is off (/tb prices off).
 --
 -- Houses. Each ruleset has three: Alliance, Horde and Blackwater (the neutral houses in Booty Bay,
 -- Gadgetzan and Everlook). A house is kept as "<playType>:<side>" (playType as in Core/Characters.lua,

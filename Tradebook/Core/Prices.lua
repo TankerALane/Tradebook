@@ -1,6 +1,6 @@
 -- Core/Prices.lua
--- Material prices and craft cost from Auctionator when it is installed (optional dependency).
--- Only Auctionator's public, stable API (Auctionator.API.v1) is used:
+-- Material prices and craft cost: Tradebook's own and shared scans, then Auctionator when it is
+-- installed (optional dependency). Only Auctionator's public, stable API (Auctionator.API.v1) is used:
 --   GetAuctionPriceByItemID / GetAuctionAgeByItemID: last scanned auction price, its age in days
 --   GetVendorPriceByItemID: price at a merchant with unlimited stock (recorded when the
 --     player visits one), per item

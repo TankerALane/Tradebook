@@ -6,6 +6,8 @@ A profession companion for **World of Warcraft: Forever**.
 
 ## Features
 
+- **Auction house prices** (2.0): a Scan tab on the auction house reads every item's lowest price in about a minute, for the Alliance, Horde and Blackwater houses apart. Prices are shared with other Tradebook players of your faction, shown in item tooltips, and used for craft cost and profit after the house's cut (15% at Blackwater, 5% at your faction's). `/tb prices off` turns it all off.
+- **[tradebook.cc](https://tradebook.cc)**: every vendor, trainer and recipe, a map of where they stand, live auction prices with history charts (from Blizzard's auction house API, through the price server in [server/](server/)), craft cost per recipe and a character lookup. Alt+right-click an item in game for its page.
 - A profession window laid out like the modern Professions window (recipe list on the left, details on the right). It replaces the default window, with a one-click switch back to the default UI.
 - A bottom tab for every Forever profession, plus a **Camp** tab for campsite recipes.
 - Crafting from Tradebook for the character you're logged into: Craft, quantity, Craft All. Enchants go straight onto an item you choose, one press each, with "Replace enchant?" answered when it's the same enchant.
@@ -29,7 +31,7 @@ Tradebook works on its own; these add more when installed:
 - **Questie**: vendors nobody has scanned yet, the mobs and gathering nodes for each material, and the nearest trainers and vendors for unlearned recipes, with waypoints (click an NPC nearby to target and mark it).
 - **TomTom**: waypoints use TomTom's arrow (otherwise the game's map pin).
 - **Fellowship Ledger**: friends' profession ranks.
-- **Auctionator**: auction and vendor prices for materials, the cost to craft, what the result sells for and the profit (at auction or to a vendor), a profit column in the recipe list, and sending a shopping list to Auctionator.
+- **Auctionator**: its prices when you have no recent scan of your own, and sending a shopping list to Auctionator. (Since 2.0 Tradebook reads auction prices itself.)
 
 ## Help build the vendor database
 
@@ -44,7 +46,8 @@ Install from CurseForge (search "Tradebook"), or download the zip from [GitHub R
 - Developed by **Decoupled Lane Studio**.
 - Recipe source data adapted from **LibProfessionDB** by Pmptasty (MIT License).
 - Classic disenchanting table from the **Warcraft Wiki** "Disenchanting tables" page (CC BY-SA 4.0), shown as classic until confirmed in WoW Forever.
-- Skill-up ranges from WoW Forever's game data (via wago.tools).
+- Skill-up ranges, map geometry and item data from WoW Forever's game data (via wago.tools).
+- Auction prices on the website from Blizzard's World of Warcraft API. Map art © Blizzard Entertainment, shown on tradebook.cc for players' reference.
 
 ## License
 

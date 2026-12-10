@@ -1,6 +1,6 @@
 -- Core/PriceShare.lua
 -- Sharing auction prices with other Tradebook users (Tradebook 2.0, docs/PLAN.md section 5, item 6),
--- over Core/Net.lua's channels. Off with the rest of auction prices until 2.0 (settings.prices), and
+-- over Core/Net.lua's channels. Off with the rest of auction prices (settings.prices), and
 -- each way has its own setting (priceShareSend, priceShareReceive).
 --
 -- After a finished scan (never a stopped one): a claim on the channel ("<session>~CTL~PRICE~<house>~<scan

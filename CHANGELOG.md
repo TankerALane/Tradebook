@@ -2,11 +2,9 @@
 
 ## Unreleased
 
-(In progress: released together as v2.0.0 once tested. Until then auction prices are off; `/tb prices on` or Settings > AddOns > Tradebook > Prices turns them on.)
-
 ### What's new in 2.0
 
-Tradebook now knows what things cost at the auction house: it reads the prices itself, shares them with other Tradebook players, and uses them for everything that has a cost.
+Tradebook now knows what things cost at the auction house: it reads the prices itself, shares them with other Tradebook players, and uses them for everything that has a cost. Prices are on from the start; `/tb prices off` or Settings > AddOns > Tradebook > Prices turns them off. Your characters, recipes and settings carry over as they are.
 
 **Prices**
 - **Scan the auction house.** A "Tradebook: Scan" tab on the auction house reads the lowest price and quantity of every item in about a minute. Tradebook tells your faction's house from Blackwater's by itself and keeps each house's prices apart, with the lowest price of each of the last 7 days. `/tb scan` scans; `/tb prices` shows what was saved, `/tb prices <item>` one item.
