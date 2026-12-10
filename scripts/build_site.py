@@ -1760,9 +1760,10 @@ logout. Nothing is stored; see <a href="$ROOT$privacy/">privacy</a>.</p>
                "Look up a WoW Forever character's professions: skill levels, known recipes and the ones still to learn.")
 
 
-# Cloudflare Turnstile site key for /contribute/ (public: it's in the page). TB_TURNSTILE_SITEKEY
-# overrides it; the default is Cloudflare's test key, which always passes (local testing only).
-TURNSTILE_SITEKEY = os.environ.get("TB_TURNSTILE_SITEKEY", "") or "1x00000000000000000000AA"
+# Cloudflare Turnstile site key for /contribute/ (public: it's in the page; widget "Tradebook
+# contribute", hostnames tradebook.cc and tradebook-4wn.pages.dev). TB_TURNSTILE_SITEKEY overrides it,
+# e.g. with Cloudflare's always-pass test key 1x00000000000000000000AA for local testing.
+TURNSTILE_SITEKEY = os.environ.get("TB_TURNSTILE_SITEKEY", "") or "0x4AAAAAAGpivzYZExJjeMVk"
 
 
 def contribute_page(site):

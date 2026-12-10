@@ -22,8 +22,8 @@ Never put a secret value in the repo, a workflow file or a chat. For local testi
 Blizzard lines from `server/.env` into `site/.dev.vars` (git-ignored).
 
 The Turnstile **site key** is public (it's in the page): `TURNSTILE_SITEKEY` in
-`scripts/build_site.py` (`TB_TURNSTILE_SITEKEY` overrides it). Its default is Cloudflare's test key,
-which always passes, so a real key must be set there before the live site takes submissions.
+`scripts/build_site.py` (widget "Tradebook contribute"; `TB_TURNSTILE_SITEKEY` overrides it). For local
+testing, build with `TB_TURNSTILE_SITEKEY=1x00000000000000000000AA` (Cloudflare's always-pass test key).
 
 ## Functions
 
