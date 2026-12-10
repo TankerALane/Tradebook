@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v2.0.0
 
 ### What's new in 2.0
 
@@ -40,6 +40,7 @@ Tradebook now knows what things cost at the auction house: it reads the prices i
 
 ### Data
 - Community data from players' visits: 892 vendors, 242 trainers, 1292 disenchants, factions of 696 NPCs, 6 auction houses.
+- Game data for WoW Forever 1.60.1.71346: new reagents for SAF-T Tabs and SAF-T Copper Bomb (Linen Cloth), Skywall Souffle and Pincer Bites; six clam dishes now count as Stamina Food; the new Centaur Hoofwarmers recipe.
 
 ## v1.18.3
 

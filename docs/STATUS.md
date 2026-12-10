@@ -31,7 +31,10 @@ Plan: `docs/PLAN.md`. Newest at the top.
   disenchants), 696 NPC factions (+61), 6 auctioneers; website submission #1 merged (all its NPCs confirmed
   by the in-game scans). 650 of 650 recipes seen at vendors confirmed; 5 limited-stock recipes were missing
   from their windows (sold out), left as they are.
-- Next: before the tag, "## Unreleased" becomes "## v2.0.0" in CHANGELOG; then the v2.0.0 tag. Still to do: the 24-hour TrueNAS report; merge D1
+- Game data PR #6 (1.60.1.71346) merged. Every auction house item gets a page: price server GET /v1/items
+  (ids listed in the last 30 days, 7,841), site 9,787 files / 67 MB; preview checked.
+- **v2.0.0 prepared**: CHANGELOG heading set. Tagging publishes CurseForge + GitHub release (release.yml)
+  and the live site (site.yml). After: paste the CurseForge description, r/wowforever post with AI_USE.md. Still to do: the 24-hour TrueNAS report; merge D1
   submission #1 at the next "import npc data".
 
 ## 2026-12-08
