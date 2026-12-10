@@ -11,5 +11,5 @@
     "noUnusedLocals": true,
     "types": ["@cloudflare/workers-types"]
   },
-  "include": [".", "../src/character.ts", "../src/preview.ts", "../src/money.ts"]
+  "include": [".", "../src/character.ts", "../src/preview.ts", "../src/money.ts", "../src/tbexport.ts"]
 }

@@ -27,7 +27,7 @@ SlashCmdList.TRADEBOOK = function(msg)
         ns.Takeover.UseDefault()
     elseif cmd == "options" or cmd == "settings" or cmd == "config" then
         ns.Settings.Open()
-    elseif cmd == "share" then
+    elseif cmd == "share" or cmd == "export" then
         ns.Share.Show()
     elseif cmd == "net" then
         if rest:lower() == "test" then

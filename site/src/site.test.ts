@@ -5,6 +5,8 @@ import { agoText } from "./age.ts";
 import { type Choice, readChoice, toggled, compareHouse, houseKey, siteHouse, SITE_HOUSES } from "./houses.ts";
 import { blackwaterNotes, extremes } from "./compare.ts";
 import type { Price } from "./api.ts";
+import { adler32, summarize, unpack } from "./tbexport.ts";
+import { describe } from "./contribute.ts";
 
 function price(house: string, market: number, cut: number, quantity = 10): Price {
     return {
@@ -182,4 +184,26 @@ test("previews: bots only, prices in house order", async () => {
     assert.equal(previewText([{ house: "normal-horde", market: 9800, quantity: 3 }, { house: "normal-alliance", market: 10200, quantity: 5 },
         { house: "normal-blackwater", market: 500, quantity: 0 }]), "Auction house now: Alliance 1g 2s, Horde 98s (Normal, market price).");
     assert.equal(previewText([]), null);
+});
+
+test("export: reads the addon's /tb export string (same string as tests/run.lua)", () => {
+    const packed = "TBX1.37de1b03.\nKhCKwxPwxFwxGouHB+GQuGENgh+GAKK0EGQ1GB+IhyMJrMogJhpNxkM5yMpugg0G\n"
+        + "Q5Pw0G4uG0sgswGI3G0XGE4nAKJMLGw3hQxjAtgc7ns/glCgY";
+    const text = "TBV1~1.15.8~2.0.0~1~0\nV~1250~Drake Lindgren~1429~47.6~41.6~1765000000\nI~2678~10~-1~\nI~2678~10~-1~";
+    assert.deepEqual(unpack(packed), { text });
+    assert.deepEqual(unpack(`  ${packed.replace(/\n/g, "\r\n  ")}\n`), { text }, "spaces and line breaks don't matter");
+    assert.deepEqual(unpack(packed.slice(0, -1) + (packed.endsWith("A") ? "B" : "A")), { error: "checksum" });
+    assert.deepEqual(unpack(packed.slice(0, 40)), { error: "checksum" }, "cut short");
+    assert.deepEqual(unpack(text), { error: "old" });
+    assert.deepEqual(unpack("hello"), { error: "not an export" });
+    assert.equal(adler32(new TextEncoder().encode("Wikipedia")), 0x11e60398);
+    const sum = summarize(text)!;
+    assert.equal(sum.vendors, 1);
+    assert.equal(sum.items, 2);
+    assert.equal(sum.version, "2.0.0");
+    assert.equal(summarize("TBV1~b~v~0~0\nX~1"), null, "no NPC in it");
+    assert.equal(summarize("V~1~a"), null, "no header");
+    assert.equal(describe(sum), "It holds 1 vendor (2 items), from Tradebook 2.0.0.");
+    assert.equal(describe({ ...sum, trainers: 2, services: 9, auctioneers: 1, confirmed: 30 }),
+        "It holds 1 vendor (2 items), 2 trainers (9 recipes and ranks), 1 auctioneer and 30 NPCs confirmed unchanged, from Tradebook 2.0.0.");
 });

@@ -142,7 +142,7 @@ After `/reload` in game (SavedVariables are written then):
    "In-game sharing" below): NPCs at least two players agree on, and other players' "still
    matches" confirmations. One-player reports are listed on stderr and left out unless `--all`
    (check them first, like any single source).
-2. `python -I scripts/merge_vendor_shares.py --file scans.txt` (community vendors and trainers).
+2. `python -I scripts/merge_vendor_shares.py --file scans.txt --d1` (community vendors and trainers; `--d1` adds tradebook.cc/contribute submissions, with scans.txt counting as their second source).
 3. `luajit scripts/research/check_npcs.lua <SavedVariables>`: every NPC visited vs the data.
    Vendors: recipes in the window confirmed / new / data lists but not in window. Trainers: the
    highest rank taught vs Data/RankTrainers.lua, recipes taught (trainer newly known for a recipe)
@@ -189,9 +189,12 @@ channel can be removed from the chat windows. Whispers to a bare character name 
 Three sources, best first (Core/VendorDB.lua):
 1. **Your scans** (`TradebookDB.vendors`): every vendor window you open, with every item, gold
    price (with your reputation discount), token / currency cost, stock and your map position.
-2. **Community** (`Tradebook/Data/CommunityVendors.lua`): players' `/tb share` text, submitted on
-   the GitHub "Vendor data" issue form and merged with
-   `python -I scripts/merge_vendor_shares.py --issues` (or `--file`). The full history is in
+2. **Community** (`Tradebook/Data/CommunityVendors.lua`): players' `/tb export` strings (packed
+   share text, format in Core/Share.lua), sent on tradebook.cc/contribute/ and kept in Cloudflare
+   D1 (site/DEPLOY.md), or older copies' `/tb share` text on the GitHub "Vendor data" issue form;
+   merged with `python -I scripts/merge_vendor_shares.py --d1 --issues` (or `--file`). An NPC
+   from website submissions is merged only once two sources report it (two submissions, or the
+   in-game import given with `--file` in the same run). The full history is in
    `docs/research/community_vendors.json`. Per item the highest gold price is kept (the price
    before reputation discounts) and the newest stock and cost; items are never dropped because a
    later report lacks them (limited stock). Close the merged issues after a release.

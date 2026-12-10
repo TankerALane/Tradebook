@@ -1593,7 +1593,8 @@ def about_page(site):
 and where it stands. Tradebook shares those scans with other Tradebook players on a hidden in-game channel.
 An NPC goes into Tradebook's database once <strong>two different players agree</strong> on it (or the
 maintainer has checked it in game), and each release brings the new data to everyone. This website shows
-exactly the data of the current release.</p>
+exactly the data of the current release. You can also send your scans on the
+<a href="$ROOT$contribute/">contribute page</a>.</p>
 
 <h2>What is shared, and what isn't</h2>
 <ul>
@@ -1736,10 +1737,53 @@ logout. Nothing is stored; see <a href="$ROOT$privacy/">privacy</a>.</p>
                "Look up a WoW Forever character's professions: skill levels, known recipes and the ones still to learn.")
 
 
+# Cloudflare Turnstile site key for /contribute/ (public: it's in the page). TB_TURNSTILE_SITEKEY
+# overrides it; the default is Cloudflare's test key, which always passes (local testing only).
+TURNSTILE_SITEKEY = os.environ.get("TB_TURNSTILE_SITEKEY", "") or "1x00000000000000000000AA"
+
+
+def contribute_page(site):
+    """/contribute/: paste an /tb export string (site/src/contribute.ts, functions/api/contribute.ts)."""
+    body = """
+<h1>Contribute NPC data</h1>
+<p class="lead">Send the vendors, trainers and auctioneers Tradebook scanned for you, so everyone gets them in a
+later update. No account needed.</p>
+<ol class="co-steps">
+  <li>In game, type <code>/tb export</code> (or click <strong>Share your scans</strong> in Tradebook's Vendors
+  tab).</li>
+  <li>Click <strong>Select all</strong> and copy (Ctrl+C).</li>
+  <li>Paste it below (Ctrl+V), wait for the check and press <strong>Send</strong>.</li>
+</ol>
+<div class="contribute" data-sitekey="$SITEKEY$">
+  <form class="co-form">
+    <label for="co-paste" class="visually-hidden">Your /tb export string</label>
+    <textarea id="co-paste" class="co-paste" rows="9" spellcheck="false" autocomplete="off"
+      placeholder="TBX1.…"></textarea>
+    <p class="co-info small" aria-live="polite"></p>
+    <div class="co-check"><p class="small muted">Sending needs JavaScript.</p></div>
+    <p><button class="button co-send" type="submit" disabled>Send</button></p>
+    <p class="co-result" aria-live="polite"></p>
+  </form>
+</div>
+<h2>What's in it</h2>
+<p>Only NPC data: NPC IDs and names, where they stand, what they sell or teach and for how much, and whether an
+Alliance or Horde character opened them. Nothing about your characters or account. The export window lists the
+counts before you copy it.</p>
+<h2>What happens next</h2>
+<p>Submissions wait in a review queue. An NPC goes into Tradebook once two different players agree on it (or it's
+checked in game), so a single report can't change anything by itself. Each release brings the new data to
+everyone. Tradebook also shares scans in game automatically, so this page is only an extra way to help.</p>
+<p class="small muted">Spam protection by Cloudflare Turnstile. See <a href="$ROOT$privacy/">privacy</a> for what's
+kept.</p>
+""".replace("$SITEKEY$", html.escape(TURNSTILE_SITEKEY))
+    site.write("contribute/index.html", "Contribute NPC data", body,
+               "Send the vendors, trainers and auctioneers Tradebook scanned for you to the community database.")
+
+
 def privacy_page(site):
     body = """
 <h1>Privacy</h1>
-<p class="lead">No accounts, no forms and no cookies. This page lists everything this website and Tradebook's price
+<p class="lead">No accounts and no cookies. This page lists everything this website and Tradebook's price
 server do with your visit.</p>
 
 <h2>Settings in your browser</h2>
@@ -1760,6 +1804,15 @@ neither does the server.</p>
 and shows only what Blizzard returns (level, race, class, faction, ruleset, guild, professions and recipes).
 Nothing is stored: the answer is kept in Cloudflare's cache for up to an hour, then forgotten. Names typed into it
 aren't logged.</p>
+
+<h2>Contributing NPC data</h2>
+<p>The <a href="$ROOT$contribute/">contribute page</a> sends the <code>/tb export</code> string you paste. What's kept:
+the NPC data inside it (no character or account names), its counts, the addon version and the time. It waits for
+review and goes into Tradebook only once another player's reports agree.</p>
+<p>To stop spam, the page uses <a href="https://www.cloudflare.com/turnstile-privacy-policy/" rel="noopener">Cloudflare
+Turnstile</a> (on that page only) to check that a real browser is sending, and allows 5 submissions per hour from
+one connection. For that limit, a code made from your IP address is kept for up to 24 hours; the code changes every
+day and the address itself isn't stored.</p>
 
 <h2>Visitor counts</h2>
 <p>The site uses <a href="https://www.cloudflare.com/web-analytics/" rel="noopener">Cloudflare Web Analytics</a> to
@@ -1843,6 +1896,7 @@ def main():
     about_page(site)
     privacy_page(site)
     blackwater_page(site, names)
+    contribute_page(site)
     changelog_page(site)
     search_page(site)
     vendors_index(site, vendors, names, factions)

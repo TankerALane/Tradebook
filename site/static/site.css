@@ -463,3 +463,19 @@ a.tag.kind:hover { text-decoration: none; background: rgba(76, 211, 182, .12); }
 .ch-missing .pc-table-wrap { margin-top: 8px; }
 .pc-tbl.ch-tbl td { white-space: normal; }
 .ch-tbl tr.ch-now td:first-child { box-shadow: inset 3px 0 0 var(--teal); }
+
+/* Contribute NPC data (/contribute/, src/contribute.ts) */
+.co-steps { padding-left: 1.4em; }
+.co-steps li { margin: 4px 0; }
+.co-form { max-width: 760px; margin: 16px 0 24px; }
+.co-paste {
+  width: 100%; box-sizing: border-box; resize: vertical; min-height: 9em;
+  background: var(--bg); color: var(--text); border: 1px solid var(--panel-edge); border-radius: 8px;
+  padding: 10px 12px; font: 13px/1.45 ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+.co-paste:focus { outline: 2px solid var(--teal); outline-offset: 1px; }
+.co-info, .co-result { min-height: 1.4em; margin: 8px 0; }
+.co-info.is-ok::before, .co-result.is-ok::before { content: "\2713  "; color: var(--teal); font-weight: 700; }
+.co-info.is-bad::before, .co-result.is-bad::before { content: "!  "; color: var(--danger); font-weight: 700; }
+.co-check { min-height: 65px; margin: 12px 0 4px; }
+.co-send[disabled] { opacity: .45; cursor: not-allowed; }

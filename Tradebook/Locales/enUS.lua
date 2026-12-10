@@ -26,7 +26,7 @@ L.HELP_LINES = {
     "/tb link <item link or ID> - its price history address on tradebook.cc (with /tb prices on)",
     "/tb blackwater - the way to the nearest Blackwater auction house, with a waypoint",
     "/tb de - what your disenchants gave, by item level band",
-    "/tb share - share your vendor and trainer scans with everyone",
+    "/tb export - share your vendor, trainer and auctioneer scans with everyone (also /tb share)",
     "/tb net - in-game sharing: what was sent and heard (/tb net test: queue 20 test messages)",
     "/tb default - use the default Professions window this time",
     "/tb options - open settings",
@@ -376,14 +376,14 @@ L.VENDOR_PAY_GOLD = "Gold"
 L.VENDOR_PAY_TOKENS = "Tokens or currency (Merchant's Favor...)"
 L.VENDOR_FILTER_SOURCE = "Data from"
 L.SHARE_BUTTON = "Share your scans"
-L.SHARE_TIP = "Send the vendors and trainers you've scanned so everyone gets them in the next update (/tb share)."
-L.SHARE_TITLE = "Share vendor scans"
-L.SHARE_HELP = "1. Click Select all and copy (Ctrl+C).\n2. Open this address in your browser, paste into the form"
-    .. " and submit (free GitHub account needed). Only vendor data is shared: names, places, items, prices"
-    .. " and whether Alliance or Horde opened them."
+L.SHARE_TIP = "Send the vendors, trainers and auctioneers you've scanned so everyone gets them in the next update (/tb export)."
+L.SHARE_TITLE = "Share NPC scans"
+L.SHARE_HELP = "1. Click Select all and copy (Ctrl+C).\n2. Open this address in your browser, paste into the box"
+    .. " and send it (no account needed). Only NPC data is shared: names, places, items, prices, what"
+    .. " trainers teach and whether Alliance or Horde opened them."
 L.SHARE_NOTHING = "Nothing to share yet: open some vendors or trainers first (Tradebook scans them automatically)."
 L.SHARE_SELECT = "Select all"
-L.SHARE_COUNT = "New or changed: %d vendors, %d trainers. Confirmed unchanged: %d."
+L.SHARE_COUNT = "New or changed: %d vendors, %d trainers, %d auctioneers. Confirmed unchanged: %d."
 L.SHARE_ALL = "Include earlier scans"
 L.SHARE_NOTHING_NEW = "Nothing new since your last share. Tick \"Include earlier scans\" to share everything again."
 L.SOLD_BY_VENDORS = "Sold by vendors you've visited (%d)"

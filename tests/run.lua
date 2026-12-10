@@ -2948,5 +2948,38 @@ test("enchant slots from the recipe name", function()
     eq(S(nil), nil)
 end)
 
+test("export: /tb export packs the share text and unpacks it the same", function()
+    local S = ns.Share
+    eq(S.Adler32("Wikipedia"), 0x11E60398)
+    local vendors = { [1250] = { name = "Drake Lindgren", seenAt = 1765000000, loc = { m = 1429, x = 47.6, y = 41.6 },
+        items = { [2678] = { p = 10, s = -1 }, [159] = { p = 25, s = -1 }, [2320] = { p = 10, s = 5 } } } }
+    local trainers = { [1103] = { name = "Eldrin", skill = 197, seenAt = 1765000100, loc = { m = 1429, x = 43, y = 65.2 },
+        services = { "Linen Cloak|Tailoring|available|0|1|1|50|Tailoring" } } }
+    local text = S.Encode(vendors, "1.15.8", "2.0.0", trainers, { auctioneers = {
+        [2622] = { name = "Auctioneer Beardo", side = "Blackwater", seenAt = 1765000200, loc = { m = 1446, x = 52, y = 29.6 } } } })
+    assert(text:find("\nA~2622~Auctioneer Beardo~1446~52~29.6~1765000200~B", 1, true), text)
+    local packed = S.Pack(text)
+    assert(packed:match("^TBX1%.%x+%.\n[A-Za-z0-9+/\n]+$"), packed)
+    for line in packed:gmatch("[^\n]+") do assert(#line <= 64, line) end
+    eq(S.Unpack(packed), text)
+    eq(S.Unpack("  " .. packed:gsub("\n", "\r\n ") .. "\n"), text, "spaces and line breaks don't matter")
+    -- Long, repetitive text (dictionary past 4096 codes) and every byte value.
+    local parts = {}
+    for i = 1, 4000 do parts[#parts + 1] = "I~" .. (i * 7919 % 100000) .. "~" .. i .. "~-1~" end
+    for b = 0, 255 do parts[#parts + 1] = string.char(b) end
+    local long = table.concat(parts, "\n")
+    eq(S.Unpack(S.Pack(long)), long)
+    eq(S.Unpack(S.Pack("")), "")
+    eq(S.Unpack(S.Pack("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")), "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "the KwKwK case")
+    -- Damage is caught.
+    local body = packed:sub(1, -3) .. (packed:sub(-2, -2) == "A" and "B" or "A") .. packed:sub(-1)
+    eq(select(2, S.Unpack(body)) ~= nil, true, "a changed letter")
+    eq(S.Unpack("TBV1~x"), nil)
+    -- The same string the website and the merge script are tested with.
+    eq(S.Pack("TBV1~1.15.8~2.0.0~1~0\nV~1250~Drake Lindgren~1429~47.6~41.6~1765000000\nI~2678~10~-1~\nI~2678~10~-1~"),
+        "TBX1.37de1b03.\nKhCKwxPwxFwxGouHB+GQuGENgh+GAKK0EGQ1GB+IhyMJrMogJhpNxkM5yMpugg0G\n"
+        .. "Q5Pw0G4uG0sgswGI3G0XGE4nAKJMLGw3hQxjAtgc7ns/glCgY")
+end)
+
 print(string.format("%d passed, %d failed", passed, failed))
 if failed > 0 then os.exit(1) end

@@ -1,7 +1,8 @@
 -- Core/Share.lua
--- /tb share: your vendor scans as text to paste into a GitHub issue ("Vendor data" form), so
+-- /tb export (also /tb share): your vendor, trainer and auctioneer scans as a packed string to
+-- paste on tradebook.cc/contribute/ (older copies sent the plain text to a GitHub issue), so
 -- they can be merged into the community database (Data/CommunityVendors.lua) for everyone.
--- Only vendor data is shared: vendor names, IDs, where they stand, what they sell and for how
+-- Only NPC data is shared: NPC names, IDs, where they stand, what they sell or teach and for how
 -- much. Nothing about your characters or account.
 --
 -- Format (one record per line, fields separated by "~"):
@@ -30,8 +31,8 @@ local L, Compat = ns.L, ns.Compat
 local Share = {}
 ns.Share = Share
 
-local ISSUE_URL = "https://github.com/TankerALane/Tradebook/issues/new?template=vendor-data.yml"
-Share.ISSUE_URL = ISSUE_URL
+local CONTRIBUTE_URL = "https://tradebook.cc/contribute/"
+Share.CONTRIBUTE_URL = CONTRIBUTE_URL
 
 local function clean(s)
     return (tostring(s or ""):gsub("[~\r\n|]", " "))
@@ -291,6 +292,128 @@ function Share.Decode(text)
     return vendors, trainers, confirmed, disenchants, auctioneers
 end
 
+-- /tb export: the share text above, packed into a shorter string to paste on tradebook.cc/contribute/.
+-- Format "TBX1.<checksum>.<data>", where:
+--   checksum  Adler-32 of the share text, 8 lowercase hex digits
+--   data      the share text's bytes, LZW-compressed (dictionary starts with the 256 byte values;
+--             new codes up to 65535, then no more; code number i is written with
+--             min(16, bit length of 256 + i) bits), the bits taken 6 at a time, first bit first, as
+--             A-Z a-z 0-9 + /, the last group padded with zero bits
+-- Spaces and line breaks anywhere are ignored (Pack breaks the data every 64 characters). The
+-- website (site/src/tbexport.ts) and the merge script (scripts/merge_vendor_shares.py) read it too.
+-- Written for Tradebook; plain arithmetic only, so it runs on any Lua 5.1.
+local B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+local B64_VALUE = {}
+for i = 1, 64 do B64_VALUE[B64:byte(i)] = i - 1 end
+local MAX_CODE = 65535
+
+-- PURE. Adler-32 of a string, as a number.
+function Share.Adler32(s)
+    local a, b = 1, 0
+    for i = 1, #s do
+        a = (a + s:byte(i)) % 65521
+        b = (b + a) % 65521
+    end
+    return b * 65536 + a
+end
+
+local function codeWidth(i)
+    local n, w = 256 + i, 0
+    while n >= 1 do n, w = math.floor(n / 2), w + 1 end
+    return w < 16 and w or 16
+end
+
+-- PURE. The packed export string for share text.
+function Share.Pack(text)
+    text = text or ""
+    local out, line = {}, {}
+    local acc, nbits, count = 0, 0, 0
+    local function put(code)
+        local w = codeWidth(count)
+        count = count + 1
+        acc = acc * 2 ^ w + code
+        nbits = nbits + w
+        while nbits >= 6 do
+            nbits = nbits - 6
+            local scale = 2 ^ nbits
+            local v = math.floor(acc / scale)
+            acc = acc - v * scale
+            line[#line + 1] = B64:sub(v + 1, v + 1)
+            if #line == 64 then
+                out[#out + 1] = table.concat(line)
+                line = {}
+            end
+        end
+    end
+    local dict, nextCode, w = {}, 256, nil
+    for i = 1, #text do
+        local c = text:byte(i)
+        if w == nil then
+            w = c
+        else
+            local key = w * 256 + c
+            local code = dict[key]
+            if code then
+                w = code
+            else
+                put(w)
+                if nextCode <= MAX_CODE then
+                    dict[key] = nextCode
+                    nextCode = nextCode + 1
+                end
+                w = c
+            end
+        end
+    end
+    if w then put(w) end
+    if nbits > 0 then
+        local v = acc * 2 ^ (6 - nbits)
+        line[#line + 1] = B64:sub(v + 1, v + 1)
+    end
+    if #line > 0 then out[#out + 1] = table.concat(line) end
+    return ("TBX1.%08x.\n"):format(Share.Adler32(text)) .. table.concat(out, "\n")
+end
+
+-- PURE. The share text from a packed string, or nil plus an error.
+function Share.Unpack(s)
+    s = (s or ""):gsub("%s+", "")
+    local sum, data = s:match("^TBX1%.(%x%x%x%x%x%x%x%x)%.([A-Za-z0-9+/]*)$")
+    if not sum then return nil, "not a Tradebook export" end
+    local entries, out, nextCode = {}, {}, 256
+    local acc, nbits, count, prev = 0, 0, 0, nil
+    for i = 1, #data do
+        acc = acc * 64 + B64_VALUE[data:byte(i)]
+        nbits = nbits + 6
+        local w = codeWidth(count)
+        if nbits >= w then
+            nbits = nbits - w
+            local scale = 2 ^ nbits
+            local code = math.floor(acc / scale)
+            acc = acc - code * scale
+            count = count + 1
+            local entry
+            if code < 256 then
+                entry = string.char(code)
+            elseif entries[code] then
+                entry = entries[code]
+            elseif prev and code == nextCode then
+                entry = prev .. prev:sub(1, 1)
+            else
+                return nil, "damaged export"
+            end
+            if prev and nextCode <= MAX_CODE then
+                entries[nextCode] = prev .. entry:sub(1, 1)
+                nextCode = nextCode + 1
+            end
+            out[#out + 1] = entry
+            prev = entry
+        end
+    end
+    local text = table.concat(out)
+    if ("%08x"):format(Share.Adler32(text)) ~= sum:lower() then return nil, "checksum doesn't match" end
+    return text
+end
+
 local sharePopup
 local function ensure()
     if sharePopup then return sharePopup end
@@ -312,13 +435,13 @@ local function ensure()
     popup.help:SetPoint("TOPLEFT", 14, -32)
     popup.help:SetPoint("RIGHT", -14, 0)
     popup.help:SetJustifyV("TOP")
-    -- Step 2: the issue form address, selectable.
+    -- Step 2: the website's address, selectable.
     popup.url = CreateFrame("EditBox", nil, popup, "InputBoxTemplate")
     popup.url:SetSize(480, 20)
     popup.url:SetPoint("TOPLEFT", popup.help, "BOTTOMLEFT", 6, -8)
     popup.url:SetAutoFocus(false)
     popup.url:SetScript("OnEditFocusGained", function(self) self:HighlightText() end)
-    popup.url:SetScript("OnTextChanged", function(self) self:SetText(ISSUE_URL) end)
+    popup.url:SetScript("OnTextChanged", function(self) self:SetText(CONTRIBUTE_URL) end)
     -- The share text, selected for copying.
     local scroll = CreateFrame("ScrollFrame", nil, popup, "UIPanelScrollFrameTemplate")
     scroll:SetPoint("TOPLEFT", popup.url, "BOTTOMLEFT", -4, -12)
@@ -362,13 +485,14 @@ function Share.Show()
     p.all:SetChecked(s.shareAll == true)
     local text, nv, nt, stats = Share.Encode(ns.db.vendors, build, version, ns.db.trainers, {
         community = ns.CommunityVendors, communityTrainers = ns.CommunityTrainers,
+        auctioneers = ns.db.auctioneers,
         since = not s.shareAll and s.lastShareAt or nil })
-    p.text = text
-    p.box:SetText(text)
-    p.url:SetText(ISSUE_URL)
-    local count = nv + nt
+    p.text = Share.Pack(text)
+    p.box:SetText(p.text)
+    p.url:SetText(CONTRIBUTE_URL)
+    local count = nv + nt + stats.auctioneers
     p.help:SetText(count > 0 and L.SHARE_HELP or (s.lastShareAt and not s.shareAll and L.SHARE_NOTHING_NEW or L.SHARE_NOTHING))
-    p.count:SetText(L.SHARE_COUNT:format(stats.vendors, stats.trainers, stats.confirmed))
+    p.count:SetText(L.SHARE_COUNT:format(stats.vendors, stats.trainers, stats.auctioneers, stats.confirmed))
     p:Show()
     if count > 0 then
         p.box:SetFocus()

@@ -3,7 +3,15 @@
 Sources (any mix):
   --issues            open GitHub issues labelled "vendor-data" (needs the gh CLI); merged issues
                       are listed so they can be closed
-  --file PATH         a text file with one or more pasted shares (starting with TBV1)
+  --file PATH         a text file with one or more pasted shares (starting with TBV1, or packed
+                      /tb export strings starting with TBX1)
+  --d1                pending submissions from tradebook.cc/contribute/ (Cloudflare D1, through its
+                      REST API). Needs TB_D1_ACCOUNT_ID, TB_D1_DATABASE_ID and TB_D1_TOKEN (a token
+                      with D1 Edit) in the repo's .env file (git-ignored) or the environment.
+                      Website submissions are anonymous, so a vendor or trainer from them is only
+                      merged once a second source reports it too: another submission, or a share
+                      from another source in the same run (--file, --issues). The rest wait; a
+                      submission is marked merged when nothing in it is waiting any more.
 Stored databases: docs/research/community_vendors.json and community_trainers.json (in git).
 Generated: Tradebook/Data/CommunityVendors.lua and CommunityTrainers.lua (what the addon loads).
 
@@ -27,7 +35,7 @@ Every field is checked (numbers in range, names without markup); bad lines are s
     python -I scripts/merge_vendor_shares.py --issues
     python -I scripts/merge_vendor_shares.py --file shares.txt
 """
-import argparse, json, os, re, subprocess, sys
+import argparse, json, os, re, subprocess, sys, urllib.request, zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DB = os.path.join(ROOT, "docs", "research", "community_vendors.json")
@@ -38,6 +46,106 @@ SERVICE_OK = re.compile(r"^[^\x00-\x1f|~\\\"]{0,80}$")
 
 NAME_OK = re.compile(r"^[^\x00-\x1f|~\\\"]{1,64}$")
 COST_OK = re.compile(r"^((currency|item):\d{1,7}:\d{1,7};?)+$")
+
+
+B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+MAX_TEXT = 2_000_000
+
+
+def unpack(packed):
+    """The share text in an /tb export string (TBX1, see Tradebook/Core/Share.lua), or None."""
+    s = re.sub(r"\s+", "", packed)
+    m = re.match(r"^TBX1\.([0-9a-fA-F]{8})\.([A-Za-z0-9+/]*)$", s)
+    if not m:
+        return None
+    entries, out, prev, next_code = {}, bytearray(), None, 256
+    acc = nbits = count = 0
+    for ch in m.group(2):
+        acc = (acc << 6) | B64.index(ch)
+        nbits += 6
+        w = min(16, (256 + count).bit_length())
+        if nbits < w:
+            continue
+        nbits -= w
+        code = acc >> nbits
+        acc &= (1 << nbits) - 1
+        count += 1
+        if code < 256:
+            entry = bytes([code])
+        elif code in entries:
+            entry = entries[code]
+        elif prev is not None and code == next_code:
+            entry = prev + prev[:1]
+        else:
+            return None
+        if prev is not None and next_code <= 65535:
+            entries[next_code] = prev + entry[:1]
+            next_code += 1
+        out += entry
+        if len(out) > MAX_TEXT:
+            return None
+        prev = entry
+    if "%08x" % zlib.adler32(bytes(out)) != m.group(1).lower():
+        return None
+    return out.decode("utf-8", errors="replace")
+
+
+def shares_in(text):
+    """The share texts in a paste: plain TBV1 shares and packed TBX1 strings, in order."""
+    out = []
+    for part in re.split(r"(?=TBX1\.)", text):
+        if part.startswith("TBX1."):
+            # The string ends where the paste's other words start: drop trailing words until it reads.
+            head = re.match(r"TBX1\.[0-9a-fA-F]{8}\.[A-Za-z0-9+/\s]*", part).group(0)
+            words = list(re.finditer(r"\S+", head))
+            got = None
+            for end in range(len(words), max(0, len(words) - 20), -1):
+                got = unpack("".join(w.group(0) for w in words[:end]))
+                if got is not None:
+                    rest = part[words[end - 1].end():]
+                    break
+            if got is None:
+                print("  skipped a damaged TBX1 string", file=sys.stderr)
+                continue
+            part = got + "\n" + rest
+        out += [c for c in re.split(r"(?=TBV1~)", part) if c.startswith("TBV1~")]
+    return out
+
+
+def load_env():
+    """KEY=value lines from the repo's .env (git-ignored), under what's already in the environment."""
+    path = os.path.join(ROOT, ".env")
+    env = {}
+    if os.path.exists(path):
+        for line in open(path, encoding="utf-8"):
+            k, sep, v = line.strip().partition("=")
+            if sep and not k.startswith("#"):
+                env[k.strip()] = v.strip().strip("'\"")
+    env.update({k: v for k, v in os.environ.items() if k.startswith("TB_D1_")})
+    return env
+
+
+class D1:
+    """The contribute page's D1 database, through Cloudflare's REST API."""
+
+    def __init__(self):
+        env = load_env()
+        missing = [k for k in ("TB_D1_ACCOUNT_ID", "TB_D1_DATABASE_ID", "TB_D1_TOKEN") if not env.get(k)]
+        if missing:
+            sys.exit("--d1 needs %s in .env (see site/DEPLOY.md)" % ", ".join(missing))
+        self.url = "https://api.cloudflare.com/client/v4/accounts/%s/d1/database/%s/query" % (
+            env["TB_D1_ACCOUNT_ID"], env["TB_D1_DATABASE_ID"])
+        self.token = env["TB_D1_TOKEN"]
+
+    def query(self, sql, params=()):
+        req = urllib.request.Request(self.url, data=json.dumps({"sql": sql, "params": list(params)}).encode(),
+                                     headers={"Authorization": "Bearer " + self.token,
+                                              "Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=30) as res:
+            out = json.load(res)
+        if not out.get("success"):
+            sys.exit("D1 error: %s" % out.get("errors"))
+        return out["result"][0].get("results", [])
 
 
 def parse(text):
@@ -229,6 +337,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--issues", action="store_true")
     ap.add_argument("--file", action="append", default=[])
+    ap.add_argument("--d1", action="store_true")
     args = ap.parse_args()
     db = json.load(open(DB, encoding="utf-8")) if os.path.exists(DB) else {}
     tdb = json.load(open(TDB, encoding="utf-8")) if os.path.exists(TDB) else {}
@@ -240,16 +349,58 @@ def main():
                               "--json", "number,body"], capture_output=True, text=True, check=True).stdout
         for issue in json.loads(raw):
             texts.append(("issue #%d" % issue["number"], issue["body"]))
+    # Parsed shares: (label, vendors, trainers, confirmed). One paste can hold several shares.
+    shares = []
     for label, text in texts:
-        # One paste can hold several shares.
-        for chunk in re.split(r"(?=TBV1~)", text):
-            vendors, trainers, confirmed = parse(chunk)
-            if vendors or trainers or confirmed:
-                added = merge(db, vendors)
-                tadded = merge_trainers(tdb, trainers)
-                conf = apply_confirmations(db, tdb, confirmed)
-                print("%s: %d vendors (%d new items), %d trainers (%d new services), %d confirmed unchanged" % (
-                    label, len(vendors), added, len(trainers), tadded, conf))
+        for chunk in shares_in(text):
+            shares.append((label,) + parse(chunk))
+    d1, waiting = None, 0
+    if args.d1:
+        d1 = D1()
+        # Every submission counts towards a second report; only pending ones are merged.
+        rows = d1.query("SELECT id, status, merged, share FROM submissions WHERE status != 'rejected' ORDER BY id")
+        subs = []
+        for row in rows:
+            parsed = [parse(c) for c in shares_in(row["share"])]
+            subs.append((row, parsed))
+        reporters = {}  # "V:npc" / "T:npc" -> set of sources
+        for row, parsed in subs:
+            for vendors, trainers, _ in parsed:
+                for npc in vendors:
+                    reporters.setdefault("V:%d" % npc, set()).add(row["id"])
+                for npc in trainers:
+                    reporters.setdefault("T:%d" % npc, set()).add(row["id"])
+        for _, vendors, trainers, _ in shares:
+            for npc in vendors:
+                reporters.setdefault("V:%d" % npc, set()).add("run")
+            for npc in trainers:
+                reporters.setdefault("T:%d" % npc, set()).add("run")
+        for row, parsed in subs:
+            if row["status"] != "pending":
+                continue
+            done = set(row["merged"].split())
+            for vendors, trainers, confirmed in parsed:
+                ready_v = {n: v for n, v in vendors.items()
+                           if "V:%d" % n not in done and len(reporters["V:%d" % n]) >= 2}
+                ready_t = {n: t for n, t in trainers.items()
+                           if "T:%d" % n not in done and len(reporters["T:%d" % n]) >= 2}
+                done |= {"V:%d" % n for n in ready_v} | {"T:%d" % n for n in ready_t}
+                # Confirmations only move dates of NPCs already in the database: applied once.
+                shares.append(("submission #%d" % row["id"], ready_v, ready_t,
+                               confirmed if "C" not in done else []))
+                done.add("C")
+            left = sum(1 for vendors, trainers, _ in parsed for key in
+                       ["V:%d" % n for n in vendors] + ["T:%d" % n for n in trainers] if key not in done)
+            waiting += left
+            row["done"], row["left"] = " ".join(sorted(done)), left
+        d1.rows = [row for row, _ in subs if row["status"] == "pending"]
+    for label, vendors, trainers, confirmed in shares:
+        if vendors or trainers or confirmed:
+            added = merge(db, vendors)
+            tadded = merge_trainers(tdb, trainers)
+            conf = apply_confirmations(db, tdb, confirmed)
+            print("%s: %d vendors (%d new items), %d trainers (%d new services), %d confirmed unchanged" % (
+                label, len(vendors), added, len(trainers), tadded, conf))
     os.makedirs(os.path.dirname(DB), exist_ok=True)
     json.dump(db, open(DB, "w", encoding="utf-8", newline="\n"), indent=1, sort_keys=True)
     write_lua(db)
@@ -257,6 +408,17 @@ def main():
     write_trainers_lua(tdb)
     print("community database: %d vendors, %d items; %d trainers, %d services" % (
         len(db), sum(len(v["items"]) for v in db.values()), len(tdb), sum(len(t["services"]) for t in tdb.values())))
+    if d1:
+        # Only after the files are written: what's merged is recorded so it isn't merged twice.
+        merged = 0
+        for row in d1.rows:
+            status = "merged" if row["left"] == 0 else "pending"
+            merged += status == "merged"
+            d1.query("UPDATE submissions SET merged = ?, status = ?, processed_at = CASE WHEN ? = 'merged' "
+                     "THEN unixepoch() ELSE processed_at END WHERE id = ?",
+                     (row["done"], status, status, row["id"]))
+        print("website submissions: %d pending looked at, %d fully merged; %d NPC reports wait for a second "
+              "report" % (len(d1.rows), merged, waiting))
 
 
 if __name__ == "__main__":

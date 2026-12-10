@@ -77,5 +77,5 @@ Tradebook works on its own. These add more when installed:
 ### Notes
 - **WoW Forever only.**
 - Recipe sources are checked against Forever's own game data, QuestieDB (read while you play, nothing copied) and Forever websites. Anything only one source names is marked "(unconfirmed)".
-- Commands: `/tb` opens Tradebook, `/tb web <item>` gives its tradebook.cc link, `/tb help` lists the rest. `/tb share` sends your scans through the [Vendor data form](https://github.com/TankerALane/Tradebook/issues/new?template=vendor-data.yml) if you'd like to help that way too.
+- Commands: `/tb` opens Tradebook, `/tb web <item>` gives its tradebook.cc link, `/tb help` lists the rest. `/tb export` gives your scans as a string to paste on [tradebook.cc/contribute](https://tradebook.cc/contribute/) if you'd like to help that way too.
 - Website: https://tradebook.cc. Free and open source (MIT): https://github.com/TankerALane/Tradebook. Bug reports welcome on GitHub.
