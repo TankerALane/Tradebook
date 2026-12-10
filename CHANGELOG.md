@@ -1,5 +1,18 @@
 # Changelog
 
+## v2.0.1
+
+### Data
+- New vendors: Lunnix Sprocketslip (Winterspring), Baker Masterson (Western Plaguelands), Nergal (Un'Goro Crater), Thanthaldis Snowgleam and Zan Shivsproket (Alterac Mountains), Murndan Derth and Wenna Silkbeard (Wetlands), Vargus (Silithus), Crazk Sparks (Stranglethorn Vale), Bernie Heisten (Blasted Lands), Jadenvis Seawatcher, Harklane and Savanne (Feralas) and Dawn Brightstar (Elwynn Forest). 906 vendors, 12,717 items.
+- New trainer: Matthew Hooper (Fishing, Redridge Mountains). 243 trainers, 4,840 services.
+- Disenchanting: 1,431 disenchants in 36 bands.
+- NPC factions confirmed in game: 36 more (31 Alliance, 5 Horde), and 10 more now seen from both sides (in Everlook, Gadgetzan, Booty Bay, Ratchet and Zephras Isle). 732 confirmed.
+
+### Website
+- **A new home page**: search comes first, with results as you type, then the site's tools, the addon, and how the data grows.
+- Search results open the right page again (they could open the home page instead).
+- The changelog shows each release's introduction, sub-headings, nested lists and links; the oldest release was missing.
+
 ## v2.0.0
 
 ### What's new in 2.0

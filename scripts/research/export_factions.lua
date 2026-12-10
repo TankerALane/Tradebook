@@ -119,7 +119,7 @@ for id, e in pairs(found) do
         added = added + 1
     end
     local wasBoth = k.A and k.H
-    k.name = e.name or k.name
+    k.name = k.name or e.name -- a name once known stays (other clients report translated names)
     k.kind = k.kind or e.kind
     if e.A then k.A = true end
     if e.H then k.H = true end
