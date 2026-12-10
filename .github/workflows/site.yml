@@ -10,6 +10,8 @@ name: Website
 # CLOUDFLARE_ACCOUNT_ID, TB_PRIVATE_WORDS (comma separated words that must never appear on the
 # site; the build fails if one does). Without the Cloudflare secrets the site is built and
 # checked but not published.
+# The Pages Functions (site/functions) read BLIZZARD_CLIENT_ID and BLIZZARD_CLIENT_SECRET from the
+# Pages project's own secrets (Cloudflare dashboard), not from here.
 on:
   push:
     tags:
@@ -70,7 +72,8 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy site/dist --project-name=tradebook --branch=${{ (github.event_name == 'push' || inputs.live) && 'main' || 'preview' }} --commit-dirty=true
+          workingDirectory: site # so Cloudflare picks up site/functions (character lookup, previews, /i/ links)
+          command: pages deploy dist --project-name=tradebook --branch=${{ (github.event_name == 'push' || inputs.live) && 'main' || 'preview' }} --commit-dirty=true
 
       - name: Not published (no Cloudflare secrets yet)
         if: env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == ''

@@ -714,6 +714,11 @@ def home(site, vendors, items_sold):
       whole community.</p>
       <p class="actions"><a class="button" href="{cf}" rel="noopener">Download on CurseForge</a>
         <a class="button ghost" href="$ROOT$search/">Search vendors and items</a></p>
+      <form class="ch-form home-ch" action="$ROOT$character/" role="search">
+        <label for="home-ch" class="visually-hidden">Look up a character</label>
+        <input id="home-ch" name="n" class="filter" type="search" placeholder="Look up a character: Name Surname" autocomplete="off" spellcheck="false" required>
+        <button class="button ghost" type="submit">Look up</button>
+      </form>
       <p class="credit">Free and open source (MIT) &middot; by Decoupled Lane Studio</p>
     </div>
     <div class="pwin" aria-hidden="true">
@@ -1698,6 +1703,39 @@ auction house.</p>
                "and when buying or selling there is worth it.")
 
 
+def character_page(site, rd, out):
+    """/character/: the character lookup (site/src/charpage.ts, functions/api/character.ts), and
+    data/recipes.json, every profession's recipes for its "known" and "not learned yet" lists."""
+    by_prof = {}
+    for rid, r in rd.recipes.items():
+        sk = rd.skill_line(rid)
+        if sk in PROFESSIONS:
+            made = r[1]
+            by_prof.setdefault(str(sk), []).append([rid, r[0], rd.required_skill(rid)[0] or 0, " ".join(rd.kinds(rid)),
+                                                    rd.names.item(made)[1] if made else 1])
+    for rows in by_prof.values():
+        rows.sort(key=lambda x: (x[2], x[1]))
+    path = out / "data" / "recipes.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(by_prof, ensure_ascii=False, separators=(",", ":")), encoding="utf-8", newline="\n")
+    body = """
+<h1>Character lookup</h1>
+<p class="lead">Any WoW Forever character's professions: skill, known recipes, and the ones still to learn.</p>
+<div class="char-lookup" data-root="$ROOT$">
+  <form class="ch-form" role="search">
+    <label for="ch-name" class="visually-hidden">Name and surname</label>
+    <input id="ch-name" name="n" class="filter" type="search" placeholder="Name Surname" autocomplete="off" spellcheck="false" required>
+    <button class="button" type="submit">Look up</button>
+  </form>
+  <div class="ch-out" aria-live="polite"><p class="muted">Type a character's name and surname. The lookup needs JavaScript.</p></div>
+</div>
+<p class="small muted">Shows only what Blizzard's public profile API returns for the character, as of its last
+logout. Nothing is stored; see <a href="$ROOT$privacy/">privacy</a>.</p>
+"""
+    site.write("character/index.html", "Character lookup", body,
+               "Look up a WoW Forever character's professions: skill levels, known recipes and the ones still to learn.")
+
+
 def privacy_page(site):
     body = """
 <h1>Privacy</h1>
@@ -1716,6 +1754,12 @@ Cloudflare, which carries the traffic as it does for every site it serves (see
 <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare's privacy policy</a>).</p>
 <p>The prices come from Blizzard's auction house API, about once an hour. That data has no seller or buyer names, and
 neither does the server.</p>
+
+<h2>Character lookup</h2>
+<p>The <a href="$ROOT$character/">character lookup</a> asks Blizzard's public profile API for the name you type,
+and shows only what Blizzard returns (level, race, class, faction, ruleset, guild, professions and recipes).
+Nothing is stored: the answer is kept in Cloudflare's cache for up to an hour, then forgotten. Names typed into it
+aren't logged.</p>
 
 <h2>Visitor counts</h2>
 <p>The site uses <a href="https://www.cloudflare.com/web-analytics/" rel="noopener">Cloudflare Web Analytics</a> to
@@ -1818,6 +1862,7 @@ def main():
     disenchant_page(site, names)
     search_index(out, vendors, items_sold, names, trainers, rd)
     item_links(site, out, items)
+    character_page(site, rd, out)
     gaps_page(site, vendors, trainers, names, factions)
     write_sitemap(site)
     total = check_output(out)

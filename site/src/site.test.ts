@@ -147,3 +147,39 @@ test("craft over time: cost and keep per house from the items' history", async (
     const gap = merge([h([2 * H], [100]), h([], []), h([H], [300])], [undefined, undefined, undefined], 3 * H);
     assert.deepEqual(craftSeries(d, items, [0.05], gap).cost[0], [null, 230, 230]);
 });
+
+test("character: names, the profile cut down, recipes matched by name", async () => {
+    const { characterSlug, shapeCharacter, matchRecipes } = await import("./character.ts");
+    assert.equal(characterSlug("  Aria Brightwind "), "aria-brightwind");
+    assert.equal(characterSlug("aria-brightwind"), "aria-brightwind");
+    assert.equal(characterSlug("Élodie Vane"), "élodie-vane");
+    assert.equal(characterSlug("aria"), null);
+    assert.equal(characterSlug("aria bright wind"), null);
+    assert.equal(characterSlug("a1 b2"), null);
+    assert.equal(characterSlug("<script> x"), null);
+    const c = shapeCharacter({
+        name: "Aria", surname: "Brightwind", level: 35, race: { name: "Undead" }, character_class: { name: "Priest" },
+        faction: { name: "Horde" }, ruleset: { name: "Normal", id: 2 }, last_login_timestamp: 1796880071000, experience: 5,
+    }, {
+        primaries: [{ profession: { name: "Tailoring", id: 197 }, tiers: [{ skill_points: 145, max_skill_points: 225,
+            tier: { name: "Tailoring" }, known_recipes: [{ name: "Brown Linen Shirt", id: 1 }, { name: "Bolt of Linen Cloth", id: 2 }] }] }],
+        secondaries: [{ profession: { name: "Fishing", id: 356 }, tiers: [{ skill_points: 140, max_skill_points: 225, known_recipes: [] }] }],
+    });
+    assert.deepEqual([c.name, c.surname, c.level, c.race, c.cls, c.faction, c.ruleset, c.guild, c.lastLogin],
+        ["Aria", "Brightwind", 35, "Undead", "Priest", "Horde", "Normal", null, 1796880071]);
+    assert.deepEqual(c.professions.map((p) => [p.id, p.primary, p.skill, p.max, p.known.length]), [[197, true, 145, 225, 2], [356, false, 140, 225, 0]]);
+    assert.equal(shapeCharacter({ name: "X" }, null).professions.length, 0);
+    const rows: [number, string, number, string, number][] = [[3915, "Brown Linen Shirt", 1, "auto", 1], [2963, "Bolt of Linen Cloth", 1, "auto", 1], [7623, "Brown Linen Robe", 30, "trainer", 1]];
+    const m = matchRecipes(rows, [...c.professions[0].known, { id: 9, name: "Disenchant" }]);
+    assert.deepEqual([m.known.map((r) => r[0]), m.missing.map((r) => r[0])], [[3915, 2963], [7623]]);
+});
+
+test("previews: bots only, prices in house order", async () => {
+    const { isPreviewBot, previewText } = await import("./preview.ts");
+    assert.equal(isPreviewBot("Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)"), true);
+    assert.equal(isPreviewBot("facebookexternalhit/1.1"), true);
+    assert.equal(isPreviewBot("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36"), false);
+    assert.equal(previewText([{ house: "normal-horde", market: 9800, quantity: 3 }, { house: "normal-alliance", market: 10200, quantity: 5 },
+        { house: "normal-blackwater", market: 500, quantity: 0 }]), "Auction house now: Alliance 1g 2s, Horde 98s (Normal, market price).");
+    assert.equal(previewText([]), null);
+});

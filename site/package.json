@@ -5,10 +5,11 @@
   "description": "Interactive parts of tradebook.cc (prices, charts); the pages come from scripts/build_site.py",
   "scripts": {
     "build": "esbuild src/main.ts --bundle --minify --format=iife --target=es2019 --outfile=build/app.js",
-    "check": "tsc --noEmit",
+    "check": "tsc --noEmit && tsc --noEmit -p functions",
     "test": "node --test \"src/*.test.ts\""
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260702.1",
     "@types/node": "^22.20.7",
     "esbuild": "0.25.12",
     "typescript": "5.9.3"

@@ -44,3 +44,7 @@ build/
 node_modules/
 server/**/dist/
 *.tsbuildinfo
+
+# Local secrets for `wrangler pages dev` (site/functions); never committed
+site/.dev.vars
+site/.wrangler/

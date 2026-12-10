@@ -441,3 +441,25 @@ a.tag.kind:hover { text-decoration: none; background: rgba(76, 211, 182, .12); }
   .pb-market { font-size: 1.2rem; }
   .pb-line { font-size: .78rem; white-space: normal; }
 }
+
+/* Character lookup (site/src/charpage.ts) */
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.ch-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 16px 0; max-width: 520px; }
+.ch-form input { flex: 1 1 220px; min-width: 0; }
+.home-ch { margin: 18px 0 6px; }
+.ch-head h2 { margin: 0 0 4px; }
+.ch-head p { margin: 4px 0; }
+.ch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-top: 16px; }
+.ch-prof-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.ch-prof-head h2 { margin: 0; font-size: 1.25rem; }
+.ch-skill { color: var(--text); font-weight: 600; }
+.ch-bar { height: 8px; border-radius: 4px; background: var(--panel-2); margin: 8px 0 12px; overflow: hidden; }
+.ch-bar span { display: block; height: 100%; background: var(--teal); border-radius: 4px; }
+.ch-sub { font-size: 1rem; margin: 12px 0 6px; }
+.ch-known { list-style: none; margin: 8px 0 0; padding: 0; columns: 2 200px; column-gap: 18px; font-size: .92rem; }
+.ch-known li { padding: 2px 0; break-inside: avoid; }
+.ch-missing { margin-top: 12px; }
+.ch-missing summary { cursor: pointer; color: var(--teal); }
+.ch-missing .pc-table-wrap { margin-top: 8px; }
+.pc-tbl.ch-tbl td { white-space: normal; }
+.ch-tbl tr.ch-now td:first-child { box-shadow: inset 3px 0 0 var(--teal); }
