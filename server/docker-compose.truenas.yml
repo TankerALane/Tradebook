@@ -1,0 +1,97 @@
+# Tradebook price server for TrueNAS SCALE: Apps → Discover → Custom App → paste this YAML.
+# Before saving, replace every CHANGE_ME:
+#   - the three passwords: letters and digits only (make them in the TrueNAS shell with
+#     `openssl rand -hex 24`, once per password); TB_WRITER_PASSWORD and TB_READER_PASSWORD each
+#     appear twice and must match;
+#   - BLIZZARD_CLIENT_ID / BLIZZARD_CLIENT_SECRET: the "Tradebook Forever" client (develop.battle.net).
+# Secrets live only in the TrueNAS app settings, never in git or chat.
+# Folders (checkpoint C, server/DEPLOY.md): /mnt/smbshare/tradebook/{db (999:999, 700), raw and
+# backups (1000:1000, 750)}. Outside misc_apps on purpose (not in the Backblaze backup).
+# Only the API has a port (8780 on the TrueNAS); the Cloudflare tunnel app points to it.
+# Limits (deploy → resources): db 2 GB / 2 cores, fetcher 1 GB / 1 core, api 256 MB / half a core.
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: tradebook
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: CHANGE_ME_POSTGRES_PASSWORD
+      TB_WRITER_PASSWORD: CHANGE_ME_WRITER_PASSWORD
+      TB_READER_PASSWORD: CHANGE_ME_READER_PASSWORD
+    volumes:
+      - /mnt/smbshare/tradebook/db:/var/lib/postgresql/data
+    configs:
+      - source: init_roles
+        target: /docker-entrypoint-initdb.d/10-roles.sh
+        mode: 0555
+    shm_size: 256mb
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d tradebook"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 2g, cpus: "2.0" }
+    networks: [internal]
+
+  fetcher:
+    image: ghcr.io/tankeralane/tradebook-fetcher:latest
+    pull_policy: always
+    environment:
+      DATABASE_URL: postgres://tb_writer:CHANGE_ME_WRITER_PASSWORD@db:5432/tradebook
+      BLIZZARD_CLIENT_ID: CHANGE_ME_CLIENT_ID
+      BLIZZARD_CLIENT_SECRET: CHANGE_ME_CLIENT_SECRET
+      BLIZZARD_REGION: us
+      BACKUP_KEEP: "7"
+    volumes:
+      - /mnt/smbshare/tradebook/raw:/data/raw
+      - /mnt/smbshare/tradebook/backups:/backups
+    depends_on:
+      db: { condition: service_healthy }
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 1g, cpus: "1.0" }
+    networks: [internal, outside]
+
+  api:
+    image: ghcr.io/tankeralane/tradebook-api:latest
+    pull_policy: always
+    environment:
+      DATABASE_URL: postgres://tb_reader:CHANGE_ME_READER_PASSWORD@db:5432/tradebook
+      BLIZZARD_REGION: us
+    ports:
+      - "8780:8080"
+    depends_on:
+      db: { condition: service_healthy }
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 256m, cpus: "0.5" }
+    networks: [internal, outside]
+
+networks:
+  internal:
+    internal: true # the database is reachable only from the two services above
+  outside: {}
+
+# The database roles, made once on the first start (same as server/db/init-roles.sh; "$$" is a
+# plain "$" here).
+configs:
+  init_roles:
+    content: |
+      #!/bin/sh
+      set -eu
+      psql -v ON_ERROR_STOP=1 --username "$$POSTGRES_USER" --dbname "$$POSTGRES_DB" -v dbname="$$POSTGRES_DB" \
+          -v writer_pw="$$TB_WRITER_PASSWORD" -v reader_pw="$$TB_READER_PASSWORD" <<'SQL'
+      CREATE ROLE tb_writer LOGIN PASSWORD :'writer_pw';
+      CREATE ROLE tb_reader LOGIN PASSWORD :'reader_pw';
+      REVOKE ALL ON DATABASE :"dbname" FROM PUBLIC;
+      GRANT CONNECT ON DATABASE :"dbname" TO tb_writer, tb_reader;
+      ALTER SCHEMA public OWNER TO tb_writer;
+      GRANT USAGE ON SCHEMA public TO tb_reader;
+      ALTER DEFAULT PRIVILEGES FOR ROLE tb_writer IN SCHEMA public GRANT SELECT ON TABLES TO tb_reader;
+      SQL

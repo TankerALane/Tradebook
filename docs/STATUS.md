@@ -71,7 +71,11 @@ Plan: `docs/PLAN.md`. Newest at the top.
   test vectors also checked by the Lua tests, fetcher, api; Postgres 17 roles tb_writer/tb_reader; daily
   partitions; Dockerfiles; docker-compose.dev.yml; .github/workflows/images.yml → GHCR). Local Docker run OK:
   15 houses in ~30 s, ~180 MB, ~44k history rows per Blizzard update (updates seen 90 min apart), projected
-  9–12 GB year one; backups keep 7 (user, 2026-12-09). Next: checkpoint B (GHCR images pullable).
+  9–12 GB year one; backups keep 7 (user, 2026-12-09). Checkpoints B–H done 2026-12-09 (server/DEPLOY.md):
+  GHCR images public; TrueNAS app "tradebook" (server/docker-compose.truenas.yml, data in
+  /mnt/smbshare/tradebook, outside the Backblaze-backed misc_apps); tunnel api.tradebook.cc; Cloudflare cache,
+  /v1/ rate limit, Full (strict); Uptime Kuma (health + `"stale":false`); backup test restore OK (15 houses,
+  63,709 current, 108,989 history rows). Next: 24-hour TrueNAS report, then Phase 4 (website).
 - Second-player checks (`/tbdev nettest`, dev addon; second account on another PC): same faction, whispers and
   the channel work both ways. Sender names arrive as "Name Surname" (space) and whispering that string works.
   Horde and Alliance can't hear each other: the channel is split by faction, whispers fail.
