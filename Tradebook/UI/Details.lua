@@ -487,7 +487,7 @@ function Pane:AddVendors(itemID, indent)
     self:Add({ indent = indent, text = L.SOLD_BY, color = W.GOLD })
     for _, row in ipairs(rows) do
         local name = row.name or ("NPC " .. row.npcID)
-        local price = ns.Merchants.PriceText({ price = row.price, cost = row.cost })
+        local price = ns.Merchants.PriceText(row)
         self:Add({ indent = indent + 1, text = price ~= "" and (name .. "  " .. price) or name,
             right = vendorPlace(row),
             onClick = row.waypoint and function() vendorSetWaypoint(row) end or nil,

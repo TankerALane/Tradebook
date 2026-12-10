@@ -383,6 +383,7 @@ L.SHARE_HELP = "1. Click Select all and copy (Ctrl+C).\n2. Open this address in 
     .. " trainers teach and whether Alliance or Horde opened them."
 L.SHARE_NOTHING = "Nothing to share yet: open some vendors or trainers first (Tradebook scans them automatically)."
 L.SHARE_SELECT = "Select all"
+L.VENDOR_STACK_PRICE = "%s for %d" -- a vendor's price for a stack: "20c for 5"
 L.SHARE_COUNT = "New or changed: %d vendors, %d trainers, %d auctioneers. Confirmed unchanged: %d."
 L.SHARE_ALL = "Include earlier scans"
 L.SHARE_NOTHING_NEW = "Nothing new since your last share. Tick \"Include earlier scans\" to share everything again."

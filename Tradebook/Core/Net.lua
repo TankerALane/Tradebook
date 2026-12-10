@@ -140,6 +140,7 @@ function Net.Fingerprint(kind, e, community)
         for _, id in ipairs(ids) do
             local it = e.items[id]
             parts[#parts + 1] = table.concat({ id, it.p or "", (it.s or -1) >= 0 and "L" or "", it.c or "" }, ":")
+                .. (it.q and ("x" .. it.q) or "")
         end
         return Net.Hash(table.concat(parts, ";"))
     end
@@ -390,7 +391,7 @@ function Net.CleanVendor(e, now)
         if it.c ~= nil and (type(it.c) ~= "string" or #it.c > 120) then return nil end
         n = n + 1
         if n > 400 then return nil end
-        items[itemID] = { p = it.p, s = tonumber(it.s) or -1, c = it.c }
+        items[itemID] = { p = it.p, s = tonumber(it.s) or -1, c = it.c, q = ns.Merchants.Stack(it.q) }
     end
     if n == 0 then return nil end
     return { name = e.name, loc = e.loc, seenAt = okTime(e.seenAt, now), items = items,

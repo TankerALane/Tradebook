@@ -53,7 +53,7 @@ end
 ---------------------------------------------------------------------------
 
 local function priceText(row)
-    local text = ns.Merchants.PriceText({ price = row.price, cost = row.cost })
+    local text = ns.Merchants.PriceText(row)
     if text == "" then return W.ColorText(W.GREY, L.VENDOR_NO_PRICE) end
     -- Questie rows already say "Questie", which means a base price; the tooltip explains it.
     if row.price and not row.priceSeen and not row.cost and row.source ~= "questie" then

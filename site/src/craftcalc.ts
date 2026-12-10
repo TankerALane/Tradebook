@@ -13,7 +13,8 @@ export interface Reagent {
     q: number; // quality
     href: string;
     icon?: string;
-    vendor?: number; // copper each, when a vendor sells it for gold
+    vendor?: number; // copper each, when a vendor sells it for gold (may have a fraction: sold in stacks)
+    vendorStack?: [number, number]; // [how many one purchase gives, its price], when a vendor sells it in stacks
 }
 
 export interface CalcData {

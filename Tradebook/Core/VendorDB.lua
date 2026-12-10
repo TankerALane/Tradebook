@@ -33,7 +33,9 @@ function VendorDB.AddSaved(items, vendors, source)
             end
             rec.name = rec.name or it.n
             if not rec.vendors[npc] then
+                -- price is for the whole stack (stack items per purchase: the window's count, else the game data's)
                 rec.vendors[npc] = { npcID = npc, itemID = itemID, name = e.name, source = source, price = it.p,
+                    stack = it.q or (ns.VendorStacks and ns.VendorStacks[itemID]),
                     cost = it.c, stock = it.s, loc = e.loc, seenAt = e.seenAt, priceSeen = it.p ~= nil, agree = e.agree }
             end
         end
@@ -59,8 +61,11 @@ function VendorDB.AddQuestie(items, index, prices, windows, mayBeOut)
                     items[q.itemID] = rec
                 end
                 rec.name = rec.name or q.name
-                rec.vendors[npc] = { npcID = npc, source = "questie", price = prices and prices[q.itemID],
-                    priceSeen = false }
+                -- prices are per item; a vendor asks for the whole stack (Empty Vial: 4c each, 20c for 5)
+                local stack = ns.VendorStacks and ns.VendorStacks[q.itemID]
+                local per = prices and prices[q.itemID]
+                rec.vendors[npc] = { npcID = npc, source = "questie", price = per and math.floor(per * (stack or 1) + 0.5),
+                    stack = stack, priceSeen = false }
             end
         end
     end

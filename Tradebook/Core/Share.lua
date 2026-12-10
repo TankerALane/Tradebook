@@ -8,7 +8,9 @@
 -- Format (one record per line, fields separated by "~"):
 --   TBV1~<game build>~<Tradebook version>~<vendors>
 --   V~<npcID>~<name>~<uiMapID>~<x>~<y>~<seenAt>
---   I~<itemID>~<gold price or "">~<stock>~<cost or "">      (items of the V line above)
+--   I~<itemID>~<gold price or "">~<stock>~<cost or "">~<stack or "">   (items of the V line above;
+--                           the price is for the stack: how many one purchase gives, when more than 1.
+--                           Older copies read only the first fields)
 --   T~<npcID>~<name>~<skillLineID>~<uiMapID>~<x>~<y>~<seenAt>   (a trainer)
 --   S~<name>~<subText>~<type>~<level>~<skill req>~<cost>~<prof>  (its services, as read)
 --   C~<npcID>~<seenAt>      a vendor you scanned that still matches the community data
@@ -50,6 +52,7 @@ function Share.VendorMatches(e, c)
         local ci = c.items[itemID]
         if not ci then return false end
         if (it.c or "") ~= (ci.c or "") then return false end
+        if it.q and it.q ~= ci.q then return false end -- the community data doesn't know the stack yet
         if it.p and not ci.p then return false end
         if it.p and ci.p and (it.p > ci.p or it.p < ci.p * DISCOUNT) then return false end
     end
@@ -164,6 +167,7 @@ function Share.Encode(vendors, build, version, trainers, opts)
         for _, itemID in ipairs(items) do
             local it = e.items[itemID]
             out[#out + 1] = table.concat({ "I", itemID, it.p or "", it.s or -1, clean(it.c or "") }, "~")
+                .. (it.q and ("~" .. it.q) or "")
         end
         addSide("V", npc, e)
     end
@@ -244,7 +248,8 @@ function Share.Decode(text)
                 loc = tonumber(f[4]) and { m = tonumber(f[4]), x = tonumber(f[5]), y = tonumber(f[6]) } or nil }
             vendors[tonumber(f[2])] = current
         elseif f[1] == "I" and current and tonumber(f[2]) then
-            current.items[tonumber(f[2])] = { p = tonumber(f[3]), s = tonumber(f[4]) or -1, c = f[5] ~= "" and f[5] or nil }
+            current.items[tonumber(f[2])] = { p = tonumber(f[3]), s = tonumber(f[4]) or -1, c = f[5] ~= "" and f[5] or nil,
+                q = tonumber(f[6]) }
         elseif f[1] == "T" and tonumber(f[2]) then
             trainer = { name = f[3], skill = tonumber(f[4]), seenAt = tonumber(f[8]), services = {},
                 loc = tonumber(f[5]) and { m = tonumber(f[5]), x = tonumber(f[6]), y = tonumber(f[7]) } or nil }

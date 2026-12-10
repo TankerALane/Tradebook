@@ -383,6 +383,7 @@ a.tag.kind:hover { text-decoration: none; background: rgba(76, 211, 182, .12); }
 .cc-tbl tbody th { color: var(--text); white-space: normal; }
 .cc-tbl tbody th .icon { vertical-align: middle; margin-right: 6px; }
 .cc-tbl tr.cc-sum th, .cc-tbl tr.cc-sum td { border-top: 1px solid var(--panel-edge); font-weight: 600; }
+.cc-stack { font-size: .78rem; font-weight: 400; margin-top: 2px; }
 .cc-tag { font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted);
   border: 1px solid var(--panel-edge); border-radius: 999px; padding: 0 6px; }
 .cc-gain { color: var(--teal); }

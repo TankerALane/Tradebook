@@ -277,8 +277,20 @@ def where_html(name, loc, names):
             % (esc(names.zone(loc.get("m"))), loc["x"], loc["y"], esc(way)))
 
 
+def add_vendor_stacks(vendors):
+    """A vendor's price is for a whole stack (Empty Vial: 20c for 5). Items without the count from a
+    vendor window ("q") get it from the game data (Data/VendorStacks.lua)."""
+    stacks = {int(k): int(v) for k, v in lua_table_rows("VendorStacks.lua", r"^\[(\d+)\]=(\d+),")}
+    for v in vendors.values():
+        for item_id, it in (v.get("items") or {}).items():
+            if not it.get("q") and stacks.get(int(item_id), 1) > 1:
+                it["q"] = stacks[int(item_id)]
+
+
 def item_cost_html(it, names):
     price = money_html(it.get("p")) if it.get("p") else ""
+    if price and (it.get("q") or 1) > 1:
+        price += ' <span class="muted">for %d</span>' % it["q"]
     token = cost_html(it.get("c"), names)
     return " + ".join(x for x in (price, token) if x) or '<span class="muted">free</span>'
 
@@ -1343,9 +1355,17 @@ def recipe_page(site, rd, rid):
 
 
 def vendor_price(rd, item_id):
-    """The lowest gold price a vendor sells an item for (copper), or None (not sold, or tokens only)."""
-    prices = [it.get("p") for _, _, it in rd.items_sold.get(item_id, []) if it.get("p") and not it.get("c")]
+    """The lowest gold price a vendor sells one of an item for (copper, may have a fraction: vendors sell
+    some items in stacks, Empty Vial 20c for 5 = 4c each), or None (not sold, or tokens only)."""
+    prices = [it["p"] / (it.get("q") or 1) for _, _, it in rd.items_sold.get(item_id, []) if it.get("p") and not it.get("c")]
     return min(prices) if prices else None
+
+
+def vendor_stack(rd, item_id):
+    """[how many, price] of the cheapest vendor stack, for items vendors sell in stacks, or None."""
+    stacks = [(it["p"] / it["q"], it["q"], it["p"]) for _, _, it in rd.items_sold.get(item_id, [])
+              if it.get("p") and not it.get("c") and (it.get("q") or 1) > 1]
+    return list(min(stacks)[1:]) if stacks else None
 
 
 def craft_calc_html(rd, made, lo, hi, reag):
@@ -1363,7 +1383,10 @@ def craft_calc_html(rd, made, lo, hi, reag):
             r["icon"] = ICON_URL % (18, names.icon(item_id))
         vp = vendor_price(rd, item_id)
         if vp:
-            r["vendor"] = vp
+            r["vendor"] = round(vp, 2)
+            stack = vendor_stack(rd, item_id)
+            if stack:
+                r["vendorStack"] = stack
         reagents.append(r)
     data = {"reagents": reagents}
     if made:
@@ -1870,6 +1893,7 @@ def main():
         global API_META
         API_META = '<meta name="tb-api" content="%s">\n' % esc(sys.argv[sys.argv.index("--api") + 1])
     vendors = {k: v for k, v in load_json(RESEARCH / "community_vendors.json").items() if isinstance(v, dict)}
+    add_vendor_stacks(vendors)
     names = Names(load_json(RESEARCH / "site_game_data.json"))
     factions = load_json(RESEARCH / "npc_factions.json", {})
     trainers = {k: v for k, v in load_json(RESEARCH / "community_trainers.json").items() if isinstance(v, dict)}

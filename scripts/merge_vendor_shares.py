@@ -209,7 +209,10 @@ def parse(text):
             p = int(f[2]) if f[2].isdigit() and 0 < int(f[2]) < 100_000_000 else None
             s = int(f[3]) if re.match(r"^-?\d+$", f[3]) and -1 <= int(f[3]) < 100_000 else -1
             c = f[4].strip() if COST_OK.match(f[4].strip()) else None
+            q = int(f[5]) if len(f) > 5 and f[5].isdigit() and 1 < int(f[5]) <= 1000 else None
             cur["items"][item] = {"p": p, "s": s, "c": c, "seenAt": cur["seenAt"]}
+            if q:
+                cur["items"][item]["q"] = q  # the price is for this many (a vendor stack)
     return (vendors, trainers, confirmed) if ok else ({}, {}, [])
 
 
@@ -231,6 +234,8 @@ def merge(db, vendors):
                 continue
             if it["p"] and (not o.get("p") or it["p"] > o["p"]):
                 o["p"] = it["p"]
+            if it.get("q"):
+                o["q"] = it["q"]
             if it["seenAt"] >= o.get("seenAt", 0):
                 o["s"], o["c"], o["seenAt"] = it["s"], it["c"] or o.get("c"), it["seenAt"]
     return added
@@ -310,7 +315,8 @@ def write_lua(db):
         "-- (vendor scans players shared with /tb share). Do not hand-edit.",
         "--",
         "-- [npcID] = { name, loc = { m = uiMapID, x, y }, seenAt, items = { [itemID] = { p = gold price",
-        "-- (highest reported, i.e. before reputation discounts), s = stock (-1 unlimited), c = token cost } } }",
+        "-- (highest reported, i.e. before reputation discounts; for the whole stack), s = stock (-1 unlimited),",
+        "-- c = token cost, q = how many one purchase gives (when more than 1 and a window reported it) } } }",
         "",
         "local _, ns = ...",
         "",
@@ -327,6 +333,7 @@ def write_lua(db):
             if it.get("p"): parts.append("p=%d" % it["p"])
             parts.append("s=%d" % it.get("s", -1))
             if it.get("c"): parts.append("c=%s" % lua_str(it["c"]))
+            if it.get("q"): parts.append("q=%d" % it["q"])
             items.append("[%s]={%s}" % (ik, ",".join(parts)))
         out.append("[%s]={name=%s,%sseenAt=%d,items={%s}}," % (key, lua_str(v["name"]), locs, v.get("seenAt", 0), ",".join(items)))
     out += ["}", ""]

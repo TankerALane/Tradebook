@@ -9,7 +9,8 @@
 --     limited = { [recipeID] = true } (seen with limited stock on any visit),
 --     prices = { [recipeID] = copper } (gold price on the last visit it was listed, with your
 --       reputation discount; not for recipes bought with Merchant's Favor or other tokens),
---     items = { [itemID] = { n = name, p = gold price, s = stock (-1 unlimited),
+--     items = { [itemID] = { n = name, p = gold price (for the whole stack), s = stock (-1 unlimited),
+--       q = how many one purchase gives (only when more than 1: Empty Vial 20c for 5),
 --       c = "currency:3402:60;item:1234:2" token / currency cost } } (everything it sells, last visit),
 --     loc = { m = uiMapID, x, y (0-100), z = zone name, c = continent, wx, wy (world yards) },
 --     sides = "A" | "H" | "AH": which factions' characters opened it (both = a neutral NPC),
@@ -137,16 +138,24 @@ function Merchants.RecipeItemOf(recipeID)
 end
 
 -- One item's stock (numAvailable, -1 unlimited), gold price (nil when it costs only tokens or
--- currency such as Merchant's Favor) and name, from the modern or the classic API.
+-- currency such as Merchant's Favor), name, any gold price and how many one purchase gives (the
+-- price is for that many), from the modern or the classic API.
 local function stockOf(i)
     local info = Compat.Call("C_MerchantFrame.GetItemInfo", i)
     if type(info) == "table" then
         local gold = info.price and info.price > 0 and info.price or nil
-        return info.numAvailable, (not info.hasExtendedCost) and gold or nil, info.name, gold
+        return info.numAvailable, (not info.hasExtendedCost) and gold or nil, info.name, gold, info.stackCount
     end
-    local name, _, price, _, numAvailable, _, _, extendedCost = Compat.Call("GetMerchantItemInfo", i)
+    local name, _, price, quantity, numAvailable, _, _, extendedCost = Compat.Call("GetMerchantItemInfo", i)
     local gold = price and price > 0 and price or nil
-    return numAvailable, (not extendedCost) and gold or nil, name, gold
+    return numAvailable, (not extendedCost) and gold or nil, name, gold, quantity
+end
+
+-- PURE. How many items one purchase gives, when more than 1, or nil.
+function Merchants.Stack(quantity)
+    quantity = tonumber(quantity)
+    if quantity and quantity > 1 and quantity <= 1000 then return math.floor(quantity) end
+    return nil
 end
 
 -- Token / currency cost of an item ("currency:3402:60;item:1234:2"), or nil.
@@ -203,9 +212,9 @@ local function read()
     for i = 1, count do
         local itemID = itemIDOf(i)
         if itemID then
-            local stock, price, name, anyGold = stockOf(i)
+            local stock, price, name, anyGold, quantity = stockOf(i)
             local cost = costOf(i)
-            items[itemID] = { n = name, p = anyGold, s = tonumber(stock) or -1, c = cost }
+            items[itemID] = { n = name, p = anyGold, s = tonumber(stock) or -1, c = cost, q = Merchants.Stack(quantity) }
             local recipeID = ns.RecipeItems and ns.RecipeItems[itemID]
             if recipeID then
                 seen[recipeID] = tonumber(stock) or -1
@@ -326,9 +335,13 @@ function Merchants.Search(vendors, text, pos, limit)
 end
 
 -- "2s 50c" / "60 Merchant's Favor" / both, for a search row { price, cost }.
+-- row: { price (for the whole stack), stack (items per purchase, nil = 1), cost }.
 function Merchants.PriceText(row)
     local parts = {}
-    if row.price then parts[#parts + 1] = ns.Prices.Money(row.price) end
+    if row.price then
+        local money = ns.Prices.Money(row.price)
+        parts[#parts + 1] = (row.stack and row.stack > 1) and ns.L.VENDOR_STACK_PRICE:format(money, row.stack) or money
+    end
     for kind, id, value in (row.cost or ""):gmatch("(%a+):([^:;]+):(%d+)") do
         local name
         if kind == "currency" then

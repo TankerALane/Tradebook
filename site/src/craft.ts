@@ -10,7 +10,7 @@ import { createChart, type PriceChart } from "./chart.ts";
 import { calcItems, column, type CalcData, type Column } from "./craftcalc.ts";
 import { createCraftChart, type CraftChart } from "./craftchart.ts";
 import { CUT, SITE_HOUSES, STORE_SHOWN, houseKey, load, readChoice, save, toggled, type House } from "./houses.ts";
-import { moneyHtml } from "./money.ts";
+import { moneyHtml, moneyText } from "./money.ts";
 
 function esc(s: string): string {
     return s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -79,7 +79,9 @@ export function initCraft(box: HTMLElement): void {
         const head = `<tr><th scope="col">Reagent</th>${houses.map((h) =>
             `<th scope="col"><span class="pc-swatch" style="background:var(--${h.faction.toLowerCase()})"></span>${esc(h.faction)}${h === choice.mine ? " <span class=\"muted\">(yours)</span>" : ""}</th>`).join("")}</tr>`;
         const rows = d.reagents.map((r, i) => `<tr><th scope="row">${r.icon ? `<img class="icon i18" src="${esc(r.icon)}" width="18" height="18" alt="" loading="lazy">` : ""}`
-            + `<a class="q${r.q}" href="${esc(r.href)}">${esc(r.name)}</a> <span class="muted">× ${r.qty}</span></th>`
+            + `<a class="q${r.q}" href="${esc(r.href)}">${esc(r.name)}</a> <span class="muted">× ${r.qty}</span>`
+            + (r.vendorStack ? `<div class="cc-stack muted">Vendors sell ${r.vendorStack[0]} for ${moneyText(r.vendorStack[1])}</div>` : "")
+            + "</th>"
             + houses.map((_h, k) => cell(k, (c) => c.source[i] === null ? '<span class="muted">no price</span>'
                 : `${moneyHtml(c.cost[i])}${c.source[i] === "vendor" ? ' <span class="cc-tag">vendor</span>' : ""}`)).join("") + "</tr>").join("");
         const total = `<tr class="cc-sum"><th scope="row">Total cost</th>${houses.map((_h, k) => cell(k, (c) =>
@@ -113,7 +115,7 @@ export function initCraft(box: HTMLElement): void {
         }
         body!.innerHTML = `<div class="pc-table-wrap cc-wrap"><table class="pc-tbl cc-tbl"><thead>${head}</thead><tbody>${rows}${total}${sell}</tbody></table></div>`
             + `<p class="pb-help">Auction prices are market prices (the average of the cheapest 15% listed); a reagent a vendor sells`
-            + ` for less uses the vendor's price. The cut: 5% at Alliance and Horde, 15% at Blackwater.`
+            + ` for less uses the vendor's price (per item, for items vendors sell in stacks). The cut: 5% at Alliance and Horde, 15% at Blackwater.`
             + `${d.made ? " Vendors for: what a vendor pays for it, from the game's data (no cut)." : ""}</p>`;
     }
 

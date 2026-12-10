@@ -13,6 +13,7 @@ local PURE_FILES = {
     "Tradebook/Data/RecipeVendors.lua",
     "Tradebook/Data/RecipeItems.lua",
     "Tradebook/Data/ItemPrices.lua",
+    "Tradebook/Data/VendorStacks.lua",
     "Tradebook/Data/SellPrices.lua",
     "Tradebook/Data/CommunityVendors.lua",
     "Tradebook/Data/CommunityTrainers.lua",
@@ -2979,6 +2980,44 @@ test("export: /tb export packs the share text and unpacks it the same", function
     eq(S.Pack("TBV1~1.15.8~2.0.0~1~0\nV~1250~Drake Lindgren~1429~47.6~41.6~1765000000\nI~2678~10~-1~\nI~2678~10~-1~"),
         "TBX1.37de1b03.\nKhCKwxPwxFwxGouHB+GQuGENgh+GAKK0EGQ1GB+IhyMJrMogJhpNxkM5yMpugg0G\n"
         .. "Q5Pw0G4uG0sgswGI3G0XGE4nAKJMLGw3hQxjAtgc7ns/glCgY")
+end)
+
+test("vendor stacks: the price is for the stack, and the stack size travels", function()
+    local nsx = loadAddon()
+    eq(nsx.VendorStacks[3371], 5, "Empty Vial: 5 per purchase (game data)")
+    eq(nsx.VendorStacks[2320], nil, "Coarse Thread: one at a time")
+    local M = nsx.Merchants
+    eq(M.Stack(5), 5)
+    eq(M.Stack(1), nil)
+    eq(M.Stack("x"), nil)
+    eq(M.Stack(5000), nil, "nonsense")
+    nsx.Prices.Money = function(c) return c .. "c" end
+    eq(M.PriceText({ price = 20, stack = 5 }), "20c for 5")
+    eq(M.PriceText({ price = 10 }), "10c")
+    -- Vendor rows: a scan's own count, else the game data's; Questie's per-item price becomes the stack's.
+    local V = nsx.VendorDB
+    local items = V.AddSaved({}, { [66] = { name = "Tharynn", items = {
+        [3371] = { p = 20, s = -1 }, [3372] = { p = 200, s = -1, q = 5 }, [2320] = { p = 10, s = -1 } } } }, "community")
+    eq(items[3371].vendors[66].stack, 5)
+    eq(items[3372].vendors[66].stack, 5)
+    eq(items[2320].vendors[66].stack, nil)
+    V.AddQuestie(items, { { itemID = 3371, name = "Empty Vial", vendors = { 99 } } }, { [3371] = 4 })
+    eq(items[3371].vendors[99].price, 20, "4c each = 20c for 5")
+    eq(items[3371].vendors[99].stack, 5)
+    -- Shared on I lines (a 6th field older copies skip) and back.
+    local S = nsx.Share
+    local text = S.Encode({ [66] = { name = "Tharynn", seenAt = 5, items = {
+        [3371] = { p = 20, s = -1, q = 5 }, [2320] = { p = 10, s = -1 } } } }, "b", "v")
+    assert(text:find("\nI~3371~20~-1~~5", 1, true), text)
+    assert(text:find("\nI~2320~10~-1~\n", 1, true) or text:find("\nI~2320~10~-1~$"), text)
+    local vendors = S.Decode(text)
+    eq(vendors[66].items[3371].q, 5)
+    eq(vendors[66].items[2320].q, nil)
+    -- A scan that knows the stack isn't "unchanged" from community data that doesn't.
+    eq(S.VendorMatches({ items = { [3371] = { p = 20, s = -1, q = 5 } } }, { items = { [3371] = { p = 20, s = -1 } } }), false)
+    eq(S.VendorMatches({ items = { [3371] = { p = 20, s = -1, q = 5 } } }, { items = { [3371] = { p = 20, s = -1, q = 5 } } }), true)
+    eq(nsx.Net.CleanVendor({ name = "Tharynn", loc = { m = 1429, x = 40, y = 40 }, seenAt = 5,
+        items = { [3371] = { p = 20, s = -1, q = 5 } } }, 10).items[3371].q, 5)
 end)
 
 print(string.format("%d passed, %d failed", passed, failed))
