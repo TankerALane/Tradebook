@@ -57,6 +57,8 @@ jobs:
       - name: Build
         env:
           TB_PRIVATE_WORDS: ${{ secrets.TB_PRIVATE_WORDS }}
+          # The map's background art (site/DEPLOY.md, Map art). Repository variable MAP_ART = off hides it.
+          TB_MAP_ART: ${{ vars.MAP_ART || 'on' }}
         run: python -I scripts/build_site.py
 
       - name: Keep the built site (hand-run only)

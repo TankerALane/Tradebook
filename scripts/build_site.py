@@ -267,14 +267,34 @@ def write_sitemap(site):
                                          encoding="utf-8", newline="\n")
 
 
-def where_html(name, loc, names):
-    """Zone and coordinates with a Copy /way button, or ''."""
+_MAP_IDS = None
+
+
+def map_ids():
+    """The maps on /map/ (uiMapIDs as text): the continents, the zones on them and MAP_EXTRA."""
+    global _MAP_IDS
+    if _MAP_IDS is None:
+        geo = load_json(ROOT / "data" / "maps.json", {}).get("maps", {})
+        _MAP_IDS = {k for k, m in geo.items() if int(k) in MAP_KEEP or int(k) in MAP_EXTRA
+                    or (m["type"] == 3 and m.get("continent") in MAP_KEEP)}
+    return _MAP_IDS
+
+
+def on_map(loc):
+    """Does an NPC with this location show on /map/?"""
+    return bool(loc) and loc.get("x") is not None and str(loc.get("m")) in map_ids()
+
+
+def where_html(name, loc, names, npc_id=None):
+    """Zone and coordinates with a Copy /way button (and a Map link for npc_id), or ''."""
     if not loc or loc.get("x") is None:
         return ""
     way = way_text(name, loc, names)
+    link = (' <a class="map-link" href="$ROOT$map/?npc=%s">Map</a>' % esc(str(npc_id))
+            if npc_id is not None and on_map(loc) else "")
     return ('%s <span class="muted">%.1f, %.1f</span> '
-            '<button class="copy" data-copy="%s" title="Copy a TomTom waypoint command">Copy /way</button>'
-            % (esc(names.zone(loc.get("m"))), loc["x"], loc["y"], esc(way)))
+            '<button class="copy" data-copy="%s" title="Copy a TomTom waypoint command">Copy /way</button>%s'
+            % (esc(names.zone(loc.get("m"))), loc["x"], loc["y"], esc(way), link))
 
 
 def add_vendor_stacks(vendors):
@@ -336,7 +356,7 @@ def vendor_page(site, npc_id, v, names, factions):
     <a href="{wdb}/npc/{id}" rel="noopener">Map and details on warcraftdb</a>
   </footer>
 </section>
-""".format(name=esc(name), where=where_html(name, v.get("loc"), names), faction=faction_html(npc_id, factions),
+""".format(name=esc(name), where=where_html(name, v.get("loc"), names, npc_id), faction=faction_html(npc_id, factions),
            likely=('<div class="panel-pad">%s</div>' % LIKELY_NOTE) if is_likely(npc_id, factions) else "",
            rows="".join(rows), count=len(items), seen=esc(date_text(v.get("seenAt"))),
            conf=int(v.get("confirmations") or 0), wdb=WARCRAFTDB, id=esc(npc_id))
@@ -382,7 +402,7 @@ def item_page(site, item_id, sellers, names, factions, rd=None):
     rows = []
     for npc_id, v, it in sorted(sellers, key=lambda s: ((s[2].get("p") or 0), (s[1].get("name") or ""))):
         vname = v.get("name") or "NPC %s" % npc_id
-        where = where_html(vname, v.get("loc"), names) or '<span class="muted">Location not recorded</span>'
+        where = where_html(vname, v.get("loc"), names, npc_id) or '<span class="muted">Location not recorded</span>'
         rows.append(
             '<li class="seller">'
             '<div class="seller-head"><a href="$ROOT$vendor/%s/">%s</a> %s</div>'
@@ -396,8 +416,10 @@ def item_page(site, item_id, sellers, names, factions, rd=None):
         facts.append("Requires level %d" % level)
     sold = ""
     if sellers:
-        sold = '<h2>Sold by %d vendor%s</h2>\n<ul class="sellers">%s</ul>\n%s' % (
-            len(sellers), "" if len(sellers) == 1 else "s", "".join(rows),
+        on = any(on_map(v.get("loc")) for _, v, _ in sellers)
+        sold = '<h2>Sold by %d vendor%s</h2>\n%s<ul class="sellers">%s</ul>\n%s' % (
+            len(sellers), "" if len(sellers) == 1 else "s",
+            '<p><a href="$ROOT$map/?item=%d">Show the vendors on the map</a></p>\n' % item_id if on else "", "".join(rows),
             LIKELY_NOTE if any(is_likely(n, factions) for n, _, _ in sellers) else "")
     body = """
 <nav class="crumbs"><a href="$ROOT$search/">Search</a> &rsaquo; {name}</nav>
@@ -904,7 +926,7 @@ def trainer_page(site, npc_id, t, names, factions, rd=None):
     <a href="{wdb}/npc/{id}" rel="noopener">Map and details on warcraftdb</a>
   </footer>
 </section>
-""".format(prof=esc(prof), name=esc(name), where=where_html(name, t.get("loc"), names),
+""".format(prof=esc(prof), name=esc(name), where=where_html(name, t.get("loc"), names, npc_id),
            faction=faction_html(npc_id, factions), rule=rule,
            likely=('<div class="panel-pad">%s</div>' % LIKELY_NOTE) if is_likely(npc_id, factions) else "",
            ranks=('<h2 class="sub">Ranks</h2><table class="list"><thead><tr><th>Rank</th><th class="num">Skill</th>'
@@ -1319,6 +1341,9 @@ def recipe_page(site, rd, rid):
     qids = rd.quest_ids(rid)
     if qids:
         learn.append("<li><strong>Quest reward</strong>: %s</li>" % ", ".join(rd.quest_link(q) for q in qids[:6]))
+    if any(on_map((rd.trainers.get(str(n)) or {}).get("loc")) for n, _, _ in taught) or (
+            recipe_item and any(on_map(v.get("loc")) for _, v, _ in rd.items_sold.get(recipe_item, []))):
+        learn.append('<li><a href="$ROOT$map/?recipe=%d">Show where to learn it on the map</a></li>' % rid)
     calc = craft_calc_html(rd, made, lo, hi, reag)
     req_text = ("%d" % req) if req else "unknown"
     if req and not req_ok:
@@ -1804,6 +1829,143 @@ kept.</p>
                "Send the vendors, trainers and auctioneers Tradebook scanned for you to the community database.")
 
 
+# The map's background art (Blizzard's, extracted with scripts/map_art.py) lives in its own Pages project,
+# never in git. TB_MAP_ART=off (the GitHub variable MAP_ART, see site/DEPLOY.md) takes it off the site:
+# the map then draws a plain grid. TB_MAP_ART_URL points elsewhere (local testing).
+MAP_ART = os.environ.get("TB_MAP_ART", "on").strip().lower() != "off"
+MAP_ART_URL = os.environ.get("TB_MAP_ART_URL", "") or "https://maps.tradebook.cc/"
+MAP_KEEP = {1414, 1415}  # the continents; zones are the type-3 maps under them, plus MAP_EXTRA
+MAP_EXTRA = {2521, 2524}  # Zephras Isle, Darkspear Islands: no continent to sit on
+
+
+def map_page(site, out, vendors, trainers, names, factions, rd):
+    """/map/: every NPC with a location on the zone and continent maps (site/src/map.ts). Writes
+    data/map/maps.json (geometry from data/maps.json), one data/map/npcs/<uiMapID>.json per zone
+    and data/map/names.json (item and recipe names for the search, loaded when first used)."""
+    geo = load_json(ROOT / "data" / "maps.json", {}).get("maps", {})
+    maps = {}
+    for k, m in geo.items():
+        mid = int(k)
+        if k in map_ids():
+            e = {"n": m["name"], "t": "continent" if mid in MAP_KEEP else "zone"}
+            if m.get("continent") in MAP_KEEP and mid not in MAP_KEEP:
+                e["c"], e["r"] = m["continent"], m["rect"]
+            maps[k] = e
+    by_zone, item_names, recipe_names = {}, {}, {}
+
+    def side(npc):
+        f = factions.get(str(npc))
+        s = f.get("side") if f else LIKELY.get(str(npc))
+        return {"Alliance": "a", "Horde": "h", "Both": "n"}.get(s, "")
+
+    def add(npc, e, row):
+        loc = e.get("loc") or {}
+        if loc.get("x") is None or str(loc.get("m")) not in maps:
+            return
+        row.update({"i": int(npc), "n": e.get("name") or "NPC %s" % npc, "x": round(loc["x"], 1), "y": round(loc["y"], 1),
+                    "f": side(npc)})
+        if is_likely(npc, factions):
+            row["lf"] = 1
+        by_zone.setdefault(str(loc["m"]), []).append(row)
+
+    recipe_of_item = {item: rid for rid, item in rd.recipe_item.items() if rid in rd.recipes}
+    for npc, v in vendors.items():
+        ids = sorted(int(i) for i in (v.get("items") or {}))
+        for i in ids:
+            item_names[i] = names.item(i)[0]
+        # Professions it sells recipes for (the profession filter).
+        profs = sorted({rd.skill_line(recipe_of_item[i]) for i in ids if i in recipe_of_item} - {None})
+        add(npc, v, {"r": "v", "it": ids, "pr": profs})
+    taught = {}
+    for rid, rows in rd.taught.items():
+        for npc, _, _ in rows:
+            taught.setdefault(str(npc), []).append(rid)
+    for npc, t in trainers.items():
+        rec = sorted(set(taught.get(str(npc), [])))
+        for rid in rec:
+            recipe_names[rid] = rd.recipes[rid][0]
+        add(npc, t, {"r": "t", "p": t.get("skill") or 0, "rc": rec})
+    for npc, name, loc in [(int(i), n, {"m": int(m), "x": float(x), "y": float(y), "side": side_})
+                           for i, n, side_, m, x, y in lua_table_rows(
+            "CommunityAuctioneers.lua",
+            r'^\[(\d+)\]=\{name="([^"]+)",side="(\w+)",loc=\{m=(\d+),x=([\d.]+),y=([\d.]+)\}\},')]:
+        add(npc, {"name": name, "loc": loc}, {"r": "b" if loc["side"] == "Blackwater" else "a"})
+    data = out / "data" / "map"
+    (data / "npcs").mkdir(parents=True, exist_ok=True)
+    for k in maps:
+        maps[k]["count"] = len(by_zone.get(k, []))
+    for k, rows in by_zone.items():
+        rows.sort(key=lambda r: (r["r"], r["n"]))
+        (data / "npcs" / ("%s.json" % k)).write_text(json.dumps(rows, ensure_ascii=False, separators=(",", ":")),
+                                                     encoding="utf-8", newline="\n")
+    (data / "maps.json").write_text(json.dumps(
+        {"art": MAP_ART_URL if MAP_ART else None, "maps": maps,
+         "profs": {str(k): v for k, v in PROFESSIONS.items()}}, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8", newline="\n")
+    # The search, across every zone: items -> [name, zones selling it]; recipes -> [name, profession, zones
+    # where a trainer teaches it or a vendor sells its recipe item]; NPCs -> [id, name, zone, role].
+    item_zones, recipe_zones, npc_list = {}, {}, []
+    for k, rows in by_zone.items():
+        for r in rows:
+            npc_list.append([r["i"], r["n"], int(k), r["r"]])
+            for i in r.get("it", []):
+                item_zones.setdefault(i, set()).add(int(k))
+                if i in recipe_of_item:
+                    recipe_zones.setdefault(recipe_of_item[i], set()).add(int(k))
+            for rid in r.get("rc", []):
+                recipe_zones.setdefault(rid, set()).add(int(k))
+    for rid in recipe_zones:
+        recipe_names[rid] = rd.recipes[rid][0]
+    (data / "names.json").write_text(json.dumps({
+        "items": {str(i): [item_names[i], sorted(z)] for i, z in item_zones.items()},
+        "recipes": {str(r): [recipe_names[r], rd.skill_line(r) or 0, sorted(z)] for r, z in recipe_zones.items()},
+        "recipeItems": {str(i): r for i, r in recipe_of_item.items() if i in item_zones},
+        "npcs": sorted(npc_list, key=lambda x: x[1])}, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8", newline="\n")
+    zones = sorted(((m["n"], k) for k, m in maps.items() if m["t"] == "zone"))
+    options = "".join('<option value="%s">%s</option>' % (k, esc(n)) for n, k in zones)
+    body = """
+<h1>Map</h1>
+<p class="lead">Where Tradebook's vendors, trainers and auctioneers stand. Click a pin for what it sells or teaches,
+or search for an NPC, item or recipe.</p>
+<div class="tb-map" data-root="$ROOT$">
+  <div class="tm-bar">
+    <label class="visually-hidden" for="tm-zone">Map</label>
+    <select id="tm-zone" class="tm-zone">
+      <optgroup label="Continents"><option value="1415">Eastern Kingdoms</option><option value="1414">Kalimdor</option></optgroup>
+      <optgroup label="Zones">%s</optgroup>
+    </select>
+    <label class="visually-hidden" for="tm-search">Search the map</label>
+    <input id="tm-search" class="tm-search filter" type="search" placeholder="NPC, item or recipe" autocomplete="off">
+  </div>
+  <div class="tm-filters" role="group" aria-label="Show">
+    <label><input type="checkbox" data-role="v" checked> <span class="tm-key v"></span>Vendors</label>
+    <label><input type="checkbox" data-role="t" checked> <span class="tm-key t"></span>Trainers</label>
+    <label><input type="checkbox" data-role="a" checked> <span class="tm-key a"></span>Auctioneers</label>
+    <label><input type="checkbox" data-role="b" checked> <span class="tm-key b"></span>Blackwater</label>
+    <select class="tm-prof" aria-label="Profession"><option value="">All professions</option>%s</select>
+    <select class="tm-side" aria-label="Faction"><option value="">Both factions</option>
+      <option value="a">Alliance can use</option><option value="h">Horde can use</option></select>
+    <span class="tm-count muted small" aria-live="polite"></span>
+  </div>
+  <div class="tm-wrap">
+    <div class="tm-canvas" role="application" aria-label="Map"><noscript><p>The map needs JavaScript. Every NPC
+      is also listed on the <a href="$ROOT$vendors/">Vendors</a> and <a href="$ROOT$trainers/">Trainers</a>
+      pages.</p></noscript></div>
+    <aside class="tm-card" hidden aria-live="polite"></aside>
+  </div>
+</div>
+<p class="small muted">Positions are what players' Tradebook recorded in game, as zone coordinates. Map art &copy;
+Blizzard Entertainment.</p>
+""" % (options, "".join('<option value="%d">%s</option>' % (k, esc(v)) for k, v in sorted(PROFESSIONS.items(), key=lambda x: x[1])))
+    body = ('<link rel="stylesheet" href="$ROOT$static/map.css">\n<div class="tm-page">\n' + body
+            + '</div>\n<script src="$ROOT$static/map.js" defer></script>\n')
+    site.write("map/index.html", "Map", body,
+               "Map of WoW Forever's profession vendors, trainers and auctioneers, from Tradebook players' scans.",
+               wide=True)
+    return sum(len(r) for r in by_zone.values())
+
+
 def privacy_page(site):
     body = """
 <h1>Privacy</h1>
@@ -1909,6 +2071,8 @@ def main():
         sys.exit("site/build/app.js is missing: run `npm ci` and `npm run build` in site/ first")
     shutil.copyfile(app, out / "static" / "app.js")
     shutil.copyfile(app.with_suffix(".css"), out / "static" / "app.css")
+    for name in ("map.js", "map.css"):
+        shutil.copyfile(SITE / "build" / name, out / "static" / name)
     site = Site(out)
     items_sold = sold_by(vendors)
     home(site, vendors, items_sold)
@@ -1942,6 +2106,7 @@ def main():
     search_index(out, vendors, items_sold, names, trainers, rd)
     item_links(site, out, items)
     character_page(site, rd, out)
+    map_page(site, out, vendors, trainers, names, factions, rd)
     gaps_page(site, vendors, trainers, names, factions)
     write_sitemap(site)
     total = check_output(out)

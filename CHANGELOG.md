@@ -33,6 +33,7 @@ Tradebook now knows what things cost at the auction house: it reads the prices i
 - **Stacks on vendor prices.** Items vendors sell in stacks show the stack ("20c for 5" for Empty Vials, also spices, water, arrows and the rest, from the game's data), and the craft calculator uses the price of one (4c).
 - **Contribute NPC data.** A page to paste your `/tb export` string. It shows what's in it before you send, and an NPC goes into Tradebook only once a second player's reports agree.
 - **Live prices in link previews.** Sharing an item page (or a Tradebook in-game link) in Discord, Reddit and the like shows the item's current auction prices.
+- **Map.** Every vendor, trainer and auctioneer players have recorded, on the zone and continent maps. Click a pin for what it sells or teaches and a Copy /way button; filter by profession or faction; search for an NPC, item or recipe to see where it is. Vendor, trainer, item and recipe pages link to it.
 - **Privacy page.** What the site and the price server do with a visit: no accounts or cookies, settings kept in your browser, cookieless visitor counts.
 
 **Settings**

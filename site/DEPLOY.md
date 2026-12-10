@@ -50,6 +50,30 @@ testing, build with `TB_TURNSTILE_SITEKEY=1x00000000000000000000AA` (Cloudflare'
 Cloudflare's free plan allows 100,000 Function runs a day; every `/item/` page view counts (people
 are passed straight through).
 
+## Map art
+
+`/map/` shows Blizzard's zone and continent maps behind the pins. The art comes from the game client
+and is **not in git**: it's served from its own Pages project, `tradebook-maps`, at `maps.tradebook.cc`
+(one `<uiMapID>.webp` per map, revealed, 1002×668). The site stays free and non-commercial.
+
+Making it (after a game patch that changes the maps):
+
+1. `python scripts/update_game_data.py` writes `data/maps.json` (each zone's place on its continent).
+2. `python scripts/map_art.py list` writes `tiles.txt` in `D:/Claude Code/tradebook-map-art`
+   (the tables come from wago.tools).
+3. Extract them from the installed client with TACTTool:
+   `TACTTool.exe -p wowf -d "<WoW folder>" -m list -i tiles.txt -o raw` (in that folder).
+4. `python scripts/map_art.py build` stitches the tiles, lays the explored-area overlays on top and
+   writes `web/`. Run with plain `python` (Pillow is in the user site).
+5. Upload: `npx wrangler@4 pages deploy "D:/Claude Code/tradebook-map-art/web" --project-name tradebook-maps --branch main`.
+
+The site reads the art from `TB_MAP_ART_URL` (default `https://maps.tradebook.cc/`).
+
+**Takedown (one switch):** set the repository variable `MAP_ART` to `off` (Settings → Secrets and
+variables → Actions → Variables) and run the Website workflow live. The map then shows a plain grid
+with the same pins. To remove the files too, delete the `tradebook-maps` project's deployments in the
+Cloudflare dashboard (or the whole project).
+
 ## Web Analytics
 
 Turned on in the Pages project (Metrics → Web Analytics): Cloudflare adds its cookieless script to

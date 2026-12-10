@@ -4,17 +4,19 @@
   "type": "module",
   "description": "Interactive parts of tradebook.cc (prices, charts); the pages come from scripts/build_site.py",
   "scripts": {
-    "build": "esbuild src/main.ts --bundle --minify --format=iife --target=es2019 --outfile=build/app.js",
+    "build": "esbuild src/main.ts --bundle --minify --format=iife --target=es2019 --outfile=build/app.js && esbuild src/map.ts --bundle --minify --format=iife --target=es2019 --outfile=build/map.js --loader:.png=dataurl",
     "check": "tsc --noEmit && tsc --noEmit -p functions",
     "test": "node --test \"src/*.test.ts\""
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260702.1",
+    "@types/leaflet": "1.9",
     "@types/node": "^22.20.7",
     "esbuild": "0.25.12",
     "typescript": "5.9.3"
   },
   "dependencies": {
+    "leaflet": "1.9",
     "uplot": "^1.6.32"
   }
 }

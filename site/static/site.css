@@ -480,3 +480,62 @@ a.tag.kind:hover { text-decoration: none; background: rgba(76, 211, 182, .12); }
 .co-info.is-bad::before, .co-result.is-bad::before { content: "!  "; color: var(--danger); font-weight: 700; }
 .co-check { min-height: 65px; margin: 12px 0 4px; }
 .co-send[disabled] { opacity: .45; cursor: not-allowed; }
+
+/* Map page (/map/, src/map.ts with Leaflet) */
+.tm-page { max-width: 1400px; margin: 0 auto; padding: 32px 16px 40px; }
+.tb-map { position: relative; }
+.tm-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; position: relative; }
+.tm-bar select, .tm-filters select { font: inherit; color: var(--text); background: var(--panel-2);
+  border: 1px solid var(--panel-edge); border-radius: 8px; padding: 7px 10px; }
+.tm-search { flex: 1 1 260px; max-width: 420px; }
+.tm-results { position: absolute; z-index: 1001; top: 100%; left: 0; margin: 4px 0 0; padding: 4px; list-style: none;
+  min-width: min(420px, 100%); background: var(--bg); border: 1px solid var(--panel-edge); border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .5); }
+.tm-results li { padding: 0; }
+.tm-results li.muted { padding: 6px 10px; }
+.tm-results button { display: block; width: 100%; text-align: left; font: inherit; color: var(--text); background: none;
+  border: 0; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+.tm-results button:hover, .tm-results button:focus { background: var(--panel); }
+.tm-hitkind { display: inline-block; min-width: 82px; font-size: .78rem; color: var(--muted); text-transform: uppercase;
+  letter-spacing: .04em; }
+.tm-filters { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-bottom: 10px; font-size: .92rem; }
+.tm-filters label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.tm-key { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--bg); }
+.tm-key.v, .tm-pin.tm-v { background: var(--copper); }
+.tm-key.t, .tm-pin.tm-t { background: var(--teal); }
+.tm-key.a, .tm-pin.tm-a { background: #b07cf0; }
+.tm-key.b, .tm-pin.tm-b { background: var(--blackwater); }
+.tm-count { margin-left: auto; }
+.tm-chip { margin: 0 0 10px; padding: 8px 12px; background: var(--copper-soft); border: 1px solid var(--panel-edge);
+  border-radius: 8px; font-size: .92rem; }
+.tm-chip button { font: inherit; color: var(--copper); background: none; border: 0; padding: 0; cursor: pointer;
+  text-decoration: underline; }
+.tm-wrap { position: relative; display: flex; gap: 12px; }
+.tm-canvas { flex: 1; height: min(72vh, 720px); min-height: 360px; background: var(--band); border: 1px solid var(--panel-edge);
+  border-radius: 10px; overflow: hidden; }
+.tm-canvas.leaflet-container { background: var(--band); font: inherit; }
+.tm-card { width: 320px; flex: none; max-height: min(72vh, 720px); overflow-y: auto; background: var(--panel);
+  border: 1px solid var(--panel-edge); border-radius: 10px; padding: 14px 16px; position: relative; }
+.tm-card[hidden] { display: none; }
+.tm-card h2 { margin: 0 28px 4px 0; font-size: 1.2rem; }
+.tm-card h3 { margin: 14px 0 6px; font-size: .95rem; }
+.tm-card p { margin: 4px 0; }
+.tm-close { position: absolute; top: 8px; right: 10px; font-size: 1.4rem; line-height: 1; color: var(--muted);
+  background: none; border: 0; cursor: pointer; }
+.tm-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px !important; }
+.tm-list { margin: 0; padding-left: 18px; font-size: .92rem; }
+.tm-list li.tm-hit { font-weight: 700; }
+.tm-pin { border-radius: 50%; border: 2px solid #081420; color: #081420; font: 700 11px/16px var(--sans);
+  text-align: center; box-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+.tm-pin.tm-small { border-width: 2px; }
+.tm-pin.tm-on { outline: 3px solid var(--text); outline-offset: 1px; }
+.tm-gridname { color: var(--muted); font: 600 18px var(--serif); text-align: center; white-space: nowrap; }
+.tm-tip { background: var(--bg); color: var(--text); border: 1px solid var(--panel-edge); }
+.tm-tip::before { display: none; }
+@media (max-width: 760px) {
+  .tm-canvas { height: 62vh; }
+  .tm-card { position: fixed; z-index: 1002; left: 0; right: 0; bottom: 0; width: auto; max-height: 50vh;
+    border-radius: 14px 14px 0 0; box-shadow: 0 -8px 24px rgba(0, 0, 0, .5); }
+  .tm-count { margin-left: 0; width: 100%; }
+}
+.map-link { margin-left: 8px; font-size: .9rem; white-space: nowrap; }

@@ -7,6 +7,7 @@ import { blackwaterNotes, extremes } from "./compare.ts";
 import type { Price } from "./api.ts";
 import { adler32, summarize, unpack } from "./tbexport.ts";
 import { describe } from "./contribute.ts";
+import { type Filter, type MapInfo, type Names, type Pin, bestMap, keeps, place, search, wayText, zonesOn } from "./mapcalc.ts";
 
 function price(house: string, market: number, cut: number, quantity = 10): Price {
     return {
@@ -206,4 +207,60 @@ test("export: reads the addon's /tb export string (same string as tests/run.lua)
     assert.equal(describe(sum), "It holds 1 vendor (2 items), from Tradebook 2.0.0.");
     assert.equal(describe({ ...sum, trainers: 2, services: 9, auctioneers: 1, confirmed: 30 }),
         "It holds 1 vendor (2 items), 2 trainers (9 recipes and ranks), 1 auctioneer and 30 NPCs confirmed unchanged, from Tradebook 2.0.0.");
+});
+
+const MAPS: Record<string, MapInfo> = {
+    "1415": { n: "Eastern Kingdoms", t: "continent" },
+    "1414": { n: "Kalimdor", t: "continent" },
+    "1429": { n: "Elwynn Forest", t: "zone", c: 1415, r: [0.4, 0.6, 0.5, 0.8] },
+    "1453": { n: "Stormwind City", t: "zone", c: 1415, r: [0.4, 0.5, 0.45, 0.6] },
+    "1446": { n: "Tanaris", t: "zone", c: 1414, r: [0.5, 0.7, 0.7, 0.9] },
+    "2521": { n: "Zephras Isle", t: "zone" },
+};
+
+test("map: a pin on its zone and on the continent", () => {
+    const pin: Pin = { i: 1, n: "Vendor", x: 50, y: 25, f: "a", r: "v" };
+    assert.deepEqual(place(pin, "1429", "1429", MAPS), [0.5, 0.25]);
+    const [x, y] = place(pin, "1429", "1415", MAPS)!;
+    assert.ok(Math.abs(x - 0.45) < 1e-9 && Math.abs(y - 0.65) < 1e-9);
+    assert.equal(place(pin, "1429", "1414", MAPS), null, "other continent");
+    assert.equal(place(pin, "2521", "1415", MAPS), null, "a zone with no continent");
+    assert.deepEqual(zonesOn("1415", MAPS), ["1415", "1429", "1453"]);
+    assert.deepEqual(zonesOn("2521", MAPS), ["2521"]);
+    assert.equal(wayText(pin, "Elwynn Forest"), "/way Elwynn Forest 50.0 25.0 Vendor");
+});
+
+test("map: filters", () => {
+    const f = (o: Partial<Filter> = {}): Filter => ({ roles: new Set(["v", "t", "a", "b"]), prof: 0, side: "", item: 0, recipe: 0, ...o });
+    const vendor: Pin = { i: 1, n: "V", x: 1, y: 1, f: "h", r: "v", it: [10, 20], pr: [171] };
+    const trainer: Pin = { i: 2, n: "T", x: 1, y: 1, f: "", r: "t", p: 171, rc: [500] };
+    const auction: Pin = { i: 3, n: "A", x: 1, y: 1, f: "n", r: "a" };
+    assert.ok(keeps(vendor, f()));
+    assert.ok(!keeps(vendor, f({ roles: new Set(["t"]) })));
+    assert.ok(!keeps(vendor, f({ side: "a" })), "Horde only");
+    assert.ok(keeps(trainer, f({ side: "a" })), "faction unknown: shown");
+    assert.ok(keeps(auction, f({ side: "h" })), "both factions");
+    assert.ok(keeps(trainer, f({ prof: 171 })) && !keeps(trainer, f({ prof: 164 })));
+    assert.ok(keeps(auction, f({ prof: 164 })), "auctioneers ignore the profession");
+    assert.ok(keeps(vendor, f({ item: 20 })) && !keeps(vendor, f({ item: 30 })));
+    assert.ok(keeps(trainer, f({ recipe: 500 })) && !keeps(vendor, f({ recipe: 500 })));
+    assert.ok(keeps(vendor, f({ recipe: 500 }), 10), "sells the recipe item");
+});
+
+test("map: search and the best map", () => {
+    const names: Names = {
+        items: { "10": ["Empty Vial", [1429, 1446]], "11": ["Copper Bar", [1453]] },
+        recipes: { "500": ["Elixir of Minor Defense", 171, [1429]] },
+        recipeItems: {},
+        npcs: [[1, "Alchemist Mallory", 1429, "t"], [2, "Vial Seller", 1446, "v"]],
+    };
+    const hits = search(names, "vial");
+    assert.deepEqual(hits.map((h) => [h.kind, h.name]), [["npc", "Vial Seller"], ["item", "Empty Vial"]]);
+    assert.deepEqual(search(names, "v"), [], "needs 2 letters");
+    assert.equal(search(names, "elixir")[0].kind, "recipe");
+    assert.equal(bestMap([1429, 1446], MAPS, "1415"), "1415", "one is on the map shown");
+    assert.equal(bestMap([1446], MAPS, "1415"), "1446");
+    assert.equal(bestMap([1429, 1453, 1446], MAPS, "1414"), "1414");
+    assert.equal(bestMap([1429, 1453, 1446], MAPS, "2521"), "1415");
+    assert.equal(bestMap([], MAPS, "2521"), "2521");
 });
