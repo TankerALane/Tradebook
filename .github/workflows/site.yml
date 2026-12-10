@@ -59,6 +59,9 @@ jobs:
           TB_PRIVATE_WORDS: ${{ secrets.TB_PRIVATE_WORDS }}
           # The map's background art (site/DEPLOY.md, Map art). Repository variable MAP_ART = off hides it.
           TB_MAP_ART: ${{ vars.MAP_ART || 'on' }}
+          # A page for every item listed at an auction house (the price server's /v1/items). Fails the
+          # build if the list can't be read, so the live site never drops those pages.
+          TB_AH_ITEMS: required
         run: python -I scripts/build_site.py
 
       - name: Keep the built site (hand-run only)

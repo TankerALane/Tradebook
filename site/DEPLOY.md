@@ -74,6 +74,15 @@ variables → Actions → Variables) and run the Website workflow live. The map 
 with the same pins. To remove the files too, delete the `tradebook-maps` project's deployments in the
 Cloudflare dashboard (or the whole project).
 
+## Auction house items
+
+Besides profession items, every item listed at an auction house in the last 30 days gets a page and a
+search entry. The build reads the list from the price server's `GET /v1/items` (item IDs only, cached
+an hour). `TB_API_URL` changes the server (default `https://api.tradebook.cc`); `TB_AH_ITEMS=required`
+(the Website workflow) fails the build when the list can't be read, `off` skips it, and unset builds
+without those pages after a warning. The build also fails past 120 MB or 19,000 files (Cloudflare
+Pages allows 20,000 files per deployment).
+
 ## Checkpoint I (2026-12-10)
 
 The Pages project `tradebook` already existed and deploys by direct upload from the Website workflow

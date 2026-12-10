@@ -134,3 +134,16 @@ test("houses: all 15 with keys and cuts", async () => {
     assert.deepEqual(bw, { house: "normal-blackwater", region: "us", ruleset: "normal", faction: "Blackwater", confirmed: true,
         house_id: 117, cut: 0.15, updated_at: 1796847792 });
 });
+
+test("items seen: ids only, last 30 days, every house of the region, cached an hour", async () => {
+    const { db, seen } = fakeDb({ current: [{ item_id: 2589 }, { item_id: 2592 }] });
+    const app = buildApp(db, { now: () => NOW });
+    const r = await app.inject({ url: "/v1/items" });
+    assert.equal(r.statusCode, 200);
+    assert.equal(r.headers["cache-control"], "public, max-age=3600");
+    assert.deepEqual(r.json(), { region: "us", days: 30, items: [2589, 2592] });
+    assert.equal((seen[0].params![0] as number[]).length, 15);
+    assert.deepEqual(seen[0].params![1], new Date("2026-11-09T21:00:00Z"));
+    assert.match(seen[0].sql, /DISTINCT item_id/);
+    assert.doesNotMatch(seen[0].sql, /min_buyout|market_price/);
+});

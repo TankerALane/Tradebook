@@ -21,12 +21,14 @@ import shutil
 import string
 import subprocess
 import sys
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RESEARCH = ROOT / "docs" / "research"
 SITE = ROOT / "site"
-SIZE_BUDGET = 60 * 1024 * 1024  # bytes; a much bigger site means a bad data export
+SIZE_BUDGET = 120 * 1024 * 1024  # bytes; a much bigger site means a bad data export
+FILE_BUDGET = 19000  # Cloudflare Pages takes at most 20,000 files per deployment
 
 QUALITY_NAMES = ["Poor", "Common", "Uncommon", "Rare", "Epic", "Legendary", "Artifact", "Heirloom"]
 WARCRAFTDB = "https://forever.warcraftdb.com/data"
@@ -434,9 +436,12 @@ def item_page(site, item_id, sellers, names, factions, rd=None):
     if sellers:
         title, desc = "%s - Where to buy" % iname, "Where to buy %s in WoW Forever: %s, with prices and locations." % (
             iname, "1 vendor" if len(sellers) == 1 else "%d vendors" % len(sellers))
-    else:
+    elif rd and (rd.made_by.get(item_id) or rd.used_in.get(item_id)):
         title, desc = "%s - Prices and recipes" % iname, (
             "Auction house prices for %s in WoW Forever, and the recipes that make or use it." % iname)
+    else:
+        title, desc = "%s - Auction house prices" % iname, (
+            "Auction house prices and price history for %s in WoW Forever: Alliance, Horde and Blackwater." % iname)
     site.write("item/%d/index.html" % item_id, title, body, desc, image=icon_url(names, item_id))
 
 
@@ -448,10 +453,36 @@ def price_box_html(item_id):
             '</section>' % (item_id, item_id, item_id))
 
 
-def priced_items(rd, items_sold):
-    """Items with a page: sold by a vendor, or made or used by a profession recipe (professions
-    only: no gear or other items that no recipe touches)."""
-    ids = set(items_sold)
+API_URL = os.environ.get("TB_API_URL", "").rstrip("/") or "https://api.tradebook.cc"
+# "required": the build fails when the price server's item list can't be read (the Website
+# workflow), so a live site never loses the auction house pages; otherwise it goes on without them.
+AH_ITEMS = os.environ.get("TB_AH_ITEMS", "").strip().lower()
+
+
+def auction_items():
+    """Items listed at any auction house in the last 30 days (the price server's /v1/items: ids
+    only), each of which gets a page. An empty set when it can't be read (and TB_AH_ITEMS isn't
+    "required") or TB_AH_ITEMS is "off"."""
+    if AH_ITEMS == "off":
+        return set()
+    try:
+        req = urllib.request.Request(API_URL + "/v1/items", headers={"User-Agent": "tradebook-site-build"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            ids = {int(i) for i in json.load(r)["items"]}
+        if len(ids) < 100:
+            raise ValueError("only %d items" % len(ids))
+        return ids
+    except Exception as e:  # noqa: BLE001 - any failure means no list
+        if AH_ITEMS == "required":
+            sys.exit("auction house item list (%s/v1/items): %s" % (API_URL, e))
+        print("warning: no auction house item list (%s); item pages for professions only" % e, file=sys.stderr)
+        return set()
+
+
+def priced_items(rd, items_sold, auction=()):
+    """Items with a page: sold by a vendor, made or used by a profession recipe, or listed at an
+    auction house (auction: from auction_items())."""
+    ids = set(items_sold) | set(auction)
     for rid, r in rd.recipes.items():
         if rd.skill_line(rid) not in PROFESSIONS:
             continue
@@ -477,8 +508,12 @@ def search_index(out, vendors, items_sold, names, trainers=None, rd=None):
         sellers = items_sold.get(item_id, [])
         if sellers:
             detail = "%d vendor%s" % (len(sellers), "" if len(sellers) == 1 else "s")
+        elif rd.made_by.get(item_id):
+            detail = "Crafted"
+        elif rd.used_in.get(item_id):
+            detail = "Reagent"
         else:
-            detail = "Crafted" if rd.made_by.get(item_id) else "Reagent"
+            detail = "Auction house"
         rows.append(["i", item_id, iname, detail, quality, names.icon(item_id) if SHOW_ICONS else ""])
     for rid, r in (rd.recipes.items() if rd else []):
         sk = rd.skill_line(rid)
@@ -495,7 +530,7 @@ def search_index(out, vendors, items_sold, names, trainers=None, rd=None):
 
 def item_links(site, out, items):
     """/i/<id>: the short address Tradebook (in game) links to for an item's prices. It forwards to
-    the item's page, keeping ?h=<house>; items without a page (not used by any profession) get a
+    the item's page, keeping ?h=<house>; items without a page (no profession, vendor or auction house listing) get a
     note and the search. Cloudflare Pages serves i/index.html for every /i/<id> (the _redirects
     rewrite); data/item-links.js maps item IDs to pages."""
     links = {item_id: "item/%d/" % item_id for item_id in items}
@@ -516,7 +551,7 @@ def item_links(site, out, items):
   var to = m && window.TB_ITEM_LINKS && window.TB_ITEM_LINKS[m[1]];
   if (to) { window.location.replace("$ROOT$" + to + window.location.search); return; }
   document.getElementById("i-note").textContent = m
-    ? "Tradebook only has pages for items that professions make, use or buy from vendors, and this isn't one of them."
+    ? "Tradebook has pages for items that professions use, vendors sell or the auction house lists, and this isn't one of them yet."
     : "Add an item number to the address, like /i/2589.";
 })();
 </script>
@@ -542,15 +577,15 @@ def item_crafting(rd, item_id):
 def search_page(site):
     body = """
 <h1>Search</h1>
-<p class="lead">Vendors, trainers and everything vendors sell. Type a name.</p>
-<input id="search-box" class="filter" type="search" placeholder="e.g. Thorium Widget, Sovik, Roxxik"
+<p class="lead">Vendors, trainers, recipes and every item sold at a vendor or the auction house. Type a name.</p>
+<input id="search-box" class="filter" type="search" placeholder="e.g. Linen Cloth, Thorium Widget, Sovik"
   aria-label="Search" autofocus>
 <p id="search-count" class="muted"></p>
 <ul id="search-results" class="results"></ul>
 <noscript><p>Search needs JavaScript. You can still browse the <a href="$ROOT$vendors/">vendor list</a>.</p></noscript>
 <script src="$ROOT$data/search-index.js" defer></script>
 """
-    site.write("search/index.html", "Search", body, "Search Tradebook's community vendor data.")
+    site.write("search/index.html", "Search", body, "Search WoW Forever's items, vendors, trainers and recipes, with auction prices.")
 
 
 def changelog_section(version):
@@ -2033,9 +2068,11 @@ def check_output(out):
             sys.exit("no private word list: add the TB_PRIVATE_WORDS secret (the site is never published unchecked)")
         print("warning: no private word list (TB_PRIVATE_WORDS or site/.private_words); privacy check skipped")
     total, bad = 0, []
+    files = 0
     for path in out.rglob("*"):
         if not path.is_file():
             continue
+        files += 1
         total += path.stat().st_size
         if path.suffix in (".html", ".json", ".js", ".css", ".txt"):
             text = path.read_text(encoding="utf-8").lower()
@@ -2045,6 +2082,8 @@ def check_output(out):
         sys.exit("privacy check failed: a private word appears in %d file(s), e.g. %s" % (len(bad), bad[0]))
     if total > SIZE_BUDGET:
         sys.exit("site is %.1f MB, over the %.0f MB budget" % (total / 1048576, SIZE_BUDGET / 1048576))
+    if files > FILE_BUDGET:
+        sys.exit("site has %d files, over the %d budget (Cloudflare Pages: 20,000)" % (files, FILE_BUDGET))
     return total
 
 
@@ -2092,7 +2131,7 @@ def main():
     for npc_id, v in vendors.items():
         vendor_page(site, npc_id, v, names, factions)
     rd = RecipeData(names, trainers, vendors, items_sold)
-    items = priced_items(rd, items_sold)
+    items = priced_items(rd, items_sold, auction_items())
     rd.paged = items
     for item_id in sorted(items):
         item_page(site, item_id, items_sold.get(item_id, []), names, factions, rd)

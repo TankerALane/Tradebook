@@ -1,6 +1,7 @@
 // tradebook-api: read-only price endpoints for tradebook.cc (database role tb_reader: SELECT only).
-// Only what the website shows (Blizzard's API terms): current prices, history, a short bulk list.
-// No write endpoints, no admin routes, no bulk export.
+// Only what the website shows (Blizzard's API terms): current prices, history, a short bulk list,
+// and which items have been listed (ids only: the site builds a page for each). No write endpoints,
+// no admin routes, no bulk export of prices.
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from "fastify";
 import { HOUSES, CUT, houseKey, sellerNet, type House } from "@tradebook/shared";
 
@@ -10,6 +11,7 @@ export interface Db {
 
 export const STALE_AFTER_S = 2 * 3600;
 export const BULK_MAX = 100;
+export const SEEN_DAYS = 30;
 export const RANGES: Record<string, number | null> = { "24h": 1, "7d": 7, "30d": 30, "90d": 90, all: null };
 
 export class BadRequest extends Error {}
@@ -132,6 +134,17 @@ export function buildApp(db: Db, opts: { region?: string; now?: () => Date } = {
             house_id: h.id, cut: CUT[h.faction], updated_at: updated.get(h.id) ?? null,
         }));
         return reply.header("Cache-Control", "public, max-age=300").send({ houses });
+    });
+
+    // Items listed at any house of the region in the last SEEN_DAYS days: ids only, no prices. The
+    // website's build makes a page for each (scripts/build_site.py).
+    app.get("/v1/items", async (_req, reply) => {
+        const since = new Date(now().getTime() - SEEN_DAYS * 86_400_000);
+        const rows = (await db.query<{ item_id: number }>(
+            `SELECT DISTINCT item_id FROM price_current WHERE house_id = ANY($1::int[]) AND seen_at >= $2 ORDER BY item_id`,
+            [[...byId.keys()], since])).rows;
+        return reply.header("Cache-Control", "public, max-age=3600")
+            .send({ region, days: SEEN_DAYS, items: rows.map((r) => Number(r.item_id)) });
     });
 
     app.get<{ Params: { id: string }; Querystring: { houses?: string } }>("/v1/items/:id/prices", async (req, reply) => {
