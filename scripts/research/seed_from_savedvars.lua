@@ -14,8 +14,8 @@ for _, p in ipairs({ "Tradebook/Data/RecipeItems.lua", "Tradebook/Data/RecipeVen
     "Tradebook/Core/Net.lua" }) do
     load(p)
 end
-local env = {}
-assert(loadfile(sv, "t", env))()
+-- Read as data (scripts/research/svload.lua): loadfile fails on a big file.
+local env = dofile("scripts/research/svload.lua")(sv)
 local db = env.TradebookDB or {}
 -- Your own characters' scans passed back to you don't count as another player.
 ns.Net.ForgetMine(db.heard, db.characters)

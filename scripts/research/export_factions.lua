@@ -22,10 +22,10 @@ end
 local OUT = "docs/research/npc_factions.json"
 local LUA_OUT = "Tradebook/Data/NpcFactions.lua" -- the same, for the addon (Core/Locations.lua NpcUsable)
 
+-- Read as data (scripts/research/svload.lua): loadfile fails on a big file.
+local svload = dofile("scripts/research/svload.lua")
 local function loadSV(path, var)
-    local env = {}
-    assert(loadfile(path, "t", env))()
-    return env[var] or {}
+    return svload(path)[var] or {}
 end
 
 -- found[npcID] = { name, kind, A, H, npc } from every source, before merging into the file.

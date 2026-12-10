@@ -14,10 +14,8 @@
 local svPath = ...
 assert(svPath, "usage: luajit scripts/research/export_disenchants.lua <SavedVariables/Tradebook.lua>")
 
-local f = assert(loadfile(svPath))
-local env = {}
-setfenv(f, env)
-f()
+-- Read as data (scripts/research/svload.lua): loadfile fails on a big file.
+local env = dofile("scripts/research/svload.lua")(svPath)
 local db = assert(env.TradebookDB, "no TradebookDB in " .. svPath)
 
 -- Load the addon's own Combine (pure) instead of re-implementing it.

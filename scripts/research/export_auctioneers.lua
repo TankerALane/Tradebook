@@ -14,12 +14,10 @@
 local svPath, devPath = ...
 assert(svPath, "usage: luajit scripts/research/export_auctioneers.lua <SavedVariables/Tradebook.lua> [<TradebookDev.lua>]")
 
+-- Read as data (scripts/research/svload.lua): loadfile fails on a big file.
+local svload = dofile("scripts/research/svload.lua")
 local function load(path, name)
-    local f = assert(loadfile(path))
-    local env = {}
-    setfenv(f, env)
-    f()
-    return env[name]
+    return svload(path)[name]
 end
 local db = assert(load(svPath, "TradebookDB"), "no TradebookDB in " .. svPath)
 

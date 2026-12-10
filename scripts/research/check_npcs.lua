@@ -11,8 +11,8 @@ for _, p in ipairs({ "Tradebook/Data/SourceData.lua", "Tradebook/Data/SkillLevel
     "Tradebook/Data/RecipeItems.lua", "Tradebook/Data/RankTrainers.lua", "Tradebook/Data/Sources.lua" }) do
     load(p)
 end
-local env = {}
-assert(loadfile(sv, "t", env))()
+-- Read as data (scripts/research/svload.lua): loadfile fails on a big file.
+local env = dofile("scripts/research/svload.lua")(sv)
 local db = env.TradebookDB or {}
 local RANKS = { "Apprentice", "Journeyman", "Expert", "Artisan" }
 local PROF = { [164] = "Blacksmithing", [165] = "Leatherworking", [171] = "Alchemy", [182] = "Herbalism",
