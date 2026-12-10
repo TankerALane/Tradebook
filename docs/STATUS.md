@@ -49,6 +49,12 @@ Plan: `docs/PLAN.md`. Newest at the top.
   - Changelog page (27ca1d3): paragraphs, bold sub-headings, nested bullets and links now show; the oldest
     release was missing and is back (44 releases).
 - Stale game-data PR #1 (1.60.1.70959) closed.
+- NPC data imported (SavedVariables 13:42, fd71b39): 906 vendors (+14, all from other players, 2+ agree),
+  243 trainers (+1), 1,431 disenchants, 732 NPC factions (+36), 6 auctioneers unchanged; no website
+  submissions pending. Vendor 13217 came in with an Italian name, fixed to Thanthaldis Snowgleam
+  (forever.warcraftdb.com). Own visits unchanged since the last import (650 of 650 recipes confirmed).
+  74 vendors and 30 trainers from one player only left out (8 with non-English names). Published live on
+  tradebook.cc; reaches addon players with the next release.
 
 ## 2026-12-08
 - **Phase 2 started.** Decisions: Scan button + optional auto-scan (off by default); Blackwater told by the
