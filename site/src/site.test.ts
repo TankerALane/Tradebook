@@ -115,7 +115,10 @@ test("craft: cheapest of vendor and auction, total, profit after the cut", async
         { id: 1, qty: 2, name: "a", q: 1, href: "" }, { id: 2, qty: 1, name: "b", q: 1, href: "", vendor: 30 }] };
     // 2 × 100 at auction + 30 from a vendor (the auction's 40 is dearer) = 230; sells 300, keeps 285 at 5%.
     assert.deepEqual(column(d, { 1: p(100), 2: p(40), 9: p(300) }, 0.05),
-        { cost: [200, 30], source: ["auction", "vendor"], total: 230, unpriced: 0, sells: 300, keep: 285, profit: 55 });
+        { cost: [200, 30], source: ["auction", "vendor"], total: 230, unpriced: 0, sells: 300, keep: 285, profit: 55, vendor: null, vendorProfit: null });
+    // A vendor pays 40 each: 2 made = 80, less 230 = −150; no cut, and it works with nothing listed.
+    const v = column({ ...d, count: [1, 3], vendorSell: 40 }, { 1: p(100), 2: p(40) }, 0.05);
+    assert.deepEqual([v.vendor, v.vendorProfit, v.profit], [80, -150, null]);
     // Blackwater keeps 255; a reagent with no price makes the total a floor.
     const bw = column(d, { 2: p(40), 9: p(300) }, 0.15);
     assert.deepEqual([bw.total, bw.unpriced, bw.keep, bw.profit], [30, 1, 255, 225]);

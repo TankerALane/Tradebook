@@ -87,12 +87,18 @@ export function initCraft(box: HTMLElement): void {
         let sell = "";
         if (d.made && d.count) {
             const n = d.count[0] === d.count[1] ? `${d.count[0]}` : `${d.count[0]}–${d.count[1]}, about ${(d.count[0] + d.count[1]) / 2}`;
-            sell = `<tr><th scope="row">Sells for <span class="muted">(${n} made)</span></th>${houses.map((_h, k) => cell(k, (c) =>
+            sell = `<tr><th scope="row">Auctions for <span class="muted">(${n} made)</span></th>${houses.map((_h, k) => cell(k, (c) =>
                     c.sells === null ? '<span class="muted">none listed</span>' : moneyHtml(c.sells))).join("")}</tr>`
                 + `<tr><th scope="row">You keep <span class="muted">(after the cut)</span></th>${houses.map((h, k) => cell(k, (c) =>
                     c.keep === null ? "" : `${moneyHtml(c.keep)} <span class="muted">−${Math.round(CUT[h.faction] * 100)}%</span>`)).join("")}</tr>`
-                + `<tr class="cc-sum"><th scope="row">Profit</th>${houses.map((_h, k) => cell(k, (c) =>
-                    c.profit === null ? '<span class="muted">–</span>' : `${c.unpriced ? '<span class="muted">at most</span> ' : ""}${signed(c.profit)}`)).join("")}</tr>`;
+                + `<tr class="cc-sum"><th scope="row">Auction profit</th>${houses.map((_h, k) => cell(k, (c) =>
+                    c.profit === null ? '<span class="muted">–</span>' : `${c.unpriced ? '<span class="muted">at most</span> ' : ""}${signed(c.profit)}`)).join("")}</tr>`
+                + (d.vendorSell
+                    ? `<tr class="cc-vend"><th scope="row">Vendors for <span class="muted">(${n} made)</span></th>${houses.map((_h, k) => cell(k, (c) =>
+                        c.vendor === null ? "" : moneyHtml(c.vendor))).join("")}</tr>`
+                        + `<tr class="cc-sum"><th scope="row">Vendor profit</th>${houses.map((_h, k) => cell(k, (c) =>
+                        c.vendorProfit === null ? '<span class="muted">–</span>' : `${c.unpriced ? '<span class="muted">at most</span> ' : ""}${signed(c.vendorProfit)}`)).join("")}</tr>`
+                    : `<tr class="cc-vend"><th scope="row">Vendors for</th>${houses.map(() => '<td><span class="muted">no vendor price</span></td>').join("")}</tr>`);
         }
         // The charts once every house shown has its current prices (or the server didn't answer).
         if (houses.every((h) => loaded.has(houseKey(h)))) {
@@ -107,7 +113,8 @@ export function initCraft(box: HTMLElement): void {
         }
         body!.innerHTML = `<div class="pc-table-wrap cc-wrap"><table class="pc-tbl cc-tbl"><thead>${head}</thead><tbody>${rows}${total}${sell}</tbody></table></div>`
             + `<p class="pb-help">Auction prices are market prices (the average of the cheapest 15% listed); a reagent a vendor sells`
-            + ` for less uses the vendor's price. The cut: 5% at Alliance and Horde, 15% at Blackwater.</p>`;
+            + ` for less uses the vendor's price. The cut: 5% at Alliance and Horde, 15% at Blackwater.`
+            + `${d.made ? " Vendors for: what a vendor pays for it, from the game's data (no cut)." : ""}</p>`;
     }
 
     body.innerHTML = '<p class="muted">Loading live prices…</p>';

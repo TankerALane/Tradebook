@@ -1132,6 +1132,9 @@ class RecipeData:
         for item_id, rid in recipe_items.items():
             self.recipe_item.setdefault(rid, item_id)
         self.names, self.vendors, self.items_sold = names, vendors, items_sold
+        # What a vendor pays for one (Data/SellPrices.lua; only items vendors buy that aren't
+        # soulbound on pickup).
+        self.sell_prices = {int(k): int(v) for k, v in lua_table_rows("SellPrices.lua", r"^\[(\d+)\]=(\d+),")}
         self.paged = set(items_sold)  # items with a page here (main() adds the reagents and crafted items)
         self.quests = {int(k): v for k, v in game.get("quests", {}).items()}  # id -> [name, zone, level]
         # Trainers read in game that teach each recipe (matched by profession + name, like
@@ -1361,6 +1364,8 @@ def craft_calc_html(rd, made, lo, hi, reag):
     if made:
         data["made"] = made
         data["madeName"] = names.item(made)[0]
+        if rd.sell_prices.get(made):
+            data["vendorSell"] = rd.sell_prices[made]
         data["count"] = [lo or 1, hi or lo or 1]
     return ('<section class="craft-calc card" data-calc="%s" aria-labelledby="cc-h">'
             '<div class="pb-top"><h3 class="serif" id="cc-h">Craft cost and profit</h3><div class="pb-controls cc-controls"></div></div>'

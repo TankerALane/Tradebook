@@ -385,6 +385,7 @@ a.tag.kind:hover { text-decoration: none; background: rgba(76, 211, 182, .12); }
   border: 1px solid var(--panel-edge); border-radius: 999px; padding: 0 6px; }
 .cc-gain { color: var(--teal); }
 .cc-loss { color: #ff8a7a; }
+.cc-tbl tr.cc-vend th, .cc-tbl tr.cc-vend td { border-top: 2px solid var(--panel-edge); }
 
 /* Price history chart (site/src/chart.ts) */
 .pc { position: relative; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--panel-edge); }
@@ -403,6 +404,10 @@ a.tag.kind:hover { text-decoration: none; background: rgba(76, 211, 182, .12); }
 .pc-swatch { display: inline-block; width: 14px; height: 3px; border-radius: 2px; }
 .pc-dash { display: inline-block; width: 14px; border-top: 2px dashed var(--muted); }
 .pc-solid { background: var(--muted); }
+.cct .cct-house { text-align: left; border-bottom: 1px solid var(--panel-edge); }
+.cct .cct-first, .cct .cct-house { border-left: 1px solid var(--panel-edge); }
+.cct .cct-sub th { font-size: .78rem; }
+.pc-tbl.cct th, .pc-tbl.cct td { padding-left: 11px; padding-right: 11px; }
 .pc-plot { margin-top: 6px; }
 .pc-qty-label { font-size: .8rem; color: var(--muted); margin-top: 4px; }
 .pc-msg { color: var(--muted); margin: 10px 0; }

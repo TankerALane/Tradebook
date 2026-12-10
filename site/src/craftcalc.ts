@@ -19,6 +19,7 @@ export interface Reagent {
 export interface CalcData {
     made?: number; // item made (none for enchants)
     madeName?: string;
+    vendorSell?: number; // what a vendor pays for one made item (copper); none when unknown
     count?: [number, number]; // how many one craft makes (min, max)
     reagents: Reagent[];
 }
@@ -30,7 +31,9 @@ export interface Column {
     unpriced: number;
     sells: number | null; // made items × market
     keep: number | null; // after the cut
-    profit: number | null;
+    profit: number | null; // auction
+    vendor: number | null; // made items × what a vendor pays (no cut)
+    vendorProfit: number | null;
 }
 
 // PURE. The cheaper way to buy one (vendor wins a tie), like Prices.Cheapest.
@@ -44,7 +47,7 @@ type Priced = Pick<Price, "market" | "quantity">;
 
 // PURE. One house's column. prices: item id -> that house's current price.
 export function column(d: CalcData, prices: Record<string, Priced | undefined>, cut: number): Column {
-    const out: Column = { cost: [], source: [], total: 0, unpriced: 0, sells: null, keep: null, profit: null };
+    const out: Column = { cost: [], source: [], total: 0, unpriced: 0, sells: null, keep: null, profit: null, vendor: null, vendorProfit: null };
     for (const r of d.reagents) {
         const p = prices[String(r.id)];
         const c = cheapest(r.vendor, p && p.quantity > 0 ? p.market : undefined);
@@ -60,8 +63,12 @@ export function column(d: CalcData, prices: Record<string, Priced | undefined>, 
         }
     }
     const made = d.made !== undefined ? prices[String(d.made)] : undefined;
+    const n = d.count ? (d.count[0] + d.count[1]) / 2 : 1;
+    if (d.vendorSell && d.count) {
+        out.vendor = Math.floor(d.vendorSell * n + 0.5);
+        out.vendorProfit = out.vendor - out.total;
+    }
     if (made && made.quantity > 0 && d.count) {
-        const n = (d.count[0] + d.count[1]) / 2;
         out.sells = Math.floor(made.market * n + 0.5);
         out.keep = sellerNet(made.market, n, cut);
         out.profit = out.keep - out.total;
@@ -80,7 +87,7 @@ export interface CraftSeries {
     keep: (number | null)[][]; // what the made items fetch after the cut; null when none listed
 }
 
-// PURE. Cost to make and what you keep, over time. m = merge() of every item's history for every
+// PURE. Cost to make and the auction price after the cut, over time. m = merge() of every item's history for every
 // house: house 0's items in items order, then house 1's, and so on. cuts: each house's cut.
 export function craftSeries(d: CalcData, items: readonly number[], cuts: readonly number[], m: Merged): CraftSeries {
     const out: CraftSeries = { t: m.t, cost: [], keep: [] };
