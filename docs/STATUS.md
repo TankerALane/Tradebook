@@ -35,7 +35,8 @@ Plan: `docs/PLAN.md`. Newest at the top.
   (ids listed in the last 30 days, 7,841), site 9,787 files / 67 MB; preview checked.
 - **v2.0.0 released** (tag on 39eed51): CurseForge + GitHub release uploaded, tradebook.cc live (map, prices,
   every auction house item), checked after the tag. 24-hour TrueNAS report done (server/DEPLOY.md 9b).
-- After the tag: CurseForge description pasted. Still to do: r/wowforever post with AI_USE.md.
+- After the tag: CurseForge description pasted. No r/wowforever post (user's decision; the subreddit may not
+  allow AI-generated addons). docs/AI_USE.md is kept for wherever a disclosure is needed.
 - Website fixes after the release, each published live and checked:
   - Browsers kept old CSS, JS and data for 4 hours (Cloudflare Browser Cache TTL), so the live site looked
     broken and search missed new items. Static files and data now carry `?v=` stamps (content hash; build
