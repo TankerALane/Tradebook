@@ -372,6 +372,20 @@ a.tag.kind:hover { text-decoration: none; background: rgba(76, 211, 182, .12); }
 .pb-tag.mine { color: var(--text); border-color: var(--muted); }
 .pb-help { margin: 8px 0 0; color: var(--muted); font-size: .82rem; }
 .pb-note { margin: 10px 0 0; padding: 8px 10px; border-left: 3px solid var(--teal); background: var(--panel-2); border-radius: 4px; }
+/* Craft cost calculator (site/src/craft.ts) */
+.craft-calc { margin-top: 18px; }
+.craft-calc .pb-top h3 { margin: 0; }
+.cc-body { margin-top: 12px; }
+.cc-body .pb-help { margin-top: 10px; }
+.cc-wrap { max-height: none; }
+.cc-tbl tbody th { color: var(--text); white-space: normal; }
+.cc-tbl tbody th .icon { vertical-align: middle; margin-right: 6px; }
+.cc-tbl tr.cc-sum th, .cc-tbl tr.cc-sum td { border-top: 1px solid var(--panel-edge); font-weight: 600; }
+.cc-tag { font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted);
+  border: 1px solid var(--panel-edge); border-radius: 999px; padding: 0 6px; }
+.cc-gain { color: var(--teal); }
+.cc-loss { color: #ff8a7a; }
+
 /* Price history chart (site/src/chart.ts) */
 .pc { position: relative; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--panel-edge); }
 .pc-top { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
@@ -388,6 +402,7 @@ a.tag.kind:hover { text-decoration: none; background: rgba(76, 211, 182, .12); }
 .pc-key { display: inline-flex; align-items: center; gap: 6px; }
 .pc-swatch { display: inline-block; width: 14px; height: 3px; border-radius: 2px; }
 .pc-dash { display: inline-block; width: 14px; border-top: 2px dashed var(--muted); }
+.pc-solid { background: var(--muted); }
 .pc-plot { margin-top: 6px; }
 .pc-qty-label { font-size: .8rem; color: var(--muted); margin-top: 4px; }
 .pc-msg { color: var(--muted); margin: 10px 0; }

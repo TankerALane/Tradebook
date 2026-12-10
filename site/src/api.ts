@@ -1,6 +1,8 @@
 // The price server (server/api). Every call gives up after 3 seconds; the caller then shows
 // "Live prices are offline right now" and the rest of the page keeps working.
 
+import type { History, Range } from "./history.ts";
+
 export const TIMEOUT_MS = 3000;
 
 export function apiBase(): string {
@@ -36,4 +38,19 @@ export async function getJson<T>(path: string, timeoutMs = TIMEOUT_MS): Promise<
 
 export function itemPrices(item: number, houses: string[]): Promise<{ item: number; prices: Price[] }> {
     return getJson(`/v1/items/${item}/prices?houses=${houses.map(encodeURIComponent).join(",")}`);
+}
+
+// One request per item, house and range for the whole page (the item chart and the craft chart
+// share them); a failed request is forgotten so the next try asks again.
+const histories = new Map<string, Promise<History>>();
+
+export function itemHistory(item: number, house: string, range: Range): Promise<History> {
+    const key = `${item}|${house}|${range}`;
+    let p = histories.get(key);
+    if (!p) {
+        p = getJson<History>(`/v1/items/${item}/history?house=${encodeURIComponent(house)}&range=${range}`);
+        p.catch(() => histories.delete(key));
+        histories.set(key, p);
+    }
+    return p;
 }

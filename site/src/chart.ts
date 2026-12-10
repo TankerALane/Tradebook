@@ -6,8 +6,8 @@
 
 import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
-import { getJson, type Price } from "./api.ts";
-import { merge, tableRows, RANGES, type History, type Merged, type Range } from "./history.ts";
+import { itemHistory, type Price } from "./api.ts";
+import { merge, tableRows, RANGES, type Merged, type Range } from "./history.ts";
 import { houseKey, load, save, type House } from "./houses.ts";
 import { axisMoney, moneyHtml } from "./money.ts";
 
@@ -21,24 +21,90 @@ const RANGE_DAYS: Record<Range, number | null> = { "24h": 1, "7d": 7, "30d": 30,
 const TIME_INCRS = [3600, 2 * 3600, 3 * 3600, 6 * 3600, 12 * 3600, 86400, 2 * 86400, 7 * 86400, 14 * 86400, 30 * 86400, 91 * 86400, 182 * 86400, 365 * 86400];
 const RANGE_TEXT: Record<Range, string> = { "24h": "24 h", "7d": "7 days", "30d": "30 days", "90d": "90 days", all: "All" };
 
-function esc(s: string): string {
+export function esc(s: string): string {
     return s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 }
 
-function when(t: number, daily: boolean): string {
+export function when(t: number, daily: boolean): string {
     const d = new Date(t * 1000);
     return daily ? d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })
         : d.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+}
+
+// ---- Shared by the item chart and the craft chart (craftchart.ts) ----
+
+export function savedRange(): Range {
+    const r = load(STORE_RANGE) ?? "";
+    return (RANGES as string[]).includes(r) ? r as Range : "7d";
+}
+
+// The range buttons; pick() is called with the new range (already saved for the next page).
+export function rangeButtons(el: HTMLElement, current: Range, pick: (r: Range) => void): void {
+    el.innerHTML = RANGES.map((r) => `<button type="button" class="pc-range" data-range="${r}" aria-pressed="${r === current}">${RANGE_TEXT[r]}</button>`).join("");
+    el.querySelectorAll<HTMLButtonElement>("button").forEach((b) => b.addEventListener("click", () => {
+        const r = b.dataset.range as Range;
+        save(STORE_RANGE, r);
+        rangeButtons(el, r, pick);
+        el.querySelector<HTMLButtonElement>(`[data-range="${r}"]`)?.focus();
+        pick(r);
+    }));
+}
+
+// Where the x axis starts: the range picked (or the first day for "all"), even before history.
+export function rangeFrom(range: Range, now: number, froms: readonly (number | undefined)[]): number | null {
+    const days = RANGE_DAYS[range];
+    return days === null ? null : Math.min(now - days * 86400, ...froms.map((f) => f ?? Infinity));
+}
+
+// "History starts …" when the first value comes well after the start of the range.
+export function startNote(t: readonly number[], has: (i: number) => boolean, from: number | null): string | null {
+    const first = t.findIndex((_t, i) => has(i));
+    return from !== null && first >= 0 && t[first] - from > 2 * 3600 ? `History starts ${when(t[first], false)}.` : null;
+}
+
+export function xScale(from: number | null, now: number): uPlot.Scale {
+    return { time: true, range: (_u, lo, hi) => [from ?? lo, Math.max(hi, now)] };
+}
+
+export function axes(yFmt: (v: number) => string, times: boolean): uPlot.Axis[] {
+    return [
+        { stroke: AXIS, grid: { stroke: GRID, width: 1 }, ticks: { show: false }, show: times, incrs: TIME_INCRS, space: 60 },
+        { stroke: AXIS, grid: { stroke: GRID, width: 1 }, ticks: { show: false }, size: 64, values: (_u, vals) => vals.map(yFmt) },
+    ];
+}
+
+export const moneyY: uPlot.Scale = { range: (_u, lo, hi) => [Math.max(0, lo - (hi - lo) * 0.1), hi + (hi - lo) * 0.1 + 1] };
+
+// Puts the tooltip next to the cursor, inside root.
+export function placeTip(tip: HTMLElement, root: HTMLElement, u: uPlot): void {
+    const over = u.over.getBoundingClientRect(), host = root.getBoundingClientRect();
+    const x = over.left - host.left + (u.cursor.left ?? 0);
+    const y = over.top - host.top + (u.cursor.top ?? 0);
+    const w = tip.offsetWidth;
+    tip.style.left = `${Math.min(Math.max(0, x + 14 + w > host.width ? x - w - 14 : x + 14), Math.max(0, host.width - w))}px`;
+    tip.style.top = `${Math.max(0, y - tip.offsetHeight - 10)}px`;
+}
+
+// Keeps the charts as wide as their box.
+export function fitWidth(root: HTMLElement, plotEl: HTMLElement, plots: () => uPlot[]): void {
+    let timer = 0;
+    new ResizeObserver(() => {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => {
+            const w = Math.max(260, plotEl.clientWidth || root.clientWidth);
+            plots().forEach((p) => p.setSize({ width: w, height: p.height }));
+        }, 100);
+    }).observe(root);
 }
 
 export interface PriceChart {
     update(houses: readonly House[], prices: readonly Price[] | null): void;
 }
 
-export function createChart(box: HTMLElement, item: number): PriceChart {
+export function createChart(box: HTMLElement, item: number, title = "Price history"): PriceChart {
     const root = document.createElement("div");
     root.className = "pc";
-    root.innerHTML = `<div class="pc-top"><h3 class="pc-title">Price history</h3>`
+    root.innerHTML = `<div class="pc-top"><h3 class="pc-title">${esc(title)}</h3>`
         + `<div class="pc-ranges" role="group" aria-label="Time range"></div>`
         + `<label class="pc-check"><input type="checkbox" data-pc-min> Lowest price</label></div>`
         + `<div class="pc-legend"></div><div class="pc-plot"></div><div class="pc-qty-label">Listed</div><div class="pc-qty"></div>`
@@ -47,11 +113,10 @@ export function createChart(box: HTMLElement, item: number): PriceChart {
     box.appendChild(root);
     const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
     const plotEl = $(".pc-plot"), qtyEl = $(".pc-qty"), tip = $(".pc-tip"), msg = $(".pc-msg"), legend = $(".pc-legend");
-    let range = (RANGES as string[]).includes(load(STORE_RANGE) ?? "") ? load(STORE_RANGE) as Range : "7d";
+    let range = savedRange();
     let showMin = load(STORE_MIN) === "1";
     let houses: House[] = [];
     let current: readonly Price[] | null = null;
-    const cache = new Map<string, Promise<History>>();
     let plots: uPlot[] = [];
     let drawn: Merged | null = null;
     let span: [number | null, number] = [null, 0];
@@ -65,35 +130,12 @@ export function createChart(box: HTMLElement, item: number): PriceChart {
         if (drawn) draw(drawn, span[0], span[1]);
     });
 
-    function rangeButtons(): void {
-        const el = $(".pc-ranges");
-        el.innerHTML = RANGES.map((r) => `<button type="button" class="pc-range" data-range="${r}" aria-pressed="${r === range}">${RANGE_TEXT[r]}</button>`).join("");
-        el.querySelectorAll<HTMLButtonElement>("button").forEach((b) => b.addEventListener("click", () => {
-            range = b.dataset.range as Range;
-            save(STORE_RANGE, range);
-            rangeButtons();
-            el.querySelector<HTMLButtonElement>(`[data-range="${range}"]`)?.focus();
-            load_();
-        }));
-    }
-
-    function history(h: House): Promise<History> {
-        const key = `${houseKey(h)}|${range}`;
-        let p = cache.get(key);
-        if (!p) {
-            p = getJson<History>(`/v1/items/${item}/history?house=${houseKey(h)}&range=${range}`);
-            p.catch(() => cache.delete(key));
-            cache.set(key, p);
-        }
-        return p;
-    }
-
     function load_(): void {
         const mine = ++ask;
         const hs = houses.slice();
         msg.hidden = false;
         msg.textContent = "Loading price history…";
-        Promise.all(hs.map(history)).then((list) => {
+        Promise.all(hs.map((h) => itemHistory(item, houseKey(h), range))).then((list) => {
             if (mine !== ask) return;
             const now = Math.floor(Date.now() / 1000);
             const cur = hs.map((h) => {
@@ -101,9 +143,7 @@ export function createChart(box: HTMLElement, item: number): PriceChart {
                 const p = current.find((x) => x.house === houseKey(h));
                 return p ? { min: p.min, market: p.market, quantity: p.quantity } : null;
             });
-            const days = RANGE_DAYS[range];
-            const from = days === null ? null : Math.min(now - days * 86400, ...list.map((h) => h.from ?? Infinity));
-            draw(merge(list, cur, now), from, now);
+            draw(merge(list, cur, now), rangeFrom(range, now, list.map((h) => h.from)), now);
         }, () => {
             if (mine !== ask) return;
             clear();
@@ -133,11 +173,9 @@ export function createChart(box: HTMLElement, item: number): PriceChart {
         }
         const daily = range === "all";
         // The whole range picked, even where there's no history yet (said under the chart).
-        const first = m.t.findIndex((_t, i) => m.market.some((s) => s[i] !== null));
-        const startsLate = from !== null && first >= 0 && m.t[first] - from > 2 * 3600;
-        msg.hidden = !startsLate;
-        if (startsLate) msg.textContent = `History starts ${when(m.t[first], false)}.`;
-        const xRange = (_u: uPlot, lo: number, hi: number): uPlot.Range.MinMax => [from ?? lo, Math.max(hi, now)];
+        const note = startNote(m.t, (i) => m.market.some((s) => s[i] !== null), from);
+        msg.hidden = !note;
+        msg.textContent = note ?? "";
         legend.innerHTML = houses.length > 1 ? houses.map((h) =>
             `<span class="pc-key"><span class="pc-swatch" style="background:${HOUSE_COLORS[h.faction]}"></span>${esc(h.faction)}</span>`).join("")
             + (showMin ? '<span class="pc-key"><span class="pc-dash"></span>lowest</span>' : "") : "";
@@ -157,14 +195,10 @@ export function createChart(box: HTMLElement, item: number): PriceChart {
         const sync = uPlot.sync(`pc-${item}`);
         const cursor: uPlot.Cursor = { sync: { key: sync.key }, points: { size: 8 }, drag: { x: false, y: false } };
         // Time labels once, under the Listed chart; both charts share the x scale and cursor.
-        const axes = (yFmt: (v: number) => string, size: number, times: boolean): uPlot.Axis[] => [
-            { stroke: AXIS, grid: { stroke: GRID, width: 1 }, ticks: { show: false }, show: times, incrs: TIME_INCRS, space: 60 },
-            { stroke: AXIS, grid: { stroke: GRID, width: 1 }, ticks: { show: false }, size, values: (_u, vals) => vals.map(yFmt) },
-        ];
         const price = new uPlot({
             width, height: 200, padding: [10, 22, 0, 0], legend: { show: false }, cursor, series: priceSeries,
-            scales: { x: { time: true, range: xRange }, y: { range: (_u, lo, hi) => [Math.max(0, lo - (hi - lo) * 0.1), hi + (hi - lo) * 0.1 + 1] } },
-            axes: axes(axisMoney, 64, false),
+            scales: { x: xScale(from, now), y: moneyY },
+            axes: axes(axisMoney, false),
             hooks: { setCursor: [(u) => showTip(u)] },
         }, data as uPlot.AlignedData, plotEl);
         const qtySeries: uPlot.Series[] = [{}];
@@ -177,8 +211,8 @@ export function createChart(box: HTMLElement, item: number): PriceChart {
         });
         const qty = new uPlot({
             width, height: 130, padding: [6, 22, 0, 0], legend: { show: false }, cursor, series: qtySeries,
-            scales: { x: { time: true, range: xRange }, y: { range: (_u, _lo, hi) => [0, Math.max(1, hi * 1.1)] } },
-            axes: axes((v) => (v >= 1000 ? `${Math.round(v / 100) / 10}k` : String(Math.round(v))), 64, true),
+            scales: { x: xScale(from, now), y: { range: (_u, _lo, hi) => [0, Math.max(1, hi * 1.1)] } },
+            axes: axes((v) => (v >= 1000 ? `${Math.round(v / 100) / 10}k` : String(Math.round(v))), true),
             hooks: { setCursor: [(u) => showTip(u)] },
         }, qdata as uPlot.AlignedData, qtyEl);
         plots = [price, qty];
@@ -208,12 +242,7 @@ export function createChart(box: HTMLElement, item: number): PriceChart {
         }).join("");
         tip.innerHTML = `<div class="pc-tip-when">${isNow ? "Now" : esc(when(m.t[i], daily))}${daily && !isNow ? " (day average)" : ""}</div>${rows}`;
         tip.hidden = false;
-        const over = u.over.getBoundingClientRect(), host = root.getBoundingClientRect();
-        const x = over.left - host.left + u.cursor.left;
-        const y = over.top - host.top + (u.cursor.top ?? 0);
-        const w = tip.offsetWidth;
-        tip.style.left = `${Math.min(Math.max(0, x + 14 + w > host.width ? x - w - 14 : x + 14), Math.max(0, host.width - w))}px`;
-        tip.style.top = `${Math.max(0, y - tip.offsetHeight - 10)}px`;
+        placeTip(tip, root, u);
     }
 
     function tableView(m: Merged, daily: boolean): void {
@@ -233,17 +262,9 @@ export function createChart(box: HTMLElement, item: number): PriceChart {
             + `<div class="pc-table-wrap"><table class="pc-tbl"><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
     }
 
-    let resizeTimer = 0;
-    new ResizeObserver(() => {
-        window.clearTimeout(resizeTimer);
-        resizeTimer = window.setTimeout(() => {
-            const w = Math.max(260, plotEl.clientWidth || root.clientWidth);
-            plots.forEach((p) => p.setSize({ width: w, height: p.height }));
-        }, 100);
-    }).observe(root);
-
+    fitWidth(root, plotEl, () => plots);
     root.addEventListener("mouseleave", () => { tip.hidden = true; });
-    rangeButtons();
+    rangeButtons($(".pc-ranges"), range, (r) => { range = r; load_(); });
 
     return {
         update(hs, prices) {

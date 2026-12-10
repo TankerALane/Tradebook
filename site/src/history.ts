@@ -87,18 +87,23 @@ export function merge(list: readonly History[], current: readonly (Now | null | 
     return out;
 }
 
-// PURE. Rows for the table view, newest first: changes within SAME_UPDATE_S of each other merged
-// (the later values win), or the last value of each day when there are still many.
-export function tableRows(m: Merged, maxRows = 60): { t: number; market: (number | null)[]; qty: (number | null)[] }[] {
-    const points = m.t.map((t, i) => ({ t, market: m.market.map((s) => s[i]), qty: m.qty.map((s) => s[i]) }));
-    const all: typeof points = [];
-    for (const p of points) {
-        const prev = all[all.length - 1];
-        if (prev && p.t - prev.t < SAME_UPDATE_S && p !== points[points.length - 1]) all[all.length - 1] = p;
-        else all.push(p);
-    }
-    if (all.length <= maxRows) return all.reverse();
-    const byDay = new Map<number, (typeof all)[number]>();
-    for (const r of all) byDay.set(Math.floor(r.t / 86400), r);
+// PURE. Which points the table view lists, newest first (indexes into t): changes within
+// SAME_UPDATE_S of each other merged (the later one wins), or the last of each day when there are
+// still many. The last point ("now") is always kept.
+export function rowIndex(t: readonly number[], maxRows = 60): number[] {
+    const keep: number[] = [];
+    t.forEach((x, i) => {
+        const prev = keep[keep.length - 1];
+        if (prev !== undefined && x - t[prev] < SAME_UPDATE_S && i !== t.length - 1) keep[keep.length - 1] = i;
+        else keep.push(i);
+    });
+    if (keep.length <= maxRows) return keep.reverse();
+    const byDay = new Map<number, number>();
+    for (const i of keep) byDay.set(Math.floor(t[i] / 86400), i);
     return [...byDay.values()].reverse();
+}
+
+// PURE. Rows for the price table view (see rowIndex).
+export function tableRows(m: Merged, maxRows = 60): { t: number; market: (number | null)[]; qty: (number | null)[] }[] {
+    return rowIndex(m.t, maxRows).map((i) => ({ t: m.t[i], market: m.market.map((s) => s[i]), qty: m.qty.map((s) => s[i]) }));
 }

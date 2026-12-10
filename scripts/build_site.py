@@ -1299,6 +1299,7 @@ def recipe_page(site, rd, rid):
     qids = rd.quest_ids(rid)
     if qids:
         learn.append("<li><strong>Quest reward</strong>: %s</li>" % ", ".join(rd.quest_link(q) for q in qids[:6]))
+    calc = craft_calc_html(rd, made, lo, hi, reag)
     req_text = ("%d" % req) if req else "unknown"
     if req and not req_ok:
         req_text += ' <span class="muted">(classic data, unconfirmed)</span>'
@@ -1324,12 +1325,47 @@ def recipe_page(site, rd, rid):
     <ul class="learn">{learn}</ul>
   </section>
 </div>
-""".format(slug=PROF_SLUG.get(skill, "other"), prof=esc(prof), name=esc(name), icon=head_icon, req=req_text,
+{calc}
+""".format(calc=calc, slug=PROF_SLUG.get(skill, "other"), prof=esc(prof), name=esc(name), icon=head_icon, req=req_text,
            colors=color_row, makes=makes, reagents=reagent_rows or '<li class="muted">None</li>',
            learn="".join(learn) or '<li class="muted">No source known yet.</li>')
     site.write("recipe/%d/index.html" % rid, "%s - %s recipe" % (name, prof), body,
                "%s (%s) in WoW Forever: reagents, skill-ups and where to learn it." % (name, prof),
                image=icon_url(rd.names, made) if made else None)
+
+
+def vendor_price(rd, item_id):
+    """The lowest gold price a vendor sells an item for (copper), or None (not sold, or tokens only)."""
+    prices = [it.get("p") for _, _, it in rd.items_sold.get(item_id, []) if it.get("p") and not it.get("c")]
+    return min(prices) if prices else None
+
+
+def craft_calc_html(rd, made, lo, hi, reag):
+    """The craft cost calculator; site/src/craft.ts fills it in from the price server."""
+    if not reag:
+        return ""
+    names = rd.names
+    reagents = []
+    for i in range(0, len(reag), 2):
+        item_id = reag[i]
+        iname, quality, _ = names.item(item_id)
+        r = {"id": item_id, "qty": reag[i + 1], "name": iname, "q": quality,
+             "href": ("$ROOT$item/%d/" % item_id) if item_id in rd.paged else "%s/item/%d" % (WARCRAFTDB, item_id)}
+        if SHOW_ICONS:
+            r["icon"] = ICON_URL % (18, names.icon(item_id))
+        vp = vendor_price(rd, item_id)
+        if vp:
+            r["vendor"] = vp
+        reagents.append(r)
+    data = {"reagents": reagents}
+    if made:
+        data["made"] = made
+        data["madeName"] = names.item(made)[0]
+        data["count"] = [lo or 1, hi or lo or 1]
+    return ('<section class="craft-calc card" data-calc="%s" aria-labelledby="cc-h">'
+            '<div class="pb-top"><h3 class="serif" id="cc-h">Craft cost and profit</h3><div class="pb-controls cc-controls"></div></div>'
+            '<div class="cc-body"><p class="muted">Live prices need JavaScript.</p></div></section>'
+            % esc(json.dumps(data, ensure_ascii=False, separators=(",", ":"))))
 
 
 def recipes_pages(site, rd):

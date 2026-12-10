@@ -102,3 +102,45 @@ test("chart axis money", async () => {
     assert.equal(axisMoney(4510), "45s 10c");
     assert.equal(axisMoney(8), "8c");
 });
+
+test("craft: cheapest of vendor and auction, total, profit after the cut", async () => {
+    const { column, cheapest } = await import("./craftcalc.ts");
+    assert.deepEqual(cheapest(50, 60), [50, "vendor"]);
+    assert.deepEqual(cheapest(50, 50), [50, "vendor"]);
+    assert.deepEqual(cheapest(50, 40), [40, "auction"]);
+    assert.equal(cheapest(undefined, undefined), null);
+    const p = (market: number, quantity = 10): Price => ({ house: "h", min: market, market, quantity, auctions: 1, updated_at: 0,
+        seen_at: 0, cut: 0.05, net_min: 0, net_market: 0 });
+    const d = { made: 9, count: [1, 1] as [number, number], reagents: [
+        { id: 1, qty: 2, name: "a", q: 1, href: "" }, { id: 2, qty: 1, name: "b", q: 1, href: "", vendor: 30 }] };
+    // 2 × 100 at auction + 30 from a vendor (the auction's 40 is dearer) = 230; sells 300, keeps 285 at 5%.
+    assert.deepEqual(column(d, { 1: p(100), 2: p(40), 9: p(300) }, 0.05),
+        { cost: [200, 30], source: ["auction", "vendor"], total: 230, unpriced: 0, sells: 300, keep: 285, profit: 55 });
+    // Blackwater keeps 255; a reagent with no price makes the total a floor.
+    const bw = column(d, { 2: p(40), 9: p(300) }, 0.15);
+    assert.deepEqual([bw.total, bw.unpriced, bw.keep, bw.profit], [30, 1, 255, 225]);
+    // Makes 1–3: about 2 sold. Nothing listed for the made item: no sell or profit.
+    assert.equal(column({ ...d, count: [1, 3] }, { 9: p(300) }, 0.05).sells, 600);
+    assert.equal(column(d, { 9: p(300, 0) }, 0.05).profit, null);
+});
+
+test("craft over time: cost and keep per house from the items' history", async () => {
+    const { craftSeries, calcItems } = await import("./craftcalc.ts");
+    const { merge } = await import("./history.ts");
+    const H = 3600;
+    const d = { made: 9, count: [1, 1] as [number, number], reagents: [
+        { id: 1, qty: 2, name: "a", q: 1, href: "" }, { id: 2, qty: 1, name: "b", q: 1, href: "", vendor: 30 }] };
+    const items = calcItems(d);
+    assert.deepEqual(items, [1, 2, 9]);
+    const h = (t: number[], market: (number | null)[]) => ({ resolution: "hourly" as const, t, market, min: market, qty: market.map((m) => (m ? 5 : 0)) });
+    // One house: reagent 1 listed from H (100, then 120 at 2H); reagent 2 never listed (vendor 30);
+    // the made item sells for 300 from H, gone at 2H.
+    const m = merge([h([H, 2 * H], [100, 120]), h([], []), h([H, 2 * H], [300, null])], [undefined, undefined, undefined], 3 * H);
+    const c = craftSeries(d, items, [0.05], m);
+    assert.deepEqual(c.t, [H, 2 * H, 3 * H]);
+    assert.deepEqual(c.cost[0], [230, 270, 270]);
+    assert.deepEqual(c.keep[0], [285, null, null]);
+    // A reagent with no price and no vendor: no cost then.
+    const gap = merge([h([2 * H], [100]), h([], []), h([H], [300])], [undefined, undefined, undefined], 3 * H);
+    assert.deepEqual(craftSeries(d, items, [0.05], gap).cost[0], [null, 230, 230]);
+});
