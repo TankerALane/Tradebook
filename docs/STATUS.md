@@ -33,7 +33,9 @@ Plan: `docs/PLAN.md`. Newest at the top.
   from their windows (sold out), left as they are.
 - Game data PR #6 (1.60.1.71346) merged. Every auction house item gets a page: price server GET /v1/items
   (ids listed in the last 30 days, 7,841), site 9,787 files / 67 MB; preview checked.
-- **v2.0.0 prepared**: CHANGELOG heading set. Tagging publishes CurseForge + GitHub release (release.yml)
+- **v2.0.0 released** (tag on 39eed51): CurseForge + GitHub release uploaded, tradebook.cc live (map, prices,
+  every auction house item), checked after the tag. Still open: the 24-hour TrueNAS report.
+- Before the tag: CHANGELOG heading set. Tagging publishes CurseForge + GitHub release (release.yml)
   and the live site (site.yml). After: paste the CurseForge description, r/wowforever post with AI_USE.md. Still to do: the 24-hour TrueNAS report; merge D1
   submission #1 at the next "import npc data".
 
