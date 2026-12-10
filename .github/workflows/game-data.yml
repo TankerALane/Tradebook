@@ -1,8 +1,10 @@
 name: Game data check
 
 # Weekly (and on demand): pull WoW Forever's newest build from wago.tools, regenerate the
-# skill-up thresholds (Tradebook/Data/SkillLevels.lua), and open a pull request if anything
-# changed. Nothing is merged or released automatically.
+# addon's game data (Tradebook/Data/*.lua from scripts/update_game_data.py), the website's
+# (docs/research/site_game_data.json, data/maps.json), and open a pull request if anything
+# changed, with the items and recipes added, removed and changed. Nothing is merged or released
+# automatically.
 on:
   schedule:
     - cron: "0 23 * * 2" # Tuesdays 23:00 UTC = 3pm PST (4pm during PDT); after weekly maintenance
@@ -47,7 +49,7 @@ jobs:
         uses: peter-evans/create-pull-request@v6
         with:
           branch: game-data/${{ steps.update.outputs.build }}
-          commit-message: "Game data: skill-up thresholds for Forever ${{ steps.update.outputs.build }}"
+          commit-message: "Game data for Forever ${{ steps.update.outputs.build }}"
           title: "Game data update: Forever ${{ steps.update.outputs.build }}"
           body-path: report.txt
           add-paths: |
@@ -58,5 +60,8 @@ jobs:
             Tradebook/Data/ItemPrices.lua
             Tradebook/Data/SellPrices.lua
             Tradebook/Data/DisenchantBands.lua
+            Tradebook/Data/VendorStacks.lua
+            Tradebook/Data/Cooldowns.lua
             docs/research/site_game_data.json
+            data/maps.json
           delete-branch: true

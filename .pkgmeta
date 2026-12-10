@@ -15,6 +15,9 @@ ignore:
   - docs
   - site
   - scripts
+  - server
+  - tools
+  - data
   - spikes
   - dev
   - tests

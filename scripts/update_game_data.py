@@ -599,14 +599,36 @@ def write_recipe_items(build, recipes):
     return len(items)
 
 
+def site_changes(old):
+    """Added / removed / changed items and recipes between the old site data (read before it was
+    rewritten) and the new one, for the pull request."""
+    new = json.loads(SITE_OUT.read_text(encoding="utf-8"))
+    lines = []
+    for key, label in (("recipes", "Recipes"), ("items", "Items")):
+        a, b = old.get(key) or {}, new.get(key) or {}
+        added = sorted(set(b) - set(a), key=int)
+        removed = sorted(set(a) - set(b), key=int)
+        changed = sorted((k for k in set(a) & set(b) if a[k] != b[k]), key=int)
+        lines.append("%s: %d added, %d removed, %d changed" % (label, len(added), len(removed), len(changed)))
+        for what, ids, src in (("added", added, b), ("removed", removed, a), ("changed", changed, b)):
+            for k in ids[:15]:
+                extra = "" if what != "changed" else ": %s -> %s" % (a[k], b[k])
+                lines.append("  %s %s %s%s" % (what, k, src[k][0], extra))
+            if len(ids) > 15:
+                lines.append("  ... and %d more %s" % (len(ids) - 15, what))
+    return lines
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     build = args[0] if args else latest_build()
+    old_site = json.loads(SITE_OUT.read_text(encoding="utf-8")) if SITE_OUT.exists() else {}
     if "--site-only" in sys.argv:
         # Only the website's names file (no addon data changes).
         n_items, n_extra, n_unnamed, n_maps = write_site_game_data(build)
         print("Forever build: %s\nSite data: %d items, %d from warcraftdb, %d unnamed, %d maps" % (
             build, n_items, n_extra, n_unnamed, n_maps))
+        print("\n".join(site_changes(old_site)))
         return
     data = fetch("https://wago.tools/db2/SkillLineAbility/csv?build=%s" % build)
     rows = {}
@@ -679,6 +701,7 @@ def main():
     ]
     for rid in changed[:25]:
         report.append("  changed %d: %s -> %s" % (rid, old[rid], rows[rid]))
+    report += site_changes(old_site)
     if iface_note:
         report.append(iface_note)
     print("\n".join(report))

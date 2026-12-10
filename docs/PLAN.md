@@ -157,7 +157,8 @@ As the brief describes, with these refinements:
 
 ## 8. Phase 5: patch sync and release
 
-- `game-data.yml` also refreshes `data/*.json` and the Blizzard API extras, with an added/changed/removed summary in the PR. It never releases.
+- `game-data.yml` also refreshes `data/maps.json` and the site's game data, with an added/changed/removed summary in the PR. It never releases.
+- Dropped (2026-12-10, maintainer): `data/items-api.json` (tools/fetch-static), `data/used-in.json` and `data/npcs.json`. The site and addon already get names, icons, recipes, "used in" and NPCs from wago.tools, warcraftdb and the community NPC files.
 - Release v2.0.0 once everything is tested: CHANGELOG, CurseForge description, AI-use disclosure for r/wowforever.
 
 ## 9. Concerns and suggestions
