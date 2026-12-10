@@ -21,3 +21,24 @@ jobs:
 
       - name: Data logic tests
         run: lua5.1 tests/run.lua
+
+  site:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Type check, test and build the website's scripts
+        run: |
+          npm ci
+          npm run check
+          npm test
+          npm run build

@@ -39,6 +39,19 @@ jobs:
         with:
           python-version: "3.12"
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Build the interactive parts (prices)
+        working-directory: site
+        run: |
+          npm ci
+          npm test
+          npm run build
+
       - name: Build
         env:
           TB_PRIVATE_WORDS: ${{ secrets.TB_PRIVATE_WORDS }}

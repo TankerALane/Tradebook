@@ -44,7 +44,8 @@ test("prices: per house, with the seller's net after the cut; cache and CORS hea
         headers: { origin: "https://tradebook.cc" } });
     assert.equal(r.statusCode, 200);
     assert.equal(r.headers["cache-control"], "public, max-age=300");
-    assert.equal(r.headers["access-control-allow-origin"], "https://tradebook.cc");
+    assert.equal(r.headers["access-control-allow-origin"], "*");
+    assert.equal(r.headers.vary, undefined);
     const body = r.json();
     assert.equal(body.item, 2589);
     assert.deepEqual(body.prices[0], { house: "normal-horde", min: 100, market: 120, quantity: 40, auctions: 3,
@@ -53,9 +54,9 @@ test("prices: per house, with the seller's net after the cut; cache and CORS hea
     assert.equal(body.prices[1].net_min, 68); // 80 less 15%
     assert.deepEqual(seen[0].params, [2589, [114, 117]]);
     const other = await app.inject({ url: "/v1/items/2589/prices", headers: { origin: "https://evil.example" } });
-    assert.equal(other.headers["access-control-allow-origin"], undefined);
+    assert.equal(other.headers["access-control-allow-origin"], "*");
     const local = await app.inject({ url: "/v1/items/2589/prices", headers: { origin: "http://localhost:5173" } });
-    assert.equal(local.headers["access-control-allow-origin"], "http://localhost:5173");
+    assert.equal(local.headers["access-control-allow-origin"], "*");
 });
 
 test("bad input: 400, not cached; unknown routes 404; writes refused", async () => {

@@ -1,0 +1,16 @@
+{
+  "name": "tradebook-site",
+  "private": true,
+  "type": "module",
+  "description": "Interactive parts of tradebook.cc (prices, charts); the pages come from scripts/build_site.py",
+  "scripts": {
+    "build": "esbuild src/main.ts --bundle --minify --format=iife --target=es2019 --outfile=build/app.js",
+    "check": "tsc --noEmit",
+    "test": "node --test \"src/*.test.ts\""
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "esbuild": "0.25.12",
+    "typescript": "5.9.3"
+  }
+}

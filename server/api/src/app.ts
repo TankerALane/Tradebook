@@ -12,8 +12,6 @@ export const STALE_AFTER_S = 2 * 3600;
 export const BULK_MAX = 100;
 export const RANGES: Record<string, number | null> = { "24h": 1, "7d": 7, "30d": 30, "90d": 90, all: null };
 
-const ORIGIN_OK = /^(https:\/\/tradebook\.cc|http:\/\/localhost(:\d{1,5})?)$/;
-
 export class BadRequest extends Error {}
 
 // PURE. An item id from the URL: a positive integer.
@@ -87,11 +85,9 @@ export function buildApp(db: Db, opts: { region?: string; now?: () => Date } = {
     const app = Fastify({ logger: false, ignoreTrailingSlash: true, maxParamLength: 20 });
 
     app.addHook("onRequest", async (req: FastifyRequest, reply: FastifyReply) => {
-        const origin = req.headers.origin;
-        if (origin && ORIGIN_OK.test(origin)) {
-            reply.header("Access-Control-Allow-Origin", origin);
-        }
-        reply.header("Vary", "Origin");
+        // Any site may read: the API is public, read-only and holds no cookies or logins. A
+        // per-origin answer would break behind Cloudflare's cache, which ignores Vary: Origin.
+        reply.header("Access-Control-Allow-Origin", "*");
         reply.header("X-Content-Type-Options", "nosniff");
         if (req.method !== "GET" && req.method !== "HEAD" && req.method !== "OPTIONS") {
             return reply.code(405).send({ error: "read-only" });

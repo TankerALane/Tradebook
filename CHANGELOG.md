@@ -23,6 +23,9 @@ Tradebook now knows what things cost at the auction house: it reads the prices i
 - **Price history links.** "Price history on tradebook.cc" in a recipe's cost section, Alt+right-click on an item in your bags or a chat link, right-click on an item in the Vendors tab, and `/tb link <item>`: a link for your browser to the item's prices at your auction house.
 - **Directions to the Blackwater auction house.** `/tb blackwater` gives the way to the nearest Blackwater auctioneer (Booty Bay or Gadgetzan; the boat from Ratchet when needed) and sets a waypoint. A recipe whose materials are clearly cheaper at Blackwater says so in its cost section; click it for the directions.
 
+**On tradebook.cc**
+- **Live auction prices on item pages.** Every item a profession makes, uses or buys from a vendor now has a page with its current price at the Alliance, Horde and Blackwater auction houses (pick which to show; the site remembers), the cheapest marked, and a note when Blackwater is cheaper to buy or pays more to sell after its 15% cut. Links from the game open on your house. If the price server is offline, the page says so and everything else still works.
+
 **Settings**
 - **A Prices page** in Settings > AddOns > Tradebook: auction prices on or off, price tooltips, the other houses, scanning when the auction house opens (and how often), sharing your scans, using other players' prices, and the Alt+right-click link.
 

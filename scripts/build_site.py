@@ -31,6 +31,7 @@ SIZE_BUDGET = 60 * 1024 * 1024  # bytes; a much bigger site means a bad data exp
 QUALITY_NAMES = ["Poor", "Common", "Uncommon", "Rare", "Epic", "Legendary", "Artifact", "Heirloom"]
 WARCRAFTDB = "https://forever.warcraftdb.com/data"
 SITE_URL = "https://tradebook.cc"  # absolute addresses for link previews and the sitemap
+API_META = ""  # --api <url>: point a local build at another price server (site/src/api.ts)
 
 # Item icons: loaded straight from Blizzard's own icon server (the one its game data API uses),
 # never copied onto this site. Blizzard's Legal FAQ allows its images on web pages "within certain
@@ -239,7 +240,7 @@ class Site:
         page = self.base.substitute(title=esc(title), description=esc(description), root=root, body=body,
                                     url=esc(url), image=esc(image or SITE_URL + "/static/tradebook-icon.png"),
                                     mainclass="wide" if wide else "",
-                                    version=esc(self.version), date=esc(self.date))
+                                    version=esc(self.version), date=esc(self.date), apimeta=API_META)
         path = self.out / rel
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(page, encoding="utf-8", newline="\n")
@@ -381,23 +382,49 @@ def item_page(site, item_id, sellers, names, factions, rd=None):
     facts = ['<span class="q%d">%s</span>' % (quality, esc(QUALITY_NAMES[quality] if quality < len(QUALITY_NAMES) else ""))]
     if level and level > 1:
         facts.append("Requires level %d" % level)
+    sold = ""
+    if sellers:
+        sold = '<h2>Sold by %d vendor%s</h2>\n<ul class="sellers">%s</ul>\n%s' % (
+            len(sellers), "" if len(sellers) == 1 else "s", "".join(rows),
+            LIKELY_NOTE if any(is_likely(n, factions) for n, _, _ in sellers) else "")
     body = """
 <nav class="crumbs"><a href="$ROOT$search/">Search</a> &rsaquo; {name}</nav>
 <div class="item-head">{icon}<div><h1 class="q{q}">{name}</h1>
 <p class="lead">{facts} &middot; <a href="{wdb}/item/{id}" rel="noopener">Details on warcraftdb</a></p></div></div>
-<h2>Sold by {n} vendor{s}</h2>
-<ul class="sellers">{rows}</ul>
-{likely}
+{prices}
+{sold}
 {crafting}
-""".format(crafting=item_crafting(rd, item_id) if rd else "",
-           likely=LIKELY_NOTE if any(is_likely(n, factions) for n, _, _ in sellers) else "",
+""".format(crafting=item_crafting(rd, item_id) if rd else "", prices=price_box_html(item_id), sold=sold,
            name=esc(iname), q=quality, facts=" &middot; ".join(facts), wdb=WARCRAFTDB, id=item_id,
-           icon=icon_html(names, item_id, 56),
-           n=len(sellers), s="" if len(sellers) == 1 else "s", rows="".join(rows))
-    site.write("item/%d/index.html" % item_id, "%s - Where to buy" % iname, body,
-               "Where to buy %s in WoW Forever: %s, with prices and locations." % (
-                   iname, "1 vendor" if len(sellers) == 1 else "%d vendors" % len(sellers)),
-               image=icon_url(names, item_id))
+           icon=icon_html(names, item_id, 56))
+    if sellers:
+        title, desc = "%s - Where to buy" % iname, "Where to buy %s in WoW Forever: %s, with prices and locations." % (
+            iname, "1 vendor" if len(sellers) == 1 else "%d vendors" % len(sellers))
+    else:
+        title, desc = "%s - Prices and recipes" % iname, (
+            "Auction house prices for %s in WoW Forever, and the recipes that make or use it." % iname)
+    site.write("item/%d/index.html" % item_id, title, body, desc, image=icon_url(names, item_id))
+
+
+def price_box_html(item_id):
+    """The live price box; site/src/pricebox.ts fills it in (prices from api.tradebook.cc)."""
+    return ('<section class="price-box" data-item="%d" aria-labelledby="pb-h-%d">'
+            '<div class="pb-top"><h2 id="pb-h-%d">Auction house</h2><div class="pb-controls"></div></div>'
+            '<div class="pb-body" aria-live="polite"><p class="muted">Live prices need JavaScript.</p></div>'
+            '</section>' % (item_id, item_id, item_id))
+
+
+def priced_items(rd, items_sold):
+    """Items with a page: sold by a vendor, or made or used by a profession recipe (professions
+    only: no gear or other items that no recipe touches)."""
+    ids = set(items_sold)
+    for rid, r in rd.recipes.items():
+        if rd.skill_line(rid) not in PROFESSIONS:
+            continue
+        if r[1]:
+            ids.add(r[1])
+        ids.update(r[4][i] for i in range(0, len(r[4]), 2))
+    return {i for i in ids if i in rd.names.items}
 
 
 def search_index(out, vendors, items_sold, names, trainers=None, rd=None):
@@ -411,10 +438,14 @@ def search_index(out, vendors, items_sold, names, trainers=None, rd=None):
         loc = t.get("loc") or {}
         rows.append(["t", int(npc_id), t.get("name") or "", "%s trainer%s" % (
             PROFESSIONS.get(t.get("skill"), ""), (" · " + names.zone(loc.get("m"))) if loc else ""), -1])
-    for item_id, sellers in items_sold.items():
+    for item_id in sorted(rd.paged if rd else items_sold):
         iname, quality, _ = names.item(item_id)
-        rows.append(["i", item_id, iname, "%d vendor%s" % (len(sellers), "" if len(sellers) == 1 else "s"), quality,
-                     names.icon(item_id) if SHOW_ICONS else ""])
+        sellers = items_sold.get(item_id, [])
+        if sellers:
+            detail = "%d vendor%s" % (len(sellers), "" if len(sellers) == 1 else "s")
+        else:
+            detail = "Crafted" if rd.made_by.get(item_id) else "Reagent"
+        rows.append(["i", item_id, iname, detail, quality, names.icon(item_id) if SHOW_ICONS else ""])
     for rid, r in (rd.recipes.items() if rd else []):
         sk = rd.skill_line(rid)
         if sk in PROFESSIONS:
@@ -428,18 +459,12 @@ def search_index(out, vendors, items_sold, names, trainers=None, rd=None):
                     encoding="utf-8", newline="\n")
 
 
-def item_links(site, out, items_sold, rd):
-    """/i/<id>: the short address Tradebook (in game) links to for an item's prices. Until the price
-    pages exist (docs/PLAN.md Phase 4) it forwards to the item's page (sold by a vendor) or the
-    recipe that makes it, keeping ?h=<house>; anything else gets a note and the search. Cloudflare
-    Pages serves i/index.html for every /i/<id> (the _redirects rewrite); data/item-links.js maps
-    item IDs to pages."""
-    links = {}
-    for rid, r in sorted(rd.recipes.items()):
-        if r[1] and rd.skill_line(rid) in PROFESSIONS and r[1] not in links:
-            links[r[1]] = "recipe/%d/" % rid
-    for item_id in items_sold:
-        links[item_id] = "item/%d/" % item_id
+def item_links(site, out, items):
+    """/i/<id>: the short address Tradebook (in game) links to for an item's prices. It forwards to
+    the item's page, keeping ?h=<house>; items without a page (not used by any profession) get a
+    note and the search. Cloudflare Pages serves i/index.html for every /i/<id> (the _redirects
+    rewrite); data/item-links.js maps item IDs to pages."""
+    links = {item_id: "item/%d/" % item_id for item_id in items}
     path = out / "data" / "item-links.js"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("window.TB_ITEM_LINKS=" + json.dumps({str(k): v for k, v in sorted(links.items())},
@@ -457,7 +482,7 @@ def item_links(site, out, items_sold, rd):
   var to = m && window.TB_ITEM_LINKS && window.TB_ITEM_LINKS[m[1]];
   if (to) { window.location.replace("$ROOT$" + to + window.location.search); return; }
   document.getElementById("i-note").textContent = m
-    ? "Tradebook has no page for this item yet. Price history pages are coming with Tradebook 2.0."
+    ? "Tradebook only has pages for items that professions make, use or buy from vendors, and this isn't one of them."
     : "Add an item number to the address, like /i/2589.";
 })();
 </script>
@@ -1107,6 +1132,7 @@ class RecipeData:
         for item_id, rid in recipe_items.items():
             self.recipe_item.setdefault(rid, item_id)
         self.names, self.vendors, self.items_sold = names, vendors, items_sold
+        self.paged = set(items_sold)  # items with a page here (main() adds the reagents and crafted items)
         self.quests = {int(k): v for k, v in game.get("quests", {}).items()}  # id -> [name, zone, level]
         # Trainers read in game that teach each recipe (matched by profession + name, like
         # Core/Trainers.lua ForRecipe): { recipeID: [(npcID, skill, cost)] }.
@@ -1191,11 +1217,11 @@ KIND_TEXT = {"auto": "Known at start", "trainer": "Trainer", "vendor": "Vendor",
              "quest": "Quest"}
 
 
-def item_link(names, item_id, items_sold, size=18):
+def item_link(names, item_id, paged, size=18):
     """An item name (quality colour, icon) linking to its page when one exists, else to warcraftdb."""
     iname, quality, _ = names.item(item_id)
-    href = "$ROOT$item/%d/" % item_id if item_id in items_sold else "%s/item/%d" % (WARCRAFTDB, item_id)
-    rel = "" if item_id in items_sold else ' rel="noopener"'
+    href = "$ROOT$item/%d/" % item_id if item_id in paged else "%s/item/%d" % (WARCRAFTDB, item_id)
+    rel = "" if item_id in paged else ' rel="noopener"'
     return '%s<a class="q%d" href="%s"%s>%s</a>' % (icon_html(names, item_id, size), quality, href, rel, esc(iname))
 
 
@@ -1222,9 +1248,9 @@ def recipe_page(site, rd, rid):
     makes = ""
     if made:
         count = ("%d" % lo) if lo == hi else "%d&ndash;%d" % (lo, hi)
-        makes = '<p class="makes">Makes %s &times; %s</p>' % (count, item_link(names, made, rd.items_sold, 18))
+        makes = '<p class="makes">Makes %s &times; %s</p>' % (count, item_link(names, made, rd.paged, 18))
     reagent_rows = "".join('<li>%s <span class="muted">&times; %d</span></li>' % (
-        item_link(names, reag[i], rd.items_sold, 18), reag[i + 1]) for i in range(0, len(reag), 2))
+        item_link(names, reag[i], rd.paged, 18), reag[i + 1]) for i in range(0, len(reag), 2))
     # How to learn it.
     learn = []
     s = rd.sources.get(rid) or {}
@@ -1250,7 +1276,7 @@ def recipe_page(site, rd, rid):
             extra = ""
             if vd.get("fv"):
                 extra = ' <span class="muted">(%d Merchant&rsquo;s Favor)</span>' % vd["fv"]
-            item_txt = (" sell " + item_link(names, recipe_item, rd.items_sold, 18)) if recipe_item else ""
+            item_txt = (" sell " + item_link(names, recipe_item, rd.paged, 18)) if recipe_item else ""
             learn.append("<li><strong>%s</strong>%s%s: %s</li>" % (label, item_txt, extra, links))
     _, sellers = rd.recipe_sellers(rid)
     if sellers:
@@ -1601,6 +1627,9 @@ def main():
     out = SITE / "dist"
     if "--out" in sys.argv:
         out = Path(sys.argv[sys.argv.index("--out") + 1]).resolve()
+    if "--api" in sys.argv:
+        global API_META
+        API_META = '<meta name="tb-api" content="%s">\n' % esc(sys.argv[sys.argv.index("--api") + 1])
     vendors = {k: v for k, v in load_json(RESEARCH / "community_vendors.json").items() if isinstance(v, dict)}
     names = Names(load_json(RESEARCH / "site_game_data.json"))
     factions = load_json(RESEARCH / "npc_factions.json", {})
@@ -1611,6 +1640,10 @@ def main():
         shutil.rmtree(out)
     shutil.copytree(SITE / "static", out / "static")
     shutil.copyfile(ROOT / "Tradebook" / "Media" / "icon.png", out / "static" / "tradebook-icon.png")
+    app = SITE / "build" / "app.js"
+    if not app.exists():
+        sys.exit("site/build/app.js is missing: run `npm ci` and `npm run build` in site/ first")
+    shutil.copyfile(app, out / "static" / "app.js")
     site = Site(out)
     items_sold = sold_by(vendors)
     home(site, vendors, items_sold)
@@ -1627,8 +1660,10 @@ def main():
     for npc_id, v in vendors.items():
         vendor_page(site, npc_id, v, names, factions)
     rd = RecipeData(names, trainers, vendors, items_sold)
-    for item_id, sellers in items_sold.items():
-        item_page(site, item_id, sellers, names, factions, rd)
+    items = priced_items(rd, items_sold)
+    rd.paged = items
+    for item_id in sorted(items):
+        item_page(site, item_id, items_sold.get(item_id, []), names, factions, rd)
     trainers_index(site, trainers, names, factions)
     for npc_id, t in trainers.items():
         trainer_page(site, npc_id, t, names, factions, rd)
@@ -1637,7 +1672,7 @@ def main():
     limited_page(site, rd, names, factions)
     disenchant_page(site, names)
     search_index(out, vendors, items_sold, names, trainers, rd)
-    item_links(site, out, items_sold, rd)
+    item_links(site, out, items)
     gaps_page(site, vendors, trainers, names, factions)
     write_sitemap(site)
     total = check_output(out)

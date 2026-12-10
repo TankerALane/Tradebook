@@ -26,6 +26,7 @@ dev/TradebookDev/LastImport.lua
 
 # Website build output (scripts/build_site.py) and the local privacy word list it checks against
 site/dist/
+site/build/
 site/.private_words
 
 # Python caches

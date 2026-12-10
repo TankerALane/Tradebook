@@ -330,3 +330,48 @@ a.tag.kind:hover { text-decoration: none; background: rgba(76, 211, 182, .12); }
   .list { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .list.all-cols td:nth-child(2), .list.all-cols th:nth-child(2) { display: table-cell; }
 }
+
+/* Live price box (site/src/pricebox.ts). Faction colours mark the house; text stays in text colours. */
+.price-box { background: var(--panel); border: 1px solid var(--panel-edge); border-radius: 10px; padding: 14px 16px;
+  margin: 18px 0 26px; }
+.pb-top { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+.pb-top h2 { margin: 0; font-size: 1.35rem; }
+.pb-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: .95rem; }
+.pb-show { color: var(--muted); }
+.pb-toggles { display: flex; gap: 6px; flex-wrap: wrap; }
+.pb-toggle { font: inherit; font-size: .9rem; color: var(--muted); background: var(--panel-2); cursor: pointer;
+  border: 1px solid var(--panel-edge); border-radius: 999px; padding: 4px 12px; }
+.pb-toggle[aria-pressed="true"] { color: var(--text); border-color: var(--muted); }
+.pb-toggle[aria-pressed="true"]::before { content: ""; display: inline-block; width: .55em; height: .55em;
+  border-radius: 50%; margin-right: 6px; background: var(--muted); }
+.pb-toggle.alliance[aria-pressed="true"]::before { background: var(--alliance); }
+.pb-toggle.horde[aria-pressed="true"]::before { background: var(--horde); }
+.pb-toggle.blackwater[aria-pressed="true"]::before { background: var(--copper); }
+.pb-toggle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.pb-body { margin-top: 12px; }
+.pb-pick { margin: 0 0 10px; color: var(--muted); }
+.pb-offline { margin: 0; color: var(--muted); }
+.pb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.pb-card { background: var(--panel-2); border: 1px solid var(--panel-edge); border-top: 3px solid var(--muted);
+  border-radius: 8px; padding: 10px 12px; }
+.pb-card.alliance { border-top-color: var(--alliance); }
+.pb-card.horde { border-top-color: var(--horde); }
+.pb-card.blackwater { border-top-color: var(--copper); }
+.pb-card.is-mine { border-color: var(--muted); }
+.pb-house { font-weight: 600; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 1.6em; }
+.pb-market { font-size: 1.45rem; font-weight: 600; line-height: 1.3; margin: 4px 0 2px; white-space: nowrap; }
+.pb-market.pb-none { font-size: 1.05rem; font-weight: 400; font-style: italic; color: var(--muted); line-height: 1.9; }
+.pb-line { color: var(--muted); font-size: .88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pb-line .money { gap: 4px; }
+.pb-old { color: var(--copper); }
+.pb-tag { font-size: .7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; padding: 1px 7px;
+  border-radius: 999px; border: 1px solid var(--panel-edge); color: var(--muted); }
+.pb-tag.cheapest { color: var(--teal); border-color: var(--teal); }
+.pb-tag.mine { color: var(--text); border-color: var(--muted); }
+.pb-help { margin: 8px 0 0; color: var(--muted); font-size: .82rem; }
+.pb-note { margin: 10px 0 0; padding: 8px 10px; border-left: 3px solid var(--teal); background: var(--panel-2); border-radius: 4px; }
+@media (max-width: 560px) {
+  .pb-grid { grid-template-columns: 1fr 1fr; }
+  .pb-market { font-size: 1.2rem; }
+  .pb-line { font-size: .78rem; white-space: normal; }
+}
