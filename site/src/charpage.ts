@@ -4,6 +4,7 @@
 // shared.
 
 import { characterSlug, matchRecipes, type CharInfo, type Profession, type RecipeRow } from "./character.ts";
+import { withBuild } from "./build.ts";
 
 const KIND_TEXT: Record<string, string> = { auto: "Known at start", trainer: "Trainer", vendor: "Vendor", drop: "Drop", quest: "Quest" };
 const LOOKUP_TIMEOUT_MS = 10000;
@@ -35,7 +36,7 @@ async function getJson<T>(url: string): Promise<{ status: number; body: T | null
 
 let recipes: Promise<Record<string, RecipeRow[]>> | null = null;
 function recipeList(root: string): Promise<Record<string, RecipeRow[]>> {
-    recipes = recipes ?? fetch(`${root}data/recipes.json`).then((r) => (r.ok ? r.json() : {}), () => ({}));
+    recipes = recipes ?? fetch(withBuild(`${root}data/recipes.json`)).then((r) => (r.ok ? r.json() : {}), () => ({}));
     return recipes;
 }
 

@@ -13,6 +13,7 @@ TB_PRIVATE_WORDS environment variable (comma separated; a GitHub secret in Actio
 git-ignored file site/.private_words (one per line). The failure names the file, never the word.
 """
 import datetime
+import hashlib
 import html
 import json
 import os
@@ -226,6 +227,17 @@ class Site:
         self.version, self.date = release_info()
         self.pages = 0
         self.urls = []  # public addresses, for sitemap.xml
+        # Our CSS and JS links carry ?v=<hash of the file>: browsers keep static files for hours, so
+        # without it a returning visitor gets new pages with an old stylesheet.
+        self.stamps = {}
+        for f in sorted((out / "static").glob("*")):
+            if f.suffix in (".css", ".js"):
+                self.stamps[f.name] = hashlib.sha256(f.read_bytes()).hexdigest()[:10]
+        self.stamp_re = re.compile(r'(static/(%s))"' % "|".join(re.escape(n) for n in self.stamps)) if self.stamps else None
+        # Data files are written later in the build: they carry this build's id instead (also in
+        # <meta name="tb-build"> for the JSON the scripts fetch, site/src/build.ts).
+        self.build = hashlib.sha256(("%s %s" % (self.version, datetime.datetime.now(datetime.timezone.utc)))
+                                    .encode()).hexdigest()[:10]
 
     def write(self, rel, title, body, description="", root=None, wide=False, image=None, listed=True):
         """Write one page at rel (e.g. 'vendor/3413/index.html'); links are relative so the
@@ -243,6 +255,10 @@ class Site:
                                     url=esc(url), image=esc(image or SITE_URL + "/static/tradebook-icon.png"),
                                     mainclass="wide" if wide else "",
                                     version=esc(self.version), date=esc(self.date), apimeta=API_META)
+        if self.stamp_re:
+            page = self.stamp_re.sub(lambda m: '%s?v=%s"' % (m.group(1), self.stamps[m.group(2)]), page)
+        page = re.sub(r'(data/[\w-]+\.js)"', r'\1?v=%s"' % self.build, page)
+        page = page.replace("</head>", '<meta name="tb-build" content="%s">\n</head>' % self.build, 1)
         path = self.out / rel
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(page, encoding="utf-8", newline="\n")

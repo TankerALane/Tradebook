@@ -7,6 +7,7 @@
 
 import * as L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { withBuild } from "./build.ts";
 import {
     type Filter, type Hit, type MapData, type Names, type Pin, ROLE_TEXT,
     bestMap, keeps, place, search, wayText, zonesOn,
@@ -27,7 +28,7 @@ function ll(x: number, y: number): L.LatLngTuple {
 }
 
 async function getJson<T>(url: string): Promise<T> {
-    const res = await fetch(url);
+    const res = await fetch(withBuild(url));
     if (!res.ok) throw new Error(`${url}: ${res.status}`);
     return res.json() as Promise<T>;
 }
