@@ -55,6 +55,11 @@ Plan: `docs/PLAN.md`. Newest at the top.
   (forever.warcraftdb.com). Own visits unchanged since the last import (650 of 650 recipes confirmed).
   74 vendors and 30 trainers from one player only left out (8 with non-English names). Published live on
   tradebook.cc; reaches addon players with the next release.
+- 47 NPC faction entries had names from other-language clients (mostly Chinese, some Spanish); replaced
+  with English names from forever.warcraftdb.com. export_factions.lua now keeps a name once known. The
+  names aren't shown anywhere (site and addon use only the faction).
+- **v2.0.1 released** (tag on 6b6e931, data only): dry run checked (96 files, 82 TOC entries, 4 libraries,
+  no private words); CurseForge + GitHub release uploaded; tradebook.cc shows v2.0.1.
 
 ## 2026-12-08
 - **Phase 2 started.** Decisions: Scan button + optional auto-scan (off by default); Blackwater told by the
