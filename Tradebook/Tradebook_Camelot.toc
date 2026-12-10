@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: Tradebook
-## Notes: Profession companion: a better Professions window, every character's recipes, and "who can craft this?"
+## Notes: Profession companion: auction prices and profit, a better Professions window, every character's recipes, and "who can craft this?"
 ## Author: Decoupled Lane Studio
 ## Version: @project-version@
 ## IconTexture: Interface\AddOns\Tradebook\Media\icon.png
