@@ -74,6 +74,18 @@ variables → Actions → Variables) and run the Website workflow live. The map 
 with the same pins. To remove the files too, delete the `tradebook-maps` project's deployments in the
 Cloudflare dashboard (or the whole project).
 
+## Checkpoint I (2026-12-10)
+
+The Pages project `tradebook` already existed and deploys by direct upload from the Website workflow
+(no Git connection). New for 2.0: the Functions, the D1 binding `DB`, and the secrets above, set for
+Production and Preview. Verified on the preview (`preview.tradebook-4wn.pages.dev`):
+
+- Item pages load live prices and history; `/i/<id>` forwards; link previews show prices.
+- Character lookup, contribute and map pages load; the map art comes from maps.tradebook.cc.
+- Offline test: with the TrueNAS app stopped (`/v1/health` 502), an item page says "Live prices are
+  offline right now" and the rest of the page works. Prices Cloudflare had already cached keep being
+  served (stale) until the server is back. After restarting the app, prices returned.
+
 ## Web Analytics
 
 Turned on in the Pages project (Metrics → Web Analytics): Cloudflare adds its cookieless script to

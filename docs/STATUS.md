@@ -2,6 +2,20 @@
 
 Plan: `docs/PLAN.md`. Newest at the top.
 
+## 2026-12-10
+- **Phase 4 (website) built**, steps 1-8 committed (site/DEPLOY.md): price box and history chart on item pages,
+  craft cost on recipe pages, house selector, `/i/<id>`, Blackwater and privacy pages, Web Analytics; Pages
+  Functions for character lookup, link previews with live prices and Contribute NPC data (Turnstile, 5/hour,
+  D1 `tradebook-contrib`; first submission received from the preview); `/tb export` (TBX1); vendor stack sizes.
+- Map (step 8): `/map/` with Leaflet, zone and continent views, filters, search, cards, deep links. Geometry from
+  UiMapAssignment (`data/maps.json`); revealed map art extracted with TACTTool (`scripts/map_art.py`), outside
+  git, served from Pages project `tradebook-maps` at maps.tradebook.cc. `MAP_ART=off` (repo variable) = grid.
+- **Checkpoint I passed** (step 9): preview loads live prices, history, link previews, Functions; with the
+  TrueNAS app stopped the item page says "Live prices are offline right now" and the rest works (prices
+  Cloudflare already cached are served stale); prices back after restart.
+- Next: Phase 5 (patch sync, checkpoint J, v2.0.0). Still to do: the 24-hour TrueNAS report; merge D1
+  submission #1 at the next "import npc data".
+
 ## 2026-12-08
 - **Phase 2 started.** Decisions: Scan button + optional auto-scan (off by default); Blackwater told by the
   deposit (5% vs 25%), then auctioneer NPC ids, then the subzone; first build = items 1-3 together.

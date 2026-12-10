@@ -206,7 +206,8 @@ function init(box: HTMLElement): void {
         const way = wayText(pin, zoneName(zone));
         const page = pin.r === "v" ? `${root}vendor/${pin.i}/` : pin.r === "t" ? `${root}trainer/${pin.i}/`
             : pin.r === "b" ? `${root}blackwater/` : "";
-        const side = pin.f ? `${SIDE_TEXT[pin.f] ?? ""}${pin.lf ? "*" : ""}` : "Faction not recorded";
+        const side = pin.r === "b" ? SIDE_TEXT.n // Blackwater serves both factions
+            : pin.f ? `${SIDE_TEXT[pin.f] ?? ""}${pin.lf ? "*" : ""}` : "Faction not recorded";
         const what = pin.r === "t" ? `${esc(data!.profs[String(pin.p)] ?? "Profession")} trainer` : ROLE_TEXT[pin.r];
         let body = "";
         if (pin.r === "v" && pin.it?.length) {
