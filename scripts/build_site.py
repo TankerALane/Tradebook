@@ -605,29 +605,71 @@ def search_page(site):
     site.write("search/index.html", "Search", body, "Search WoW Forever's items, vendors, trainers and recipes, with auction prices.")
 
 
+def changelog_inline(text):
+    """One line of CHANGELOG Markdown as HTML: **bold**, `code` and [text](https://...) links."""
+    h = esc(text)
+    codes = []
+    h = re.sub(r"`(.+?)`", lambda m: codes.append(m.group(1)) or "\0%d\0" % (len(codes) - 1), h)
+    h = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", h)
+    h = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r'<a href="\2" rel="noopener">\1</a>', h)
+    return re.sub(r"\0(\d+)\0", lambda m: "<code>%s</code>" % codes[int(m.group(1))], h)
+
+
 def changelog_section(version):
-    """The CHANGELOG section of `version` as simple HTML (### headings, - bullets, **bold**, `code`)."""
+    """The CHANGELOG section of `version` as simple HTML: ### headings, a line that is only
+    **bold** as a sub-heading, - bullets (indented ones nested), paragraphs, and inline Markdown."""
     text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-    m = re.search(r"^## %s\s*$(.*?)(?=^## )" % re.escape(version), text, re.M | re.S)
+    m = re.search(r"^## %s\s*$(.*?)(?=^## |\Z)" % re.escape(version), text, re.M | re.S)
     if not m:
         return ""
-    out, in_list = [], False
-    for line in m.group(1).strip().splitlines():
-        h = esc(line.strip())
-        h = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", h)
-        h = re.sub(r"`(.+?)`", r"<code>\1</code>", h)
-        if h.startswith("### "):
-            if in_list:
-                out.append("</ul>")
-                in_list = False
-            out.append("<h3>%s</h3>" % h[4:])
-        elif h.startswith("- "):
-            if not in_list:
-                out.append("<ul>")
-                in_list = True
-            out.append("<li>%s</li>" % h[2:])
-    if in_list:
-        out.append("</ul>")
+    out, depth, para = [], 0, []
+
+    def close_para():
+        if para:
+            out.append("<p>%s</p>" % changelog_inline(" ".join(para)))
+            para.clear()
+
+    def set_depth(d):
+        nonlocal depth
+        while depth < d:
+            out.append("<ul>")
+            depth += 1
+        while depth > d:
+            out.append("</li></ul>")
+            depth -= 1
+
+    for raw in m.group(1).strip().splitlines():
+        line = raw.rstrip()
+        stripped = line.strip()
+        bullet = re.match(r"^(\s*)[-*] (.*)$", line)
+        if not stripped:
+            close_para()
+            continue
+        if bullet:
+            close_para()
+            level = 1 + len(bullet.group(1).expandtabs(2)) // 2
+            level = min(level, depth + 1)
+            if level > depth:
+                set_depth(level)
+            else:
+                set_depth(level)
+                out.append("</li>")
+            out.append("<li>%s" % changelog_inline(bullet.group(2)))
+            continue
+        if depth and line.startswith(" "):
+            out.append(" " + changelog_inline(stripped))  # a bullet's continuation line
+            continue
+        set_depth(0)
+        if stripped.startswith("#"):
+            close_para()
+            out.append("<h3>%s</h3>" % changelog_inline(stripped.lstrip("#").strip()))
+        elif re.fullmatch(r"\*\*[^*]+\*\*", stripped):
+            close_para()
+            out.append('<h4>%s</h4>' % changelog_inline(stripped[2:-2]))
+        else:
+            para.append(stripped)
+    close_para()
+    set_depth(0)
     return "\n".join(out)
 
 

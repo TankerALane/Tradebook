@@ -138,6 +138,10 @@ main.wide { max-width: none; padding: 0; }
 .whatsnew ul, .changelog ul { margin: 0; padding-left: 1.2em; }
 .whatsnew li, .changelog li { margin: .35em 0; }
 .changelog section { border-bottom: 1px solid var(--panel-edge); padding: 18px 0; }
+.changelog h4 { color: var(--text); font-size: 1rem; margin: 1.2em 0 .25em; }
+.changelog p { margin: .5em 0; color: #d5dde4; }
+.changelog ul ul { margin-top: .3em; }
+.changelog li strong { color: var(--text); }
 .changelog h2 { font-size: 1.4rem; }
 
 .crumbs { color: var(--muted); font-size: .9rem; margin-bottom: 12px; }
