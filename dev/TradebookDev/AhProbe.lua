@@ -333,6 +333,9 @@ local function finishBrowse(note)
     local b = browse
     browse = nil
     local n, qty, items = browseResults()
+    -- Closing the AH empties the browse list before AUCTION_HOUSE_CLOSED arrives: use the last page's copy.
+    if n == 0 and b.snap then n, qty, items = b.snap.n, b.snap.qty, b.snap.items end
+    b.snap = nil
     local distinct = 0
     for _ in pairs(items) do distinct = distinct + 1 end
     b.results, b.qty, b.distinct = n, qty, distinct
@@ -381,7 +384,11 @@ end
 
 function Dev.AhBrowse()
     if not ahOpen then return say("open an auction house first.") end
-    if browse then return say("a browse is already running.") end
+    if browse then
+        return say(browse.passive
+            and "another addon's browse is running; it is being recorded. Keep the AH open until chat says it finished."
+            or "a browse is already running.")
+    end
     newBrowse(false)
     local ok, err = pcall(C_AuctionHouse.SendBrowseQuery,
         { searchString = "", sorts = {}, filters = {}, itemClassFilters = {} })
@@ -418,6 +425,8 @@ local function onBrowseEvent(event)
         b.maxGap = math.max(b.maxGap or 0, gap)
     end
     b.lastAt = now
+    local n, qty, items = browseResults()
+    if n > 0 then b.snap = { n = n, qty = qty, items = items } end
     if not b.passive then browseNext() end
 end
 

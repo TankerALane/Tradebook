@@ -50,6 +50,27 @@ Matched by tools/probe-api/match-house.mjs against the API dumps:
   7 s): same lowest price for 94.5% of items (next best 3.7%), matched within 15 minutes of the API dump.
 - So **Normal is set b (111/114/117)**, all three confirmed. The other sets (a 110/113/116, d 119/120/121, e 123/124/125, c 112/115/118 empty) belong to
   PvP, RP and RP-PvP in some order: needs a scan by a player on those rulesets.
+- **PvP, Alliance = house 110** (set a). Browse 2026-12-11 16:20 UTC (auctioneer NPC 257037, zone reported as
+  "Zephras Isle", 7,276 items): same lowest price for 65.3% of items (next best 3.1%), against a dump
+  about 50 minutes old; 87.1% (next best 3.2%) against the next hour's dump.
+- **PvP, Blackwater = house 116** (set a). Booty Bay browse 2026-12-11 17:11 UTC (auctioneer NPC 15677,
+  3,879 items): same lowest price for 87.1% of items (next best 3.6%).
+- So **PvP is set a (110/113/116)**: Alliance and Blackwater confirmed. PvP Horde (113) is inferred from the
+  set pattern; not scanned yet (Horde character creation was closed on PvP for faction balance).
+- **RP, Horde = house 120** (set d). Thunder Bluff browse 2026-12-11 17:21 UTC (NPC 8674, 5,207 items): same
+  lowest price for 84.5% of items (next best 3.4%); 96.0% against the next hour's dump.
+- **RP, Blackwater = house 121** (set d). Booty Bay browse 2026-12-11 17:38 UTC (NPC 15677, 728 items): same
+  lowest price for 98.4% of items (next best 4.7%).
+- **RP, Alliance = house 119** (set d). Stormwind browse 2026-12-11 17:43 UTC (NPC 15659, 5,991 items): same
+  lowest price for 92.4% of items (next best 3.8%). So **RP is set d (119/120/121)**, all three confirmed.
+- **RP-PvP, Alliance = house 123** (set e). Stormwind browse 2026-12-11 17:49 UTC (NPC 15659, 5,827 items):
+  same lowest price for 90.2% of items (next best 3.7%).
+- **RP-PvP, Blackwater = house 125** (set e). Booty Bay browse 2026-12-11 17:53 UTC (NPC 15677, 1,086 items):
+  same lowest price for 98.2% of items (next best 4.4%). So **RP-PvP is set e (123/124/125)**: Alliance and
+  Blackwater confirmed; Horde (124) follows the set pattern, not scanned yet.
+- Set c (112/115/118) has had no auctions at all: not one of the four play types (Hardcore, held back?).
+- Browses from 2026-12-11 04:15 and 16:09 UTC saved 0 items: Auctionator's own browse was being recorded
+  and the AH was closed first, which empties the list. Tradebook Dev now keeps each page's results.
 - The match fades as the dump ages: run 11 hours later, the Undercity and Stormwind browses still pick their
   house but at only ~26% (next best ~4%). Match soon after the scan.
 - One faction's houses (Thunder Bluff, Undercity) are one house: both Horde auctioneers seen so far are Normal Horde.
