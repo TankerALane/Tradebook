@@ -89,7 +89,7 @@ function VendorDB.Items()
         sum = sum + (tonumber(e.seenAt) or 0)
     end
     local key = count .. ":" .. sum .. ":" .. tostring(questieIndex ~= nil) .. ":"
-        .. tostring(ns.Net and ns.Net.Version() or 0)
+        .. tostring(ns.Net and ns.Net.VendorVersion() or 0)
     if cache and cacheKey == key then return cache end
     local items = {}
     VendorDB.AddSaved(items, scanned, "scanned")

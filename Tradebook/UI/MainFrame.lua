@@ -84,6 +84,8 @@ function UI.CurrentView()
     return current.view and UI.views[current.view]
 end
 
+UI.CRAFTING_REFRESH = 1.5 -- s (refreshSoon)
+
 function UI.Refresh()
     if not (frame and frame:IsShown()) then return end
     UI.UpdateTabs()
@@ -974,8 +976,14 @@ function UI.Create()
         hideKeepsDefault = false
     end)
 
-    -- Refresh on data changes, only while shown.
-    local function refreshSoon() if frame:IsShown() then ns.Throttle("ui", 0.2, UI.Refresh) end end
+    -- Refresh on data changes, only while shown. During a batch, wait longer: each craft brings a
+    -- bag update, a recipe list update and a cooldown read within about 1.5 s, one redraw for all.
+    local function refreshSoon()
+        if not frame:IsShown() then return end
+        local crafting = ns.Crafting and ns.Crafting.Batch and ns.Crafting.Batch()
+        ns.Throttle("ui", crafting and UI.CRAFTING_REFRESH or 0.2, UI.Refresh)
+    end
+    UI.RefreshSoon = refreshSoon
     ns.Listen("RECIPES_UPDATED", function(skillLineID)
         if frame:IsShown() and current.tab == skillLineID and current.view == "guide" then
             UI.SelectTab(skillLineID)

@@ -750,8 +750,14 @@ end
 
 function Net.Version() return version end
 
-local function changed()
+-- Bumped only when heard vendor data changes: the vendor index (VendorDB.Items, about 50 ms to
+-- build) keys on it, so trainer, disenchant and auctioneer reports don't rebuild it.
+local vendorVersion = 0
+function Net.VendorVersion() return vendorVersion end
+
+local function changed(vendors)
     version = version + 1
+    if vendors ~= false then vendorVersion = vendorVersion + 1 end
     cached = {}
 end
 
@@ -1356,10 +1362,11 @@ local function onAddonMessage(_, prefix, text, chatType, sender)
         ns.Fire("NET_HEARD", who, info)
         stats.heard = stats.heard + kept
         stats.players[who] = true
-        changed()
+        changed(next(info.vendors) ~= nil or (info.confirms or 0) > 0)
         if ns.Trainers then ns.Trainers.Invalidate() end
         if ns.Disenchant then ns.Disenchant.Invalidate() end
-        ns.Throttle("net:refresh", 2, function() if ns.UI and ns.UI.Refresh then ns.UI.Refresh() end end)
+        -- One redraw for a burst of reports, joined with any other pending one (UI.RefreshSoon).
+        ns.Throttle("net:refresh", 2, function() if ns.UI and ns.UI.RefreshSoon then ns.UI.RefreshSoon() end end)
     end
 end
 
