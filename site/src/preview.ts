@@ -3,7 +3,7 @@
 
 import { moneyText } from "./money.ts";
 
-// The houses a preview shows (Normal, the only ruleset on the site so far) and their names.
+// The houses a preview shows (Normal, the site's default play type) and their names.
 export const PREVIEW_HOUSES: readonly [string, string][] = [
     ["normal-alliance", "Alliance"], ["normal-horde", "Horde"], ["normal-blackwater", "Blackwater"],
 ];

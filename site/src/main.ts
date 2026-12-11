@@ -4,9 +4,11 @@
 import { initCharacter } from "./charpage.ts";
 import { initContribute } from "./contribute.ts";
 import { initCraft } from "./craft.ts";
+import { initPlayPicker } from "./playtype.ts";
 import { initPriceBox } from "./pricebox.ts";
 
 function start(): void {
+    document.querySelectorAll<HTMLElement>(".play-pick").forEach(initPlayPicker);
     document.querySelectorAll<HTMLElement>(".price-box[data-item]").forEach(initPriceBox);
     document.querySelectorAll<HTMLElement>(".craft-calc[data-calc]").forEach(initCraft);
     document.querySelectorAll<HTMLElement>(".char-lookup").forEach(initCharacter);

@@ -9,8 +9,9 @@ import { getJson, type Price } from "./api.ts";
 import { createChart, type PriceChart } from "./chart.ts";
 import { calcItems, column, type CalcData, type Column } from "./craftcalc.ts";
 import { createCraftChart, type CraftChart } from "./craftchart.ts";
-import { CUT, SITE_HOUSES, STORE_SHOWN, houseKey, load, readChoice, save, toggled, type House } from "./houses.ts";
+import { CUT, PLAY_EVENT, SITE_HOUSES, STORE_SHOWN, currentChoice, houseKey, save, toggled, type House } from "./houses.ts";
 import { moneyHtml, moneyText } from "./money.ts";
+import { UNCONFIRMED } from "./pricebox.ts";
 
 function esc(s: string): string {
     return s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -30,8 +31,7 @@ export function initCraft(box: HTMLElement): void {
     const controls = box.querySelector<HTMLElement>(".cc-controls");
     const body = box.querySelector<HTMLElement>(".cc-body");
     if (!controls || !body || !d.reagents?.length) return;
-    const search = window.location.search;
-    let choice = readChoice(search, load(STORE_SHOWN));
+    let choice = currentChoice();
     const items = calcItems(d);
     const ids = items.join(",");
     const overTime: CraftChart = createCraftChart(box, d, items);
@@ -57,13 +57,13 @@ export function initCraft(box: HTMLElement): void {
 
     function draw(): void {
         controls!.innerHTML = `<span class="pb-show" id="cc-show-label">Show</span><div class="pb-toggles" role="group" aria-labelledby="cc-show-label">`
-            + SITE_HOUSES.map((h) => `<button type="button" class="pb-toggle ${h.faction.toLowerCase()}" data-house="${houseKey(h)}"`
+            + choice.houses.map((h) => `<button type="button" class="pb-toggle ${h.faction.toLowerCase()}" data-house="${houseKey(h)}"`
                 + ` aria-pressed="${choice.shown.includes(h)}">${esc(h.faction)}</button>`).join("") + "</div>";
         controls!.querySelectorAll<HTMLButtonElement>("button[data-house]").forEach((b) => b.addEventListener("click", () => {
             const h = SITE_HOUSES.find((x) => houseKey(x) === b.dataset.house);
             if (!h) return;
             save(STORE_SHOWN, toggled(choice.shown, h));
-            choice = readChoice(search, load(STORE_SHOWN));
+            choice = currentChoice();
             draw();
             controls!.querySelector<HTMLButtonElement>(`button[data-house="${b.dataset.house}"]`)?.focus();
         }));
@@ -77,7 +77,7 @@ export function initCraft(box: HTMLElement): void {
         const cell = (k: number, f: (c: Column) => string) => `<td>${cols[k] ? f(cols[k]!)
             : `<span class="muted">${offline ? "offline" : "…"}</span>`}</td>`;
         const head = `<tr><th scope="col">Reagent</th>${houses.map((h) =>
-            `<th scope="col"><span class="pc-swatch" style="background:var(--${h.faction.toLowerCase()})"></span>${esc(h.faction)}${h === choice.mine ? " <span class=\"muted\">(yours)</span>" : ""}</th>`).join("")}</tr>`;
+            `<th scope="col"><span class="pc-swatch" style="background:var(--${h.faction.toLowerCase()})"></span>${esc(h.faction)}${h === choice.mine ? " <span class=\"muted\">(yours)</span>" : ""}${h.confirmed ? "" : ` <span class="muted" title="${UNCONFIRMED}">(not confirmed)</span>`}</th>`).join("")}</tr>`;
         const rows = d.reagents.map((r, i) => `<tr><th scope="row">${r.icon ? `<img class="icon i18" src="${esc(r.icon)}" width="18" height="18" alt="" loading="lazy">` : ""}`
             + `<a class="q${r.q}" href="${esc(r.href)}">${esc(r.name)}</a> <span class="muted">× ${r.qty}</span>`
             + (r.vendorStack ? `<div class="cc-stack muted">Vendors sell ${r.vendorStack[0]} for ${moneyText(r.vendorStack[1])}</div>` : "")
@@ -120,5 +120,9 @@ export function initCraft(box: HTMLElement): void {
     }
 
     body.innerHTML = '<p class="muted">Loading live prices…</p>';
+    document.addEventListener(PLAY_EVENT, () => {
+        choice = currentChoice();
+        draw();
+    });
     draw();
 }

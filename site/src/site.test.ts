@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { coins, moneyHtml, moneyText } from "./money.ts";
 import { agoText } from "./age.ts";
-import { type Choice, readChoice, toggled, compareHouse, houseKey, siteHouse, SITE_HOUSES } from "./houses.ts";
+import { type Choice, readChoice, toggled, compareHouse, houseKey, playType, siteHouse, SITE_HOUSES, SITE_RULESETS } from "./houses.ts";
 import { blackwaterNotes, extremes } from "./compare.ts";
 import type { Price } from "./api.ts";
 import { adler32, summarize, unpack } from "./tbexport.ts";
@@ -34,8 +34,13 @@ test("age text", () => {
 
 test("houses: any mix, remembered; the address marks your house without saving it", () => {
     const keys = (c: Choice) => c.shown.map(houseKey);
-    assert.deepEqual(SITE_HOUSES.map(houseKey), ["normal-alliance", "normal-horde", "normal-blackwater"]);
+    assert.deepEqual(SITE_RULESETS, ["normal", "pvp", "rp", "rppvp"]);
+    assert.deepEqual(SITE_HOUSES.map(houseKey), ["pvp-alliance", "pvp-horde", "pvp-blackwater",
+        "normal-alliance", "normal-horde", "normal-blackwater", "rp-alliance", "rp-horde", "rp-blackwater",
+        "rppvp-alliance", "rppvp-horde", "rppvp-blackwater"]);
     const fresh = readChoice("", null);
+    assert.equal(fresh.ruleset, "normal");
+    assert.deepEqual(fresh.houses.map(houseKey), ["normal-alliance", "normal-horde", "normal-blackwater"]);
     assert.deepEqual(keys(fresh), ["normal-alliance", "normal-horde"]);
     assert.equal(fresh.saved, false);
     assert.deepEqual(keys(readChoice("", "normal-blackwater,normal-horde")), ["normal-horde", "normal-blackwater"]);
@@ -43,7 +48,7 @@ test("houses: any mix, remembered; the address marks your house without saving i
     const linked = readChoice("?h=normal-blackwater", "normal-alliance");
     assert.deepEqual(keys(linked), ["normal-blackwater", "normal-alliance"]);
     assert.equal(linked.mine?.faction, "Blackwater");
-    assert.equal(readChoice("?h=set-a-horde", null).mine, undefined); // unconfirmed: ignored
+    assert.equal(readChoice("?h=set-c-horde", null).mine, undefined); // not on the site: ignored
     // Toggling: on, off, and never all off.
     const bw = siteHouse("normal-blackwater")!, ally = siteHouse("normal-alliance")!;
     assert.equal(toggled(fresh.shown, bw), "normal-alliance,normal-horde,normal-blackwater");
@@ -54,6 +59,22 @@ test("houses: any mix, remembered; the address marks your house without saving i
     assert.equal(compareHouse(readChoice("", "normal-alliance,normal-blackwater"))?.faction, "Alliance");
     assert.equal(compareHouse(fresh), undefined);
     assert.equal(compareHouse(readChoice("?h=normal-blackwater", null)), undefined);
+});
+
+test("play types: saved in the header, factions carry across, an addon link wins for its page", () => {
+    const keys = (c: Choice) => c.shown.map(houseKey);
+    assert.equal(playType("", null), "normal");
+    assert.equal(playType("", "pvp"), "pvp");
+    assert.equal(playType("", "rp"), "rp");
+    assert.equal(playType("", "rppvp"), "rppvp");
+    assert.equal(playType("", "hardcore"), "normal"); // not on the site
+    assert.equal(playType("?h=pvp-horde", "normal"), "pvp");
+    assert.equal(playType("?h=normal-horde", "pvp"), "normal");
+    const pvp = readChoice("", "normal-alliance,normal-blackwater", "pvp");
+    assert.deepEqual(keys(pvp), ["pvp-alliance", "pvp-blackwater"]);
+    assert.deepEqual(keys(readChoice("?h=pvp-horde", null, "normal")), ["pvp-horde", "pvp-alliance"]);
+    assert.equal(siteHouse("pvp-horde")?.confirmed, false); // shown, tagged "Not confirmed"
+    assert.equal(siteHouse("pvp-alliance")?.confirmed, true);
 });
 
 test("blackwater: cheaper to buy on price; better to sell only after its 15% cut", () => {

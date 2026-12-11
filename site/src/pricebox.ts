@@ -6,12 +6,14 @@ import { createChart, type PriceChart } from "./chart.ts";
 import { agoText, OLD_AFTER_S } from "./age.ts";
 import { blackwaterNotes, extremes } from "./compare.ts";
 import {
-    SITE_HOUSES, STORE_SHOWN, compareHouse, houseKey, load, readChoice, rulesetName, save, toggled,
+    PLAY_EVENT, SITE_HOUSES, STORE_SHOWN, compareHouse, currentChoice, houseKey, save, toggled,
     type Choice, type House,
 } from "./houses.ts";
 import { moneyHtml, moneyText } from "./money.ts";
 
 export const OFFLINE_TEXT = "Live prices are offline right now.";
+// A house shown by its set's pattern, not yet matched by a scan in game (docs/research/ah_ingame.md).
+export const UNCONFIRMED = "Matched to this play type by pattern, not yet checked in game";
 
 function esc(s: string): string {
     return s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -31,7 +33,8 @@ function cardHtml(h: House, p: Price | undefined, mine: boolean, marks: { cheape
     if (mine) tags.push('<span class="pb-tag mine">Your house</span>');
     if (marks.cheapest.includes(key)) tags.push('<span class="pb-tag cheapest">Cheapest</span>');
     else if (marks.dearest.includes(key)) tags.push('<span class="pb-tag">Most expensive</span>');
-    const name = SITE_HOUSES.some((x) => x.ruleset !== h.ruleset) ? `${rulesetName(h.ruleset)} ${h.faction}` : h.faction;
+    if (!h.confirmed) tags.push(`<span class="pb-tag" title="${UNCONFIRMED}">Not confirmed</span>`);
+    const name = h.faction;
     // Tags get their own line on every card (empty or not) so the values line up across cards.
     const head = `<div class="pb-house">${esc(name)}</div><div class="pb-tags">${tags.join("") || "&nbsp;"}</div>`;
     let lines: string;
@@ -69,7 +72,7 @@ export function bodyHtml(choice: Choice, prices: readonly Price[]): string {
 }
 
 function controlsHtml(choice: Choice): string {
-    const buttons = SITE_HOUSES.map((h) => {
+    const buttons = choice.houses.map((h) => {
         const on = choice.shown.includes(h);
         return `<button type="button" class="pb-toggle ${h.faction.toLowerCase()}" data-house="${houseKey(h)}"`
             + ` aria-pressed="${on}">${esc(h.faction)}</button>`;
@@ -83,8 +86,7 @@ export function initPriceBox(box: HTMLElement): void {
     const controls = box.querySelector<HTMLElement>(".pb-controls");
     const body = box.querySelector<HTMLElement>(".pb-body");
     if (!controls || !body) return;
-    const search = window.location.search;
-    let choice = readChoice(search, load(STORE_SHOWN));
+    let choice = currentChoice();
     let prices: Price[] | null = null;
     let offline = false;
     let chart: PriceChart | null = null;
@@ -102,12 +104,17 @@ export function initPriceBox(box: HTMLElement): void {
                 const h = SITE_HOUSES.find((x) => houseKey(x) === b.dataset.house);
                 if (!h) return;
                 save(STORE_SHOWN, toggled(choice.shown, h));
-                choice = readChoice(search, load(STORE_SHOWN));
+                choice = currentChoice();
                 draw();
                 controls!.querySelector<HTMLButtonElement>(`button[data-house="${b.dataset.house}"]`)?.focus();
             });
         });
     }
+
+    document.addEventListener(PLAY_EVENT, () => {
+        choice = currentChoice();
+        draw();
+    });
 
     body.innerHTML = '<p class="muted">Loading live prices…</p>';
     draw();

@@ -52,5 +52,11 @@ test("houses: 15, keys unique, Normal confirmed", () => {
     assert.deepEqual(houseByKey("normal-horde"), { id: 114, region: "us", ruleset: "normal", faction: "Horde", confirmed: true });
     assert.equal(houseByKey("normal-blackwater")?.id, 117);
     assert.equal(houseByKey("nope"), undefined);
+    assert.deepEqual(HOUSES.filter((h) => h.ruleset === "pvp").map((h) => [h.id, h.confirmed]),
+        [[110, true], [113, false], [116, true]]);
+    assert.deepEqual(HOUSES.filter((h) => h.ruleset === "rp").map((h) => [h.id, h.confirmed]),
+        [[119, true], [120, true], [121, true]]);
+    assert.deepEqual(HOUSES.filter((h) => h.ruleset === "rppvp").map((h) => [h.id, h.confirmed]),
+        [[123, true], [124, false], [125, true]]);
     assert.equal(CUT.Blackwater, 0.15);
 });
