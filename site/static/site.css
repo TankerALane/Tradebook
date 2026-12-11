@@ -382,14 +382,14 @@ a.tag.kind:hover { text-decoration: none; background: rgba(76, 211, 182, .12); }
 .pb-card.blackwater { border-top-color: var(--blackwater); }
 .pb-card.is-mine { border-color: var(--muted); }
 .pb-house { font-weight: 600; }
-.pb-tags { display: flex; flex-wrap: nowrap; gap: 6px; align-items: center; min-height: 1.5em; overflow: hidden; }
+.pb-tags { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; min-height: 1.5em; }
 .pb-market { font-size: 1.45rem; font-weight: 600; line-height: 1.3; margin: 2px 0 2px; white-space: nowrap; }
 .pb-market.pb-none { font-size: 1.05rem; font-weight: 400; font-style: italic; color: var(--muted); line-height: 1.9; }
 .pb-line { color: var(--muted); font-size: .88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pb-line .money { gap: 4px; }
 .pb-old { color: var(--copper); }
 .pb-tag { font-size: .7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; padding: 1px 7px;
-  border-radius: 999px; border: 1px solid var(--panel-edge); color: var(--muted); }
+  border-radius: 999px; border: 1px solid var(--panel-edge); color: var(--muted); white-space: nowrap; }
 .pb-tag.cheapest { color: var(--teal); border-color: var(--teal); }
 .pb-tag.mine { color: var(--text); border-color: var(--muted); }
 .pb-help { margin: 8px 0 0; color: var(--muted); font-size: .82rem; }
