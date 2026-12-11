@@ -43,6 +43,7 @@ Data\RankUps.lua
 Data\RankTrainers.lua
 Data\Specializations.lua
 Data\Cooldowns.lua
+Data\WebItems.lua
 Core\DB.lua
 Core\Characters.lua
 Core\TabLayout.lua

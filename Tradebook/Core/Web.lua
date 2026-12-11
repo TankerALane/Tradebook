@@ -39,9 +39,33 @@ function Web.Search(text)
     return Web.BASE .. "search/?q=" .. Web.Encode(text)
 end
 
+-- PURE. Data/WebItems.lua packs the IDs of the items with a page on the website (written by
+-- scripts/build_site.py --addon-items when a release is prepared): sorted, each the gap from the
+-- one before in base 36, comma-separated. Unpacked into a set the first time it's needed.
+local pages
+function Web.Unpack(packed)
+    local set, id = {}, 0
+    for gap in packed:gmatch("[^,]+") do
+        id = id + tonumber(gap, 36)
+        set[id] = true
+    end
+    return set
+end
+
+-- PURE. Whether the website has a page for the item. True when the list isn't there (so
+-- nothing is hidden by a missing file); items get pages between releases too, so false only
+-- means "not at the last release".
+function Web.HasPage(itemID)
+    if type(ns.WebItems) ~= "string" then return true end
+    pages = pages or Web.Unpack(ns.WebItems)
+    return pages[tonumber(itemID) or 0] == true
+end
+
 -- PURE. The address for an item (its page, else a search for `name`).
 function Web.Item(itemID, name)
-    if itemID and sold(itemID) then return Web.BASE .. "item/" .. itemID .. "/" end
+    if itemID and (sold(itemID) or (type(ns.WebItems) == "string" and Web.HasPage(itemID))) then
+        return Web.BASE .. "item/" .. itemID .. "/"
+    end
     return Web.Search(name)
 end
 
@@ -70,7 +94,12 @@ function Web.Prices(itemID, house)
 end
 
 -- The copy box with an item's prices address, for the house you're at (else your faction's).
+-- An item without a page gets a chat note instead.
 function Web.ShowPrices(itemID, name)
+    if not Web.HasPage(itemID) then
+        ns.Print(ns.L.WEB_NO_PAGE:format(name or ("item " .. tostring(itemID))))
+        return
+    end
     local house = ns.Auction and ns.Auction.CurrentKey and ns.Auction.CurrentKey()
     Web.Show(Web.Prices(itemID, house), name)
 end

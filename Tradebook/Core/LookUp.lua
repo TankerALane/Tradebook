@@ -82,13 +82,21 @@ local function bagSlot(owner)
     return ok and type(bag) == "number"
 end
 
+-- The price history hint only for items with a page on the website.
+function LookUp.HasPage(tooltip)
+    if not tooltip.GetItem then return true end
+    local _, link = tooltip:GetItem()
+    local itemID = LookUp.FromLink(link)
+    return not itemID or ns.Web.HasPage(itemID)
+end
+
 local function addHint(tooltip)
     local lookup, web = LookUp.Active(), LookUp.WebActive()
     if not (lookup or web) then return end
     local owner = tooltip.GetOwner and tooltip:GetOwner()
     if tooltip == _G.ItemRefTooltip or bagSlot(owner) then
         if lookup then tooltip:AddLine(L.LOOKUP_HINT, 0.5, 0.75, 1) end
-        if web then tooltip:AddLine(L.LOOKUP_HINT_WEB, 0.5, 0.75, 1) end
+        if web and LookUp.HasPage(tooltip) then tooltip:AddLine(L.LOOKUP_HINT_WEB, 0.5, 0.75, 1) end
     end
 end
 

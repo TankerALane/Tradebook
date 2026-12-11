@@ -673,7 +673,7 @@ function Pane:AddCost(r, list, times)
         self:Add({ indent = 1, text = (L.BW_CHEAPER):format(Prices.Money(bwSave)), color = W.LINK,
             tooltip = { L.BW_CHEAPER_TITLE, L.BW_CHEAPER_TIP }, onClick = function() ns.Auction.Directions() end })
     end
-    if r.o and ns.Web.PricesOn() then
+    if r.o and ns.Web.PricesOn() and ns.Web.HasPage(r.o) then
         self:Add({ indent = 1, text = L.PRICE_HISTORY, color = W.LINK,
             tooltip = { L.PRICE_HISTORY, L.PRICE_HISTORY_TIP },
             onClick = function() ns.Web.ShowPrices(r.o, (Compat.ItemInfo(r.o))) end })

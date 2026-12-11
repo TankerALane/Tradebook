@@ -985,6 +985,7 @@ function UI.Create()
     ns.Listen("PROFESSIONS_UPDATED", refreshSoon)
     ns.Listen("ITEMS_UPDATED", refreshSoon)
     ns.Listen("COOLDOWNS_UPDATED", refreshSoon)
+    ns.Listen("PRICES_UPDATED", refreshSoon) -- a scan finished, yours or shared (costs, profits, lists)
     ns.On("TRADE_SKILL_SHOW", function()
         if not frame:IsShown() then return end
         local open = ns.Scanner.OpenProfession()

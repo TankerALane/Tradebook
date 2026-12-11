@@ -25,6 +25,7 @@ local PURE_FILES = {
     "Tradebook/Data/RankTrainers.lua",
     "Tradebook/Data/Specializations.lua",
     "Tradebook/Data/Cooldowns.lua",
+    "Tradebook/Data/WebItems.lua",
     "Tradebook/Core/DB.lua",
     "Tradebook/Core/Characters.lua",
     "Tradebook/Core/TabLayout.lua",
@@ -441,6 +442,19 @@ test("vendor items: limited stock isn't always for sale", function()
     eq(V.AlwaysInStock(rec({ source = "community" })), true, "no stock number: unlimited")
     eq(V.AlwaysInStock(rec({ source = "questie" })), true, "only Questie")
     eq(V.AlwaysInStock(nil), false)
+end)
+
+test("vendor prices: limited stock gives none (Lhara's 3 Liferoot at 3s)", function()
+    local P, V = ns.Prices, ns.VendorDB
+    local lhara = { vendors = { { source = "heard", stock = 3 } } }
+    eq(P.VendorUsable(lhara, V.AlwaysInStock), false, "only a limited-stock vendor")
+    eq(P.VendorUsable({ vendors = { { source = "community", stock = -1 } } }, V.AlwaysInStock), true, "thread")
+    eq(P.VendorUsable(nil, V.AlwaysInStock), true, "no record: Auctionator's vendor price stands")
+    -- The shopping list then buys it at the auction house, at the scanned price.
+    local split = P.SplitShopping({ { itemID = 3357, missing = 20 } }, function() return { auction = 497 } end)
+    eq(#split.vendor.items, 0)
+    eq(split.auction.items[1].unit, 497)
+    eq(split.auction.total, 9940)
 end)
 
 test("shortage with nothing", function()
@@ -2807,6 +2821,11 @@ test("website links", function()
     eq(Web.HouseParam(""), nil)
     eq(Web.Prices(2589, "normal:Blackwater"), "https://tradebook.cc/i/2589?h=normal-blackwater")
     eq(Web.Prices(2589), "https://tradebook.cc/i/2589")
+    -- Which items have a page (Data/WebItems.lua: base-36 gaps between ids)
+    local set = Web.Unpack("1,1,a,1z")
+    eq(set[1], true); eq(set[2], true); eq(set[12], true); eq(set[83], true); eq(set[3], nil)
+    eq(Web.HasPage(2589), true, "Linen Cloth has a page")
+    eq(type(ns.WebItems), "string")
 end)
 
 test("alt+click item lookup", function()

@@ -81,12 +81,21 @@ function Prices.GameVendorPrice(itemID, soldByVendor)
     return nil
 end
 
--- Does a vendor sell it: QuestieDB's lists, or the vendor database (scanned, community,
--- other players), so vendor goods have a price without Questie too.
+-- Can you always buy it from a vendor: the vendor database (scanned, community, other players;
+-- VendorDB.Buyable), else QuestieDB's lists, so vendor goods have a price without Questie too.
+-- Limited stock doesn't count (Lhara's few Liferoot at the Darkmoon Faire are no price for 20).
 local function soldByVendor(itemID)
-    return ns.Questie.SoldByVendor(itemID) or (ns.VendorDB and ns.VendorDB.HasVendors(itemID)) or false
+    if ns.VendorDB then return ns.VendorDB.Buyable(itemID) end
+    return ns.Questie.SoldByVendor(itemID) or false
 end
 Prices.SoldByVendor = soldByVendor
+
+-- PURE. Is a vendor price usable? known: the vendor database's record for the item or nil;
+-- alwaysInStock(rec) -> bool. An item every known vendor sells in limited stock has none (not
+-- even the price Auctionator saw at one of them); an item with no record keeps Auctionator's.
+function Prices.VendorUsable(known, alwaysInStock)
+    return known == nil or alwaysInStock(known)
+end
 
 -- PURE. The auction price from the first source that has one (see the top of this file).
 -- own / shared: { min, at } from your scan / other players' (Core/PriceShare.lua) or nil: yours unless the
@@ -103,7 +112,8 @@ end
 
 -- { auction, source, ageSeconds, age (days), vendor } for one item: copper or nil each.
 -- vendor: what Auctionator saw at a merchant, else the game's own vendor price for items a
--- vendor sells (QuestieDB or the vendor database), so thread, dyes, vials and spices have a price without a visit.
+-- vendor always sells (the vendor database or QuestieDB), so thread, dyes, vials and spices have a price
+-- without a visit. None for limited stock only (Prices.VendorUsable).
 function Prices.Get(itemID)
     if not itemID then return {} end
     local on = ns.Auction and ns.Auction.Enabled()
@@ -114,9 +124,13 @@ function Prices.Get(itemID)
     local aDays = aAuction and call("GetAuctionAgeByItemID", itemID) or nil
     local now = (GetServerTime and GetServerTime()) or os.time()
     local auction, source, ageSeconds = Prices.PickAuction(own, shared, aAuction, aDays, now)
-    local vendor = api() and call("GetVendorPriceByItemID", itemID)
-    vendor = type(vendor) == "number" and vendor > 0 and vendor or nil
-    if not vendor then vendor = Prices.GameVendorPrice(itemID, soldByVendor) end
+    local known = ns.VendorDB and ns.VendorDB.Items()[itemID]
+    local vendor
+    if Prices.VendorUsable(known, ns.VendorDB and ns.VendorDB.AlwaysInStock) then
+        vendor = api() and call("GetVendorPriceByItemID", itemID)
+        vendor = type(vendor) == "number" and vendor > 0 and vendor or nil
+        if not vendor then vendor = Prices.GameVendorPrice(itemID, soldByVendor) end
+    end
     return { auction = auction, source = source, ageSeconds = ageSeconds,
         age = ageSeconds and math.floor(ageSeconds / 86400) or nil, vendor = vendor }
 end

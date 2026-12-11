@@ -78,8 +78,11 @@ local function ensure()
     return popup
 end
 
+local shown -- { entries, title } of the list on screen, built again when prices change
+
 -- entries: { { recipeID, times } }
 function Shopping.Show(entries, title)
+    shown = { entries, title }
     local p = ensure()
     p.title:SetText(title or L.SHOPPING_LIST)
     local list = ns.Reagents.ShoppingList(ns.db, ns.char, entries)
@@ -121,3 +124,12 @@ end
 function Shopping.Hide()
     if popup then popup:Hide() end
 end
+
+-- A scan finished (yours or shared): an open list shows the new prices.
+ns.Listen("PRICES_UPDATED", function()
+    if popup and popup:IsShown() and shown then
+        ns.Throttle("shopping", 0.2, function()
+            if popup:IsShown() then Shopping.Show(shown[1], shown[2]) end
+        end)
+    end
+end)
