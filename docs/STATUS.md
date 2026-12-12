@@ -2,6 +2,18 @@
 
 Plan: `docs/PLAN.md`. Newest at the top.
 
+## 2026-12-11
+- Play types: PvP (110/116), RP (119/120/121) and RP-PvP (123/125) houses confirmed with dev browse scans
+  (docs/research/ah_ingame.md); PvP Horde 113 and RP-PvP Horde 124 by pattern only (Horde creation blocked).
+  Website play type picker, published live. Addon Auction.HOUSES has the confirmed ids.
+- Prices: limited-stock vendor items no longer price crafting or shopping lists; windows redraw after a scan.
+  Performance: redraw throttled to 1.5 s while crafting, vendor index rebuilt only for vendor news (measured in
+  Orgrimmar: about 1 redraw per craft, max 19 ms).
+- Website: every auction house item has a page (3,274 more named from forever.warcraftdb.com, icons matched the
+  game's Item table for all); 9,640 item pages, 13,034 pages in all. Weekly game data update names new ones.
+- **v2.0.2 released** (tag on d087c4a): dry run checked (97 files, 83 TOC entries, 4 libraries, no private
+  words); CurseForge + GitHub release uploaded.
+
 ## 2026-12-10
 - **Phase 4 (website) built**, steps 1-8 committed (site/DEPLOY.md): price box and history chart on item pages,
   craft cost on recipe pages, house selector, `/i/<id>`, Blackwater and privacy pages, Web Analytics; Pages
