@@ -35,6 +35,9 @@ ns.Auction = Auction
 
 Auction.HOUSES = { -- confirmed in game (docs/research/ah_ingame.md)
     ["normal:Alliance"] = 111, ["normal:Horde"] = 114, ["normal:Blackwater"] = 117,
+    ["pvp:Alliance"] = 110, ["pvp:Blackwater"] = 116, -- PvP Horde (113 by the pattern) not seen yet
+    ["rp:Alliance"] = 119, ["rp:Horde"] = 120, ["rp:Blackwater"] = 121,
+    ["rppvp:Alliance"] = 123, ["rppvp:Blackwater"] = 125, -- RP-PvP Horde (124) not seen yet
 }
 -- Auctioneers seen with the dev probe (2026-12-07/08): the side when the deposit check gives nothing.
 Auction.NPCS = {

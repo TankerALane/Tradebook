@@ -1632,6 +1632,9 @@ test("auction: house keys, the side from the deposit, and Blackwater auctioneers
     eq(A.HouseID("normal:Horde"), 114)
     eq(A.HouseID("normal:Alliance"), 111)
     eq(A.HouseID("normal:Blackwater"), 117)
+    eq(A.HouseID("pvp:Alliance"), 110)
+    eq(A.HouseID("rp:Horde"), 120)
+    eq(A.HouseID("rppvp:Blackwater"), 125)
     eq(A.HouseID("pvp:Horde"), nil) -- not confirmed yet
     eq(A.HouseKey(nil, "Horde"), nil)
     -- Measured 2026-12-08, 20 Linen Cloth (sell 13): 13 at the faction houses, 65 at Blackwater.

@@ -1,5 +1,21 @@
 # Changelog
 
+## v2.0.2
+
+### Prices
+- **Limited-stock vendor items no longer set the cost.** An item a vendor only has a few of (like Liferoot from Lhara) is priced from the auction house in craft costs, profit and the shopping list. The Vendors tab still lists those vendors.
+- **Open windows update after a scan.** The Tradebook window and the shopping list redraw when a scan finishes or shared prices arrive, so there's no need to scan twice.
+- "Alt+right-click: price history" now shows only for items with a page on tradebook.cc (9,640 items).
+
+### Faster
+- Crafting several items in a row: Tradebook redraws its window at most every 1.5 seconds instead of after every craft.
+- Around other Tradebook players: the vendor list is rebuilt only when someone shares new vendor information.
+
+### Website
+- **Every auction house item has a page**: 3,274 more, from gear to recipes.
+- **Play type picker** in the header: Normal, PvP, RP and RP-PvP prices.
+- Price card tags wrap on narrow screens instead of running off the card.
+
 ## v2.0.1
 
 ### Data
