@@ -93,11 +93,27 @@ SITE_OUT = ROOT / "docs" / "research" / "site_game_data.json"
 VENDORS_JSON = ROOT / "docs" / "research" / "community_vendors.json"
 QUALITY = {"Poor": 0, "Common": 1, "Uncommon": 2, "Rare": 3, "Epic": 4, "Legendary": 5, "Artifact": 6,
            "Heirloom": 7}
+API_URL = os.environ.get("TB_API_URL", "").rstrip("/") or "https://api.tradebook.cc"
+
+
+def auction_items():
+    """Items listed at any auction house in the last 30 days (the price server's /v1/items), so
+    the ones this build's ItemSparse table doesn't name get a name for their website page. An
+    empty set when the list can't be read (names found before are kept anyway)."""
+    try:
+        ids = {int(i) for i in json.loads(fetch(API_URL + "/v1/items"))["items"]}
+        if len(ids) < 100:
+            raise ValueError("only %d items" % len(ids))
+        return ids
+    except Exception as e:  # noqa: BLE001 - any failure means no list
+        print("warning: no auction house item list (%s); only vendor items looked up" % e, file=sys.stderr)
+        return set()
 
 
 def lookup_warcraftdb(item_id):
-    """[name, quality, 0, icon file ID] of an item from forever.warcraftdb.com, or None. For items
-    the community data has that this build's ItemSparse table doesn't (new Forever items)."""
+    """[name, quality, required level, icon file ID] of an item from forever.warcraftdb.com, or
+    None. For items the community data or the auction house has that this build's ItemSparse table
+    doesn't name."""
     try:
         data = json.loads(fetch("https://forever.warcraftdb.com/api/data/node/item/%d" % item_id))
     except Exception:  # 404 / not JSON / network: leave it unnamed
@@ -105,7 +121,9 @@ def lookup_warcraftdb(item_id):
     d = data.get("data") or {}
     if not d.get("name"):
         return None
-    return [d["name"], QUALITY.get(d.get("quality"), 1), 0, d.get("icon") or 0]
+    level = d.get("required_level")
+    return [d["name"], QUALITY.get(d.get("quality"), 1), level if isinstance(level, int) and level > 0 else 0,
+            d.get("icon") or 0]
 
 
 def icon_names():
@@ -240,17 +258,33 @@ def write_site_game_data(build):
         for e in json.loads(VENDORS_JSON.read_text(encoding="utf-8")).values():
             if isinstance(e, dict):
                 used.update(int(i) for i in (e.get("items") or {}))
+    # Auction house items too, and every name found before (kept when the item list can't be read).
+    used |= auction_items() | set(old_extra)
     extra, unnamed = {}, []
+    asked = named = icon_differs = 0
     for item_id in sorted(used - set(items)):
         found = old_extra.get(item_id)
         if not found or len(found) < 4:  # kept from before icons were added: ask again
-            found = lookup_warcraftdb(item_id) or found
+            new = lookup_warcraftdb(item_id)
+            found = new or found
+            asked += 1
+            named += 1 if new else 0
+            if asked % 200 == 0:
+                print("warcraftdb: %d items asked" % asked, file=sys.stderr)
+            time.sleep(0.1)
         if found:
             if len(found) >= 4 and isinstance(found[3], int):
-                found = found[:3] + [icons.get(found[3], "")]
+                # The game's own icon (Item table) wins; warcraftdb's is the cross-check.
+                game_icon = icon_fid.get(item_id)
+                if game_icon and found[3] and game_icon != found[3]:
+                    icon_differs += 1
+                found = found[:3] + [icons.get(game_icon or found[3], "")]
             extra[item_id] = found
         else:
             unnamed.append(item_id)
+    if asked:
+        print("warcraftdb: %d items asked, %d named; icon differs from the game's for %d" % (
+            asked, named, icon_differs), file=sys.stderr)
 
     def block(rows):
         return ",\n".join('  "%d": %s' % (k, json.dumps(v, ensure_ascii=False)) for k, v in sorted(rows.items()))
