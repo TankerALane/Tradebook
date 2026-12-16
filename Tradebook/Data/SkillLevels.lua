@@ -7,7 +7,7 @@
 
 local _, ns = ...
 
-ns.GameDataBuild = "1.60.1.71346"
+ns.GameDataBuild = "1.60.1.71427"
 
 ns.RecipeLevels = {
 [818]={185,25,50,75},
