@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.0.3
+
+### Data
+- New vendors (44): Argent Quartermasters Hasana (Tirisfal Glades) and Lightspark (Western Plaguelands), Alchemist Arbington (Western Plaguelands), Apothecary Dithers (Tirisfal Glades), Meilosh and Malygen (Felwood), Dargon and Narianna (Moonglade), Drake Lindgren (Elwynn Forest), Zannok Hidepiercer and Kania (Silithus), Mystic Yayo'jin (The Hinterlands), Natheril Raincaller and Nelanna Keeneye (Winterspring), Caitir Flinthew and Pexmit (Mount Hyjal), Khara Deepwater, Xandar Goodbeard and Nillen Andemar (Loch Modan), Zorbin Fandazzle, Brienna Starglow, Innkeeper Shyria and Quintis Jonespyre (Feralas), Rartar, Grimnal and Banalash (Swamp of Sorrows), Ullanna (Darkshore), Kin'weelay (Stranglethorn Vale), nine in Alterac Mountains, and the Winter Veil and Lunar Festival vendors in the capitals. 950 vendors, 13,270 items.
+- New trainers (12): Trixie Quikswitch, Jormund Stonebrow and Gimble Thistlefuzz (Ironforge), Lilliam Sparkspindle (Stormwind City), Cook Ghilm (Dun Morogh), Warg Deepwater (Loch Modan), Clyde Kellen (Tirisfal Glades), Rogvar (Swamp of Sorrows), Angrun (Stranglethorn Vale), Nixx Sprocketspring (Tanaris), Ortak Lomgok (Mount Hyjal) and Melanie Sable (Riverglades). 255 trainers, 5,124 services.
+- Auctioneers: 25 known (19 more), in every capital. Everlook's auction house is Blackwater, so `/tb blackwater` can point there too.
+- Disenchanting: 3,571 disenchants in 39 bands.
+- NPC factions confirmed in game: 183 more (110 Alliance, 70 Horde, 3 neutral), and 26 more now seen from both sides. 915 confirmed.
+- Trainer services shared from other-language game clients are no longer listed twice.
+
 ## v2.0.2
 
 ### Prices
