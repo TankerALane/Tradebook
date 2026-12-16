@@ -2,6 +2,13 @@
 
 Plan: `docs/PLAN.md`. Newest at the top.
 
+## 2026-12-16
+- NPC data imported three times (2026-12-14 to 16): 950 vendors, 255 trainers, 25 auctioneers, 3,571
+  disenchants, 915 confirmed factions. Trainer services from other-language clients are left out of the
+  shared data (merge_vendor_shares.py keeps English names only). Published live.
+- **v2.0.3 released** (tag on fd3818e): dry run checked (97 files, 83 TOC entries, 4 libraries, no private
+  words); CurseForge + GitHub release uploaded.
+
 ## 2026-12-11
 - Play types: PvP (110/116), RP (119/120/121) and RP-PvP (123/125) houses confirmed with dev browse scans
   (docs/research/ah_ingame.md); PvP Horde 113 and RP-PvP Horde 124 by pattern only (Horde creation blocked).
