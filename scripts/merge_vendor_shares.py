@@ -47,6 +47,24 @@ SERVICE_OK = re.compile(r"^[^\x00-\x1f|~\\\"]{0,80}$")
 NAME_OK = re.compile(r"^[^\x00-\x1f|~\\\"]{1,64}$")
 COST_OK = re.compile(r"^((currency|item):\d{1,7}:\d{1,7};?)+$")
 
+# Trainer services are keyed by their name, and players on other-language clients share translated
+# names ("Leinengürtel" for Linen Belt), which would list every service twice. A service is kept
+# only when its name is an English recipe or item name from the game data, or a rank
+# ("Journeyman Tailoring", "Expert Cook").
+GAME_DATA = os.path.join(ROOT, "docs", "research", "site_game_data.json")
+RANK = re.compile(r"^(Apprentice|Journeyman|Expert|Artisan|Master) [A-Z][A-Za-z ]+$")
+_english = None
+
+
+def english_service(name):
+    global _english
+    if _english is None:
+        g = json.load(open(GAME_DATA, encoding="utf-8"))
+        _english = {r[0] for r in g.get("recipes", {}).values() if r and r[0]}
+        for part in ("items", "extra"):
+            _english.update(r[0] for r in g.get(part, {}).values() if r and r[0])
+    return name in _english or bool(RANK.match(name))
+
 
 B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
 MAX_TEXT = 2_000_000
@@ -256,6 +274,19 @@ def apply_confirmations(db, tdb, confirmed):
     return n
 
 
+SKIPPED = set()  # translated service names left out (reported once)
+
+
+def drop_translated(tdb):
+    """Remove services already in the database whose name isn't English (see english_service)."""
+    n = 0
+    for t in tdb.values():
+        for skey in [k for k, f in t.get("services", {}).items() if not english_service(f[0])]:
+            SKIPPED.add(t["services"].pop(skey)[0])
+            n += 1
+    return n
+
+
 def merge_trainers(db, trainers):
     added = 0
     for npc, t in trainers.items():
@@ -268,6 +299,9 @@ def merge_trainers(db, trainers):
             old["loc"] = t["loc"] or old.get("loc")
             old["seenAt"] = t["seenAt"]
         for skey, fields in t["services"].items():
+            if not english_service(fields[0]):
+                SKIPPED.add(fields[0])
+                continue
             o = old["services"].get(skey)
             if not o:
                 old["services"][skey] = fields
@@ -408,6 +442,10 @@ def main():
             conf = apply_confirmations(db, tdb, confirmed)
             print("%s: %d vendors (%d new items), %d trainers (%d new services), %d confirmed unchanged" % (
                 label, len(vendors), added, len(trainers), tadded, conf))
+    dropped = drop_translated(tdb)
+    if SKIPPED:
+        print("trainer services left out, not English: %d names%s" % (
+            len(SKIPPED), " (%d removed from the database)" % dropped if dropped else ""))
     os.makedirs(os.path.dirname(DB), exist_ok=True)
     json.dump(db, open(DB, "w", encoding="utf-8", newline="\n"), indent=1, sort_keys=True)
     write_lua(db)
