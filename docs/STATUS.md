@@ -2,6 +2,12 @@
 
 Plan: `docs/PLAN.md`. Newest at the top.
 
+## 2026-12-22
+- NPC data imported twice: 963 vendors, 261 trainers, 27 auctioneers, 4,187 disenchants in 41 bands, 997
+  confirmed factions. Translated NPC names fixed by hand from forever.warcraftdb.com. Published live.
+- **v2.0.4 released** (tag on f6eba37, data only): dry run checked (97 files, 83 TOC entries, 4 libraries, no
+  private words); CurseForge + GitHub release uploaded.
+
 ## 2026-12-16
 - NPC data imported three times (2026-12-14 to 16): 950 vendors, 255 trainers, 25 auctioneers, 3,571
   disenchants, 915 confirmed factions. Trainer services from other-language clients are left out of the
