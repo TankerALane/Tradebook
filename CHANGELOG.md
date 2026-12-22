@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.0.4
+
+### Data
+- New vendors (13): Nardstrum and Jaycrue Copperpinch (Undercity) and Seersa Copperpinch (Thunder Bluff) for the Feast of Winter Veil, Gorzeeki Wildeyes (Burning Steppes), Rendow (Feralas), Bront Coldcleave (Hillsbrad Foothills), Rhylin Stonethorn (Mount Hyjal), Ajay Green (Alterac Mountains), Varia Hardhide (Mulgore), Gloria Femmel (Redridge Mountains), Muragus (Orgrimmar), Dalaran Brewmaster (Silverpine Forest) and Zjolnir (Durotar). 963 vendors, 13,382 items.
+- New trainers (6): Tally Berryfizz (Alchemy) and Fimble Finespindle (Leatherworking) in Ironforge, Master Mycologist Shurome (Alchemy, Felwood), Jaxin Chong (Alchemy, Stranglethorn Vale), Xylinnia Starshine (Enchanting, Feralas) and Malvor (Herbalism, Moonglade). 261 trainers, 5,285 services.
+- Auctioneers: 27 known, with Auctioneer Tolon (Darnassus) and Auctioneer Quickcoin (Blackwater, The Barrens) new.
+- Disenchanting: 4,187 disenchants in 41 bands.
+- NPC factions confirmed in game: 82 more (45 Alliance, 36 Horde, 1 neutral), and 16 more now seen from both sides. 997 confirmed.
+- "Alt+right-click: price history" now covers 9,751 items.
+
 ## v2.0.3
 
 ### Data
