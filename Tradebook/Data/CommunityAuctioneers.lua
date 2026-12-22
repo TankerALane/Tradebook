@@ -9,6 +9,7 @@ local _, ns = ...
 
 ns.CommunityAuctioneers = {
 [8661]={name="Auctioneer Beardo",side="Blackwater",loc={m=1446,x=52.0,y=29.6}},
+[8669]={name="Auctioneer Tolon",side="faction",loc={m=1457,x=56.2,y=52.1}},
 [8670]={name="Auctioneer Chilton",side="faction",loc={m=1453,x=60.8,y=71.2}},
 [8671]={name="Auctioneer Buckler",side="faction",loc={m=1455,x=23.8,y=71.9}},
 [8672]={name="Auctioneer Leeka",side="faction",loc={m=1458,x=67.7,y=52.3}},
@@ -33,4 +34,5 @@ ns.CommunityAuctioneers = {
 [15684]={name="Auctioneer Tricket",side="faction",loc={m=1458,x=60.7,y=41.4}},
 [15686]={name="Auctioneer Rhyker",side="faction",loc={m=1458,x=60.3,y=46.6}},
 [257037]={name="Zelena Favorbreeze",side="faction",loc={m=2521,x=57.9,y=77.1}},
+[258878]={name="Auctioneer Quickcoin",side="Blackwater",loc={m=1413,x=49.9,y=29.4}},
 }
