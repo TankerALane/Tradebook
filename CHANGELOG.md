@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.0.5
+
+### New
+- **Disenchant button**: on the Enchanting tab next to the skill bar, and in Enchanting's box on the Professions tab. Click it, then click the item in your bags, or drag it to an action bar.
+
+### Fixed
+- **Opening professions in combat** could leave the game's own Professions window on screen but invisible, where it caught clicks meant for whatever was under it, like your bags. In combat the game's window now shows as usual, and Tradebook takes over when combat ends.
+
 ## v2.0.4
 
 ### Data

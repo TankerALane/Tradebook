@@ -659,6 +659,10 @@ local function buildHeader()
     bar.link:Hide()
     bar.unlearn = UI.CreateUnlearnButton(frame)
     bar.unlearn:Hide()
+    bar.spell = ns.TrackingButton.Create(frame)
+    bar.spell:SetSize(24, 24)
+    bar.spell.label:Hide()
+    bar.spell.tex:SetTexCoord(0.07, 0.93, 0.07, 0.93)
     bar:Hide()
     frame.rankBar = bar
 end
@@ -860,7 +864,7 @@ end
 -- link: { live = bool, disabledTip } shows the Link button (your own profession), enabled
 -- while that profession is open.
 -- unlearn: { name, skillLine } shows the Unlearn button (your own main professions).
-function UI.SetRankBar(rank, max, tip, label, rankUp, link, unlearn)
+function UI.SetRankBar(rank, max, tip, label, rankUp, link, unlearn, spell)
     local bar = frame and frame.rankBar
     if not bar then return end
     local shown = rank and max and max > 0
@@ -886,7 +890,15 @@ function UI.SetRankBar(rank, max, tip, label, rankUp, link, unlearn)
         bar.unlearn.name, bar.unlearn.skillLine = unlearn.name, unlearn.skillLine
         bar.unlearn:ClearAllPoints()
         bar.unlearn:SetPoint("RIGHT", right, "LEFT", gap, right == bar.link and 0 or -3)
-        right = bar.unlearn
+        right, gap = bar.unlearn, -4
+    end
+    -- Enchanting: Disenchant (UI/TrackingButton.lua), left of those.
+    local showSpell = shown and spell ~= nil
+    bar.spell:SetSpell(showSpell and spell or nil)
+    if showSpell then
+        bar.spell:ClearAllPoints()
+        bar.spell:SetPoint("RIGHT", right, "LEFT", gap, (right == bar.link or right == bar.unlearn) and 0 or -3)
+        right = bar.spell
     end
     bar.plan:SetShown(showPlan)
     bar.open = rankUp and rankUp.onClick
@@ -902,8 +914,8 @@ function UI.SetRankBar(rank, max, tip, label, rankUp, link, unlearn)
     -- The bar fills the space between whichever buttons show.
     bar:ClearAllPoints()
     bar:SetPoint("LEFT", showPlan and bar.plan or bar.leftEdge, "RIGHT", showPlan and 10 or 18, -3)
-    if showUnlearn or showLink then
-        bar:SetPoint("RIGHT", right, "LEFT", -2, 0)
+    if showUnlearn or showLink or showSpell then
+        bar:SetPoint("RIGHT", right, "LEFT", showSpell and -6 or -2, 0)
     else
         bar:SetPoint("RIGHT", showTrain and bar.rankUp or bar.rightEdge, "LEFT", showTrain and -10 or -18, -3)
     end

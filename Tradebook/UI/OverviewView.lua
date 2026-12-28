@@ -91,7 +91,7 @@ local function newBox(parent, iconSize)
     b:SetScript("OnDragStart", function(self)
         if self.spellID then ns.TrackingButton.Pickup(self.spellID) end
     end)
-    -- The tracking spell (Find Herbs, Find Minerals): a smaller icon at the right, just above
+    -- The tracking spell (Find Herbs, Find Minerals) or Disenchant: a smaller icon at the right, just above
     -- the skill bar. Click to cast it (through a secure button laid over it out of combat,
     -- UI/TrackingButton.lua), or drag it to an action bar.
     local extra = ns.TrackingButton.Create(b)
@@ -172,15 +172,15 @@ local function fillBox(b, def, prof)
         b.unlearn.name, b.unlearn.skillLine = def and (L[def.name] or def.name), def and def.id
     end
     -- The profession's own spell (Alchemy, Smelting for Mining) drags from the box; a tracking
-    -- spell (Find Herbs, Find Minerals) is a different thing: its own small icon.
+    -- spell (Find Herbs, Find Minerals) or Disenchant is a different thing: its own small icon.
     local main, second
     -- (/tb shots: every spell counts as known, so the made-up characters' boxes show them.)
     local known = ns.Screenshots and ns.Screenshots.trackingShot and function() return true end or nil
     for _, s in ipairs(learned and ns.TrackingButton.SpellsFor(def.id, known) or {}) do
-        if s.tracking then second = second or s.spellID else main = main or s.spellID end
+        if s.tracking or s.disenchant then second = second or s else main = main or s.spellID end
     end
     b.spellID = main
-    b.extra:SetSpell(second and { spellID = second, cast = true, tracking = true } or nil, def and def.id)
+    b.extra:SetSpell(second, def and def.id)
     b.learnSkill = def and not learned and def.id or nil
     if not def then
         b.tip = { L.OVERVIEW_EMPTY_SLOT, L.OVERVIEW_EMPTY_TIP }

@@ -709,7 +709,8 @@ function View:Refresh()
     -- (Unlearn is on the Professions tab, in each primary profession's box.)
     ns.UI.SetRankBar(prof and prof.rank, prof and prof.max,
         prof and (profName .. " - " .. (c and ns.CharName(c.key) or "")), profName,
-        c and ns.RankUp.ButtonFor(c.key, self.skill), link, nil)
+        c and ns.RankUp.ButtonFor(c.key, self.skill), link, nil,
+        isMe and prof and not ns.fake and ns.TrackingButton.DisenchantFor(self.skill) or nil)
     View.friends = ns.Friends.For(self.skill)
     self.friendsBtn:SetShown(#View.friends > 0)
     self.friendsBtn:SetText(L.FRIENDS_BUTTON:format(#View.friends))

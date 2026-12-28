@@ -8,6 +8,11 @@
 -- scales it to fit, and Blizzard sizes some buttons from text width). Closing Tradebook
 -- closes the default frame, which ends the session normally. No Blizzard function is
 -- replaced; only EventRegistry callbacks, HookScript/hooksecurefunc and our own button.
+--
+-- In combat the default frame is protected (it holds secure buttons): addons can't move it.
+-- Invisible but not moved it would sit on screen catching clicks meant for what's under it
+-- (bags...), so in combat it is never hidden: it shows as usual and Tradebook takes over
+-- when combat ends.
 
 local _, ns = ...
 local L = ns.L
@@ -23,10 +28,18 @@ local state = {
     points = nil,        -- the panel manager's anchors, restored when shown again
     clamped = nil,
     moving = false,
+    clampLater = nil,    -- SetClampedToScreen value to put back once combat ends
+    defaultLater = false, -- "Default UI" clicked in combat: switch when it ends
+    told = false,        -- said once why the default window shows in combat
 }
 
 local function frame()
     return _G.ProfessionsFrame
+end
+
+-- Can the default frame be moved now? Not in combat, while the game protects it.
+local function canMove(f)
+    return not (InCombatLockdown() and f:IsProtected())
 end
 
 function Takeover.IsDefaultShown()
@@ -114,9 +127,10 @@ local function unshiftPanels()
     shifted = {}
 end
 
+-- Returns true once hidden; false when it can't be (in combat: see the top of the file).
 local function hideDefault()
     local f = frame()
-    if not f then return end
+    if not f or not canMove(f) then return false end
     if not state.hidden then
         capturePoints(f)
         state.clamped = f:IsClampedToScreen()
@@ -126,6 +140,7 @@ local function hideDefault()
     moveOffscreen(f)
     state.hidden = true
     shiftCenterPanel()
+    return true
 end
 
 local function restoreDefault()
@@ -133,6 +148,13 @@ local function restoreDefault()
     if not f or not state.hidden then return end
     state.hidden = false
     f:SetAlpha(1)
+    if not canMove(f) then
+        -- It was closed (or revealed) in combat. The panel manager anchors it itself when it
+        -- shows again; only the clamping waits for the end of combat.
+        state.clampLater = state.clamped
+        state.points, state.clamped = nil, nil
+        return
+    end
     if state.points then
         f:ClearAllPoints()
         for _, p in ipairs(state.points) do f:SetPoint(unpack(p)) end
@@ -146,6 +168,15 @@ end
 local function onPanelsMoved()
     local f = frame()
     if state.hidden and f and f:IsShown() and not state.moving then
+        if not canMove(f) then
+            local _, _, _, x = f:GetPoint(1)
+            if x == OFFSCREEN_X then return end -- still out of the way
+            -- Back on screen and stuck there until combat ends: show it, not Tradebook.
+            restoreDefault()
+            if ns.UI then ns.UI.Hide(true) end
+            Takeover.UpdateSwitchButton()
+            return
+        end
         capturePoints(f)
         moveOffscreen(f)
         shiftCenterPanel()
@@ -171,6 +202,8 @@ local function updateSwitchButton()
     if not switchButton then return end
     switchButton:SetShown(f ~= nil and f:IsShown() and not state.hidden)
 end
+
+Takeover.UpdateSwitchButton = updateSwitchButton
 
 local function ensureSwitchButton(f)
     if not f or switchButton then return end
@@ -204,8 +237,12 @@ local function onDefaultShow()
             if not state.closingFromUs and ns.UI and ns.UI.OnDefaultClosed then ns.UI.OnDefaultClosed() end
         end)
     end
-    if shouldTakeOver() then
-        hideDefault()
+    if shouldTakeOver() and not hideDefault() then
+        if not state.told then
+            state.told = true
+            ns.Print(L.TAKEOVER_COMBAT)
+        end
+    elseif shouldTakeOver() then
         if Takeover.IsForeignView() then
             Takeover.OnTradeSkillShow() -- shows the linked list once it's read
             -- If it can't be read (not a profession Tradebook knows...), don't leave the
@@ -262,7 +299,7 @@ function Takeover.OnTradeSkillShow()
     end
     local c, skill = ns.Linked.Read()
     if not c then return end
-    if not state.hidden then hideDefault() end
+    if not state.hidden and not hideDefault() then return end -- in combat: after it ends
     updateSwitchButton()
     if ns.UI then ns.UI.ShowLinked(c, skill) end
 end
@@ -300,6 +337,7 @@ end
 
 function Takeover.OnTradebookHidden()
     local f = frame()
+    state.defaultLater = false
     if state.hidden and f and f:IsShown() then
         if InCombatLockdown() then
             -- End the profession now; the (off-screen) frame is closed after combat.
@@ -316,17 +354,34 @@ function Takeover.OnTradebookHidden()
 end
 
 function onCombatEnded()
-    if not state.closeAfterCombat then return end
-    state.closeAfterCombat = false
-    if not (ns.UI and ns.UI.IsShown()) then Takeover.OnTradebookHidden() end
+    local f = frame()
+    if state.clampLater ~= nil and f then
+        f:SetClampedToScreen(state.clampLater)
+        state.clampLater = nil
+    end
+    if state.closeAfterCombat then
+        state.closeAfterCombat = false
+        if not (ns.UI and ns.UI.IsShown()) then Takeover.OnTradebookHidden() end
+    elseif state.defaultLater then
+        Takeover.UseDefault()
+    elseif f and f:IsShown() and not state.hidden and shouldTakeOver() then
+        onDefaultShow() -- opened in combat: take over now
+    end
 end
 
 -- "Default UI" button: show the default window (with the same profession open).
 -- noShow: don't open the book page (the caller opens a recipe itself).
 function Takeover.UseDefault(noShow)
+    local f = frame()
+    if state.hidden and f and f:IsShown() and not canMove(f) then
+        -- Off-screen, and it can't be moved back until combat ends.
+        state.defaultLater = true
+        ns.Print(L.DEFAULT_UI_COMBAT)
+        return false
+    end
+    state.defaultLater = false
     state.useDefault = true
     state.closeAfterCombat = false
-    local f = frame()
     if f and f:IsShown() then
         restoreDefault()
     elseif ShowProfessionsFrame and not noShow then
@@ -341,7 +396,10 @@ function Takeover.UseTradebook()
     state.useDefault = false
     state.closeAfterCombat = false
     local f = frame()
-    if f and f:IsShown() then hideDefault() end
+    if f and f:IsShown() and not hideDefault() then
+        ns.Print(L.TAKEOVER_COMBAT) -- onCombatEnded switches
+        return
+    end
     updateSwitchButton()
     if ns.UI then ns.UI.Show() end
 end

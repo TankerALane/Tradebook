@@ -2670,6 +2670,107 @@ test("profession spell icons: the profession, then tracking", function()
     eq(#T.SpellsFor(197, knows({})), 0, "not learned")
 end)
 
+test("Disenchant icon: Enchanting only, once known, cast through the secure button", function()
+    local tns = { L = {}, Compat = {}, On = function() end }
+    assert(loadfile("Tradebook/UI/TrackingButton.lua"))("Tradebook", tns)
+    local T = tns.TrackingButton
+    local knows = function(set) return function(id) return set[id] == true end end
+    local s = T.SpellsFor(333, knows({ [7411] = true, [13262] = true }))
+    eq(#s, 2)
+    eq(s[1].spellID, 7411, "Enchanting itself drags from the box")
+    eq(s[2].spellID, 13262)
+    eq(s[2].cast, true)
+    eq(s[2].disenchant, true)
+    eq(s[2].tracking, nil, "not a tracking spell")
+    eq(T.DisenchantFor(333, knows({})), nil, "not known")
+    eq(T.DisenchantFor(197, knows({ [13262] = true })), nil, "Enchanting only")
+end)
+
+-- luacheck: push ignore 111 113 121
+test("takeover: the default window is never left invisible on screen in combat", function()
+    local names = { "ProfessionsFrame", "EventRegistry", "InCombatLockdown", "hooksecurefunc", "UpdateUIPanelPositions",
+        "C_Timer", "CreateFrame", "UIParent", "HideUIPanel", "GameTooltip_Hide", "GetUIPanel", "UIPanelWindows" }
+    local saved = {}
+    for _, n in ipairs(names) do saved[n] = rawget(_G, n) end
+    local ok, err = pcall(function()
+        local combat, blocked, printed = false, 0, 0
+        local show, panels
+        local f = { shown = false, alpha = 1, clamped = true, x = 16, hooks = {} }
+        local function guarded(fn) return function(self, ...) if combat then blocked = blocked + 1 else fn(self, ...) end end end
+        function f:IsShown() return self.shown end
+        function f:IsProtected() return true end
+        function f:GetNumPoints() return 1 end
+        function f:GetPoint() return "TOPLEFT", nil, "TOPLEFT", self.x, -116 end
+        function f:SetAlpha(a) self.alpha = a end
+        function f:IsClampedToScreen() return self.clamped end
+        function f:HookScript(_, fn) self.hooks[#self.hooks + 1] = fn end
+        f.SetClampedToScreen = guarded(function(self, v) self.clamped = v end)
+        f.ClearAllPoints = guarded(function() end)
+        f.SetPoint = guarded(function(self, _, _, _, x) self.x = x end)
+        local function open() f.shown, f.x = true, 16; show() end -- the panel manager places it, then OnShow
+        local function close() f.shown = false; for _, h in ipairs(f.hooks) do h() end end
+        local button = setmetatable({}, { __index = function() return function() end end })
+        ProfessionsFrame, UIParent = f, {}
+        EventRegistry = { RegisterCallback = function(_, _, fn) show = fn end }
+        InCombatLockdown = function() return combat end
+        UpdateUIPanelPositions = function() end
+        hooksecurefunc = function(_, fn) panels = fn end
+        C_Timer = { After = function() end }
+        CreateFrame = function() return button end
+        HideUIPanel = function() if not combat then close() end end
+        GetUIPanel, UIPanelWindows = nil, nil
+        local handlers, ui = {}, false
+        local tns = { L = {}, Debug = function() end, Print = function() printed = printed + 1 end,
+            On = function(e, fn) handlers[e] = fn end, Compat = { Call = function() end },
+            Linked = { IsOpen = function() return false end }, db = { settings = { replaceDefault = true } } }
+        tns.UI = { Show = function() ui = true end, IsShown = function() return ui end, OnDefaultClosed = function() ui = false end,
+            Hide = function(keep) if ui then ui = false; if not keep then tns.Takeover.OnTradebookHidden() end end end }
+        assert(loadfile("Tradebook/Core/Takeover.lua"))("Tradebook", tns)
+        local T = tns.Takeover
+        T.Start()
+        local function invisibleOnScreen() return f.shown and f.alpha == 0 and f.x > -1000 end
+        local function endCombat() combat = false; handlers.PLAYER_REGEN_ENABLED() end
+
+        open()
+        eq(ui, true, "out of combat: Tradebook"); eq(f.alpha, 0); eq(f.x, -5000)
+        tns.UI.Hide()
+        eq(f.shown, false); eq(f.alpha, 1); eq(f.clamped, true)
+
+        combat = true
+        open()
+        eq(f.alpha, 1, "in combat: the default window, visible"); eq(ui, false); eq(printed, 1)
+        endCombat()
+        eq(ui, true, "Tradebook once combat ends"); eq(f.alpha, 0); eq(f.x, -5000)
+
+        combat = true
+        panels()
+        eq(ui, true, "still off-screen: nothing changes"); eq(f.alpha, 0)
+        f.x = 16
+        panels()
+        eq(invisibleOnScreen(), false, "moved back on screen in combat: shown"); eq(ui, false)
+        endCombat()
+        eq(ui, true); eq(f.x, -5000)
+
+        combat = true
+        T.UseDefault()
+        eq(ui, true, "Default UI in combat waits"); eq(f.alpha, 0)
+        endCombat()
+        eq(ui, false); eq(f.alpha, 1); eq(f.x, 16, "back where the panel manager had it"); eq(f.clamped, true)
+
+        T.UseTradebook()
+        eq(ui, true)
+        combat = true
+        close()
+        eq(f.alpha, 1); eq(f.clamped, false, "can't be changed in combat")
+        endCombat()
+        eq(f.clamped, true, "clamped again after combat"); eq(ui, false)
+        eq(blocked, 0, "no blocked calls")
+    end)
+    for _, n in ipairs(names) do rawset(_G, n, saved[n]) end
+    if not ok then error(err, 0) end
+end)
+-- luacheck: pop
+
 test("sides: which factions opened an NPC travel with shared scans", function()
     local S, N = ns.Share, ns.Net
     eq(S.AddSide(nil, "Horde"), "H")

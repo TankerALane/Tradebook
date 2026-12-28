@@ -1,6 +1,7 @@
 -- UI/TrackingButton.lua
 -- A profession's spells as icons on its tab: the profession itself (Tailoring, Smelting for
--- Mining, Fishing...) and the gathering tracking spell (Find Herbs, Find Minerals). Drag one
+-- Mining, Fishing...), the gathering tracking spell (Find Herbs, Find Minerals) and
+-- Enchanting's Disenchant. Drag one
 -- to an action bar, or click it. Forever's spellbook doesn't list these, so this is where
 -- players find them.
 --
@@ -9,11 +10,11 @@
 -- 7411 7412 7413 13920, Engineering 4036 4037 4038 12656, Leatherworking 2108 3104 3811 10662,
 -- Tailoring 3908 3909 3910 12180, Cooking 2550 3102 3413 18260, First Aid 3273 3274 7924 10846,
 -- Fishing 7620 7731 7732 18248, Mining (186) Smelting 2656. Tracking: Herbalism (182) Find
--- Herbs 2383 (8387 supersedes it), Mining Find Minerals 2580 (8388).
+-- Herbs 2383 (8387 supersedes it), Mining Find Minerals 2580 (8388). Disenchant 13262.
 --
 -- A profession with a recipe window opens through Tradebook (ns.Crafting.OpenProfession: not
--- protected, and it doesn't close the window when it's already open). Fishing and tracking
--- are cast, which is protected: the click goes through a secure button laid over the icon.
+-- protected, and it doesn't close the window when it's already open). Fishing, tracking and
+-- Disenchant are cast, which is protected: the click goes through a secure button laid over the icon.
 -- Like UI/TargetButtons.lua it is only attached out of combat and is detached when combat
 -- starts (a secure child would stop the Tradebook window closing in combat). In combat those
 -- icons can still be dragged; clicking them does nothing.
@@ -29,6 +30,9 @@ TrackingButton.spells = {
     [182] = { 8387, 2383 }, -- Find Herbs
     [186] = { 8388, 2580 }, -- Find Minerals
 }
+
+-- PURE. Enchanting's Disenchant: cast it, then click the item in your bags.
+TrackingButton.DISENCHANT = { skill = 333, spellID = 13262 }
 
 -- PURE. Profession -> the spell that opens it (or casts it: Fishing), newest rank first.
 TrackingButton.professionSpells = {
@@ -62,8 +66,15 @@ function TrackingButton.KnownSpell(skillLineID, known)
     return newest(TrackingButton.spells[skillLineID], known or isKnown)
 end
 
+-- PURE (given isKnown). The Disenchant icon for Enchanting, when known; else nil.
+function TrackingButton.DisenchantFor(skillLineID, known)
+    local de = TrackingButton.DISENCHANT
+    if skillLineID ~= de.skill or not (known or isKnown)(de.spellID) then return nil end
+    return { spellID = de.spellID, cast = true, disenchant = true }
+end
+
 -- PURE (given isKnown). The icons for a profession's tab, in order:
--- { { spellID, cast = true (secure cast) or false (opens the profession), tracking } }.
+-- { { spellID, cast = true (secure cast) or false (opens the profession), tracking, disenchant } }.
 function TrackingButton.SpellsFor(skillLineID, known)
     known = known or isKnown
     local out = {}
@@ -71,6 +82,8 @@ function TrackingButton.SpellsFor(skillLineID, known)
     if prof then out[#out + 1] = { spellID = prof, cast = CAST[skillLineID] == true } end
     local track = newest(TrackingButton.spells[skillLineID], known)
     if track then out[#out + 1] = { spellID = track, cast = true, tracking = true } end
+    local de = TrackingButton.DisenchantFor(skillLineID, known)
+    if de then out[#out + 1] = de end
     return out
 end
 
@@ -92,7 +105,8 @@ local function showTooltip(owner, icon)
     if not (spellID and pcall(GameTooltip.SetSpellByID, GameTooltip, spellID)) then
         GameTooltip:SetText(Compat.Call("C_Spell.GetSpellName", spellID) or "?", 1, 1, 1)
     end
-    local tip = icon.tracking and L.TRACKING_TIP or (icon.cast and L.SPELL_CAST_TIP or L.SPELL_OPEN_TIP)
+    local tip = icon.tracking and L.TRACKING_TIP or icon.disenchant and L.DISENCHANT_TIP
+        or (icon.cast and L.SPELL_CAST_TIP or L.SPELL_OPEN_TIP)
     GameTooltip:AddLine(tip, 0.2, 1, 0.2, true)
     if InCombatLockdown() then GameTooltip:AddLine(L.TRACKING_COMBAT, 1, 0.3, 0.3, true) end
     GameTooltip:Show()
@@ -159,6 +173,7 @@ function TrackingButton.Create(parent)
         self.spellID = entry and entry.spellID
         self.cast = entry and entry.cast or false
         self.tracking = entry and entry.tracking or false
+        self.disenchant = entry and entry.disenchant or false
         self.skill = skillLineID
         if not self.spellID then
             self:Hide()

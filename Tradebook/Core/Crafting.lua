@@ -380,7 +380,7 @@ function Crafting.OpenInDefault(recipeID)
     local r = ns.db.recipes[recipeID]
     local open = ns.Scanner.OpenProfession()
     local f = _G.ProfessionsFrame
-    ns.Takeover.UseDefault(true)
+    if ns.Takeover.UseDefault(true) == false then return false end -- in combat
     if open and open.professionID == r.s and f and f:IsShown() and f.CraftingPage and Professions
         and Professions.GetProfessionInfo then
         local ok = pcall(function()

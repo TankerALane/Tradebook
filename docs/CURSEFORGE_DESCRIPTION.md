@@ -25,7 +25,7 @@ The profession companion for **World of Warcraft: Forever**. A better Profession
 
 ### Professions tab (press K)
 - **Your professions at a glance**, like the game's Professions book: your **two primary profession slots** (an empty box while one is free) and your **secondary professions** (Cooking, First Aid, Fishing; greyed out until learned), each with its rank and skill bar. Click one to open it.
-- **Profession spells** (Alchemy, Smelting, Fishing...) and **Find Herbs / Find Minerals**: Forever's spellbook doesn't list them, so drag them from here to your action bars, or click Find Herbs / Find Minerals to start tracking.
+- **Profession spells** (Alchemy, Smelting, Fishing...), **Find Herbs / Find Minerals** and **Disenchant**: Forever's spellbook doesn't list them, so drag them from here to your action bars, or click Find Herbs / Find Minerals to start tracking. Disenchant is on the Enchanting tab too: click it, then the item in your bags.
 - **Free profession slot?** Click it for the nearest trainer of each profession you could learn, with a waypoint (Questie needed). Unlearned secondary professions show their nearest trainer too.
 - **Unlearn a profession** with the red cross next to its skill bar (primary professions only). The game still asks you to type UNLEARN to confirm.
 - **Profession cooldowns** for all your characters (transmutes, Mooncloth, Salt Shaker): what's ready, and when the rest will be ("tomorrow 09:30"). Click one to open the recipe. A chat line at login and the minimap button tell you when one is ready.
