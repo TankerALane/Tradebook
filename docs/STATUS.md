@@ -2,6 +2,17 @@
 
 Plan: `docs/PLAN.md`. Newest at the top.
 
+## 2026-12-27
+- Disenchant button (Enchanting tab and Professions tab). Professions opened in combat no longer leaves the
+  game's window on screen but invisible; Tradebook takes over when combat ends. Covered by tests with a mocked
+  client; not yet confirmed in game.
+- CurseForge report that Waylaid Crates can't be stocked with Tradebook on: not reproduced. The invisible window
+  is a possible cause; the reply asks the reporter for details.
+- NPC data imported: 976 vendors, 263 trainers, 28 auctioneers, 5,218 disenchants in 41 bands, 1,066 confirmed
+  factions.
+- **v2.0.5 released** (tag on 7ee4376): dry run checked (97 files, 83 TOC entries, 4 libraries, no private
+  words); CurseForge + GitHub release uploaded.
+
 ## 2026-12-22
 - NPC data imported twice: 963 vendors, 261 trainers, 27 auctioneers, 4,187 disenchants in 41 bands, 997
   confirmed factions. Translated NPC names fixed by hand from forever.warcraftdb.com. Published live.
