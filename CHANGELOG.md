@@ -8,6 +8,14 @@
 ### Fixed
 - **Opening professions in combat** could leave the game's own Professions window on screen but invisible, where it caught clicks meant for whatever was under it, like your bags. In combat the game's window now shows as usual, and Tradebook takes over when combat ends.
 
+### Data
+- New vendors (13): Sandra Bartan (Alterac Mountains), Ulthaan (Ashenvale), Blimo Gadgetspring (Azshara), Mathrengyl Bearwalker (Darnassus), Veron Amberstill (Dun Morogh), Torq Ironblast (Dustwallow Marsh), Merideth Carlson (Hillsbrad Foothills), Cliff Hadin and Honni Goldenoat (Loch Modan), Sherman Femmel (Redridge Mountains), Rix Xizzix (Stranglethorn Vale), Pizznukle (The Barrens) and Syurana (Winterspring). 976 vendors, 13,544 items.
+- New trainers (2): Kil'Hiwana (Fishing, Ashenvale) and Brock Stoneseeker (Mining, Loch Modan). 263 trainers, 5,304 services.
+- Auctioneers: 28 known, with Auctioneer Kresky (Blackwater, Stranglethorn Vale) new.
+- Disenchanting: 5,218 disenchants in 41 bands.
+- NPC factions confirmed in game: 69 more (39 Alliance, 30 Horde), and 15 more now seen from both sides. 1,066 confirmed.
+- "Alt+right-click: price history" now covers 9,786 items.
+
 ## v2.0.4
 
 ### Data

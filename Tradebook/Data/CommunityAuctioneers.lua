@@ -23,6 +23,7 @@ ns.CommunityAuctioneers = {
 [8724]={name="Auctioneer Wabang",side="faction",loc={m=1454,x=55.5,y=64.8}},
 [9856]={name="Auctioneer Grimful",side="faction",loc={m=1454,x=55.0,y=62.1}},
 [9857]={name="Auctioneer Grizzlin",side="Blackwater",loc={m=1452,x=61.4,y=37.2}},
+[9858]={name="Auctioneer Kresky",side="Blackwater",loc={m=1434,x=27.8,y=77.1}},
 [9859]={name="Auctioneer Lympkin",side="faction",loc={m=1455,x=25.9,y=75.0}},
 [15659]={name="Auctioneer Jaxon",side="faction",loc={m=1453,x=61.0,y=70.6}},
 [15675]={name="Auctioneer Stockton",side="faction",loc={m=1458,x=71.3,y=46.9}},
