@@ -292,7 +292,10 @@ end
 -- bands (and the classic server tables) go by the base item level.
 local function itemFacts(item)
     local name, _, quality, itemLevel, _, _, _, _, _, _, _, classID = Compat.Call("C_Item.GetItemInfo", item)
-    if not name then return nil end
+    if not name then
+        Compat.RequestItem(item)
+        return nil
+    end
     local detailed = type(item) == "string" and Compat.Call("C_Item.GetDetailedItemLevelInfo", item)
     return classID, quality, itemLevel, (detailed and detailed ~= itemLevel) and detailed or nil
 end

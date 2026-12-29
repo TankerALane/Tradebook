@@ -71,14 +71,19 @@ function Characters.UpdateProfessions(c, list, now)
 end
 
 -- Replace one profession's learned recipe list (from a full scan).
+-- Returns true when the character knows other recipes than before (not just other colours).
 function Characters.SetRecipes(c, skillLineID, recipes, now)
     local p = c.professions[skillLineID]
+    local old, changed = p and p.recipes or {}, p == nil
+    for id in pairs(recipes) do if old[id] == nil then changed = true end end
+    for id in pairs(old) do if recipes[id] == nil then changed = true end end
     if not p then
         p = { recipes = {} }
         c.professions[skillLineID] = p
     end
     p.recipes = recipes
     p.scannedAt = now
+    return changed
 end
 
 -- A character can have this many main professions (gathering ones included).

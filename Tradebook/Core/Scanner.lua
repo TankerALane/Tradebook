@@ -257,14 +257,13 @@ function Scanner.Recipes()
     end
     if mismatches > 0 then ns.Debug("skill-up thresholds disagree with the game for", mismatches, "recipes") end
     if next(learned) or #ids > 0 then
-        Characters.SetRecipes(c, skillLineID, learned, now())
+        if Characters.SetRecipes(c, skillLineID, learned, now()) then Recipes.Invalidate() end
     end
     local p = c.professions[skillLineID]
     if p then
         p.rank, p.max = base.skillLevel or p.rank, base.maxSkillLevel or p.max
         p.name = p.name or base.professionName
     end
-    Recipes.Invalidate()
     ns.Debug("scanned", base.professionName, #ids, "recipes")
     ns.Fire("RECIPES_UPDATED", skillLineID)
 end

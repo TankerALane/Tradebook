@@ -15,12 +15,16 @@ local util = ns.util
 local Recipes = {}
 ns.Recipes = Recipes
 
--- Store or refresh one recipe in the cache.
+-- Store or refresh one recipe in the cache. The indexes only use its name and what it makes, so
+-- they're kept when those are the same (every craft reads the open profession again).
 function Recipes.Store(db, recipeID, data)
-    local r = db.recipes[recipeID] or {}
+    local r = db.recipes[recipeID]
+    local new = not r
+    r = r or {}
+    local n, o = r.n, r.o
     for k, v in pairs(data) do r[k] = v end
     db.recipes[recipeID] = r
-    Recipes.Invalidate()
+    if new or r.n ~= n or r.o ~= o then Recipes.Invalidate() end
     return r
 end
 

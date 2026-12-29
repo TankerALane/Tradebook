@@ -271,7 +271,7 @@ function VendorDB.Usable(itemID)
     if usableCache[itemID] ~= nil then return usableCache[itemID] end
     local name, _, _, _, level = Compat.Call("C_Item.GetItemInfo", itemID)
     if not name then
-        Compat.Call("C_Item.RequestLoadItemDataByID", itemID)
+        Compat.RequestItem(itemID)
         return nil
     end
     local usable = true
@@ -321,7 +321,7 @@ local function itemFilter(opts)
         local info = { class = opts.class and classOf(itemID) }
         if needsItemInfo(opts) then
             local name, _, quality, _, level = Compat.Call("C_Item.GetItemInfo", itemID)
-            if not name then Compat.Call("C_Item.RequestLoadItemDataByID", itemID) end
+            if not name then Compat.RequestItem(itemID) end
             info.quality, info.level = quality, level
         end
         if opts.usable then info.usable = VendorDB.Usable(itemID) end
@@ -400,10 +400,7 @@ local function liveSell(itemID)
     local C = _G.C_Item
     if not C then return nil end
     if C.IsItemDataCachedByID and not C.IsItemDataCachedByID(itemID) then
-        if C.RequestLoadItemDataByID and asked < LIVE_SELL_ASK then
-            asked = asked + 1
-            C.RequestLoadItemDataByID(itemID)
-        end
+        if asked < LIVE_SELL_ASK and Compat.RequestItem(itemID) then asked = asked + 1 end
         return nil
     end
     local sell = select(11, C.GetItemInfo(itemID))

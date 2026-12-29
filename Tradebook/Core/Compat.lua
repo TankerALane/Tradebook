@@ -67,12 +67,35 @@ function ns.Print(msg)
     print("|cffd9a54a" .. ns.L.ADDON_TITLE .. "|r: " .. tostring(msg))
 end
 
+-- Ask the game to load an item (ID or link), at most once every ITEM_RETRY s per item: an item
+-- the game can't load would otherwise be asked for again on every redraw.
+Compat.ITEM_RETRY = 60
+local askedAt, waiting = {}, {}
+function Compat.RequestItem(item)
+    local id = tonumber(item) or tonumber(tostring(item):match("item:(%d+)"))
+    if not id then return false end
+    local now = GetTime and GetTime() or 0
+    if askedAt[id] and now - askedAt[id] < Compat.ITEM_RETRY then return false end
+    askedAt[id], waiting[id] = now, true
+    Compat.Call("C_Item.RequestLoadItemDataByID", id)
+    return true
+end
+
+-- An item load finished (ITEM_DATA_LOAD_RESULT, GET_ITEM_INFO_RECEIVED): true only when Tradebook
+-- asked for that item and it loaded, so there's something new to show. Other addons' item loads
+-- and failed ones are no reason to redraw.
+function Compat.ItemArrived(id, success)
+    if not id or Compat.IsSecret(id) or not waiting[id] then return false end
+    waiting[id] = nil
+    return success == true
+end
+
 -- Item name/icon/quality with a load request when not cached yet.
 function Compat.ItemInfo(itemID)
     if not itemID then return end
     local name, link, quality, _, _, _, _, _, _, icon = Compat.Call("C_Item.GetItemInfo", itemID)
     if not name then
-        Compat.Call("C_Item.RequestLoadItemDataByID", itemID)
+        Compat.RequestItem(itemID)
         icon = icon or Compat.Call("C_Item.GetItemIconByID", itemID)
     end
     return name, link, quality, icon

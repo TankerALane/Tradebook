@@ -230,7 +230,7 @@ function Prices.SellPrice(itemID)
     if not itemID then return nil end
     local name, _, _, _, _, _, _, _, _, _, sell = ns.Compat.Call("C_Item.GetItemInfo", itemID)
     if not name then
-        ns.Compat.Call("C_Item.RequestLoadItemDataByID", itemID)
+        ns.Compat.RequestItem(itemID)
         return nil
     end
     return type(sell) == "number" and sell or 0

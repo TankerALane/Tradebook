@@ -85,6 +85,7 @@ function UI.CurrentView()
 end
 
 UI.CRAFTING_REFRESH = 1.5 -- s (refreshSoon)
+UI.ITEM_REFRESH = 0.5 -- s: item names arrive many at a time, one redraw for a batch
 
 function UI.Refresh()
     if not (frame and frame:IsShown()) then return end
@@ -990,10 +991,10 @@ function UI.Create()
 
     -- Refresh on data changes, only while shown. During a batch, wait longer: each craft brings a
     -- bag update, a recipe list update and a cooldown read within about 1.5 s, one redraw for all.
-    local function refreshSoon()
+    local function refreshSoon(_, delay)
         if not frame:IsShown() then return end
         local crafting = ns.Crafting and ns.Crafting.Batch and ns.Crafting.Batch()
-        ns.Throttle("ui", crafting and UI.CRAFTING_REFRESH or 0.2, UI.Refresh)
+        ns.Throttle("ui", crafting and UI.CRAFTING_REFRESH or tonumber(delay) or 0.2, UI.Refresh)
     end
     UI.RefreshSoon = refreshSoon
     ns.Listen("RECIPES_UPDATED", function(skillLineID)
@@ -1023,8 +1024,13 @@ function UI.Create()
     end)
     ns.On("TRADE_SKILL_CLOSE", refreshSoon)
     -- Item names/icons not cached yet show as "item:123" until the game loads them.
-    ns.On("GET_ITEM_INFO_RECEIVED", refreshSoon)
-    ns.On("ITEM_DATA_LOAD_RESULT", refreshSoon)
+    -- Only items Tradebook asked for that did load (Compat.ItemArrived): redrawing for a failed
+    -- one asked for it again, which failed again, and so on for as long as the window was open.
+    local function itemLoaded(_, itemID, success)
+        if ns.Compat.ItemArrived(itemID, success) then refreshSoon(nil, UI.ITEM_REFRESH) end
+    end
+    ns.On("GET_ITEM_INFO_RECEIVED", itemLoaded)
+    ns.On("ITEM_DATA_LOAD_RESULT", itemLoaded)
     ns.On("PLAYER_REGEN_ENABLED", refreshSoon)
     ns.On("PLAYER_REGEN_DISABLED", refreshSoon)
     return frame

@@ -3143,5 +3143,83 @@ test("vendor stacks: the price is for the stack, and the stack size travels", fu
         items = { [3371] = { p = 20, s = -1, q = 5 } } }, 10).items[3371].q, 5)
 end)
 
+test("item loads: failed ones and other addons' don't redraw, no repeated requests", function()
+    local nsc = { L = {}, Debug = function() end }
+    assert(loadfile("Tradebook/Core/Compat.lua"))("Tradebook", nsc)
+    local C, asked, t = nsc.Compat, 0, 100
+    local oldItem, oldTime = rawget(_G, "C_Item"), rawget(_G, "GetTime")
+    rawset(_G, "C_Item", { RequestLoadItemDataByID = function() asked = asked + 1 end, GetItemInfo = function() end,
+        GetItemIconByID = function() end })
+    rawset(_G, "GetTime", function() return t end)
+    for _ = 1, 50 do C.ItemInfo(5) end -- fifty redraws of an item that isn't loaded
+    local once = asked
+    local other = C.ItemArrived(6, true)
+    local failedLoad = C.ItemArrived(5, false)
+    C.ItemInfo(5)
+    local afterFail = asked
+    t = 100 + C.ITEM_RETRY
+    C.RequestItem("|Hitem:5::|h[x]|h")
+    local retried = asked
+    local arrived, again = C.ItemArrived(5, true), C.ItemArrived(5, true)
+    rawset(_G, "C_Item", oldItem)
+    rawset(_G, "GetTime", oldTime)
+    eq(once, 1)
+    eq(other, false)
+    eq(failedLoad, false)
+    eq(afterFail, 1)
+    eq(retried, 2)
+    eq(arrived, true)
+    eq(again, false) -- the second event for the same load
+end)
+
+test("net: updating the best reports one NPC at a time gives the same as all at once", function()
+    local nsu = loadAddon()
+    local Net, S, heard, lists = nsu.Net, nsu.Share, {}, nil
+    for i = 1, 60 do
+        local npc, who = 100 + i % 7, "p" .. (i % 5)
+        local e = { name = "V" .. npc, loc = { m = 1429, x = 40, y = 40 }, seenAt = 1000 + i,
+            items = { [3371] = { p = 20 + i % 3, s = -1 } } }
+        local tr = { name = "T" .. npc, loc = { m = 1429, x = 40, y = 40 }, seenAt = 1000 + i, skill = 333,
+            services = { "S" .. i % 2 .. "||available|0|0|10|" } }
+        local _, info = Net.Accept(heard, S.Encode({ [npc] = e }, "b", "v", { [npc] = tr }), who, 2000)
+        if not lists then
+            lists = { vendors = Net.BestAll(heard, "vendors"), trainers = Net.BestAll(heard, "trainers") }
+        else
+            Net.UpdateBest(lists, heard, info)
+        end
+        for kind, list in pairs(lists) do
+            local all, n = Net.BestAll(heard, kind), 0
+            for id, b in pairs(all) do
+                n = n + 1
+                eq(list[id].agree, b.agree)
+            end
+            for id in pairs(list) do n = n - (all[id] and 1 or 0) end
+            eq(n, 0)
+        end
+    end
+end)
+
+test("recipe index: kept when a scan finds nothing new, rebuilt when it does", function()
+    local n2 = loadAddon()
+    local R, C = n2.Recipes, n2.Characters
+    local c = { key = "A-B", name = "A", faction = "Horde", professions = {} }
+    local db2 = { recipes = {}, characters = { ["A-B"] = c }, settings = {} }
+    eq(C.SetRecipes(c, 197, { [1] = 0 }, 5), true)
+    R.Store(db2, 1, { s = 197, n = "Shirt", o = 50 })
+    eq(#R.KnownBy(db2, 1), 1)
+    eq(C.SetRecipes(c, 197, { [1] = 2 }, 6), false) -- only the colour changed
+    eq(C.SetRecipes(c, 197, { [1] = 2, [2] = 0 }, 7), true)
+    eq(C.SetRecipes(c, 197, { [1] = 2 }, 8), true) -- unlearned
+    local dropped = 0
+    local real = R.Invalidate
+    R.Invalidate = function() dropped = dropped + 1; real() end
+    R.Store(db2, 1, { s = 197, n = "Shirt", i = 7 })
+    eq(dropped, 0)
+    R.Store(db2, 1, { s = 197, n = "Linen Shirt" })
+    eq(dropped, 1)
+    R.Store(db2, 2, { s = 197, n = "Hat" })
+    eq(dropped, 2)
+end)
+
 print(string.format("%d passed, %d failed", passed, failed))
 if failed > 0 then os.exit(1) end

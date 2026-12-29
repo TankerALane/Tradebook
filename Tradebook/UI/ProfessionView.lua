@@ -337,7 +337,7 @@ function View:BuildItems()
                     local info = {}
                     if itemFilter.qualities or itemFilter.levels then
                         local name, _, quality, _, level = Compat.Call("C_Item.GetItemInfo", r.o)
-                        if not name then Compat.Call("C_Item.RequestLoadItemDataByID", r.o) end
+                        if not name then Compat.RequestItem(r.o) end
                         info.quality, info.level = quality, level
                     end
                     if itemFilter.usable then info.usable = ns.VendorDB.Usable(r.o) end

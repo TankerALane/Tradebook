@@ -97,6 +97,7 @@ Net.MAX_DE_PLAYERS = 300  -- players whose disenchant totals are kept (the oldes
 Net.COLLECTOR_HELLO = 600 -- seconds between a collector's hellos
 Net.RELAY_BATCH = 200     -- heard reports passed along per hello
 Net.RELAY_AGAIN = 1800    -- a player answers hellos at most this often
+Net.REFRESH = 10         -- seconds: one window redraw for everything heard meanwhile
 Net.SYNC_ASK_AFTER = 45   -- seconds after joining the channel before asking to catch up
 Net.SYNC_DAYS = 7         -- catch-up covers reports this recent
 Net.SYNC_BATCH = 60       -- reports sent per catch-up
@@ -624,18 +625,30 @@ local function auctioneerMatches(a, b) return a.side == b.side end
 -- PURE. The best report of every heard NPC of one kind: { [npcID] = entry + agree }.
 function Net.BestAll(heard, kind)
     local out = {}
+    for npc in pairs(heard and heard[kind] or {}) do out[npc] = Net.BestOf(heard, kind, npc) end
+    return out
+end
+
+-- PURE. The best report of one heard NPC (entry + agree), or nil.
+function Net.BestOf(heard, kind, npc)
     local matches = kind == "trainers" and trainerMatches or kind == "auctioneers" and auctioneerMatches
         or vendorMatches
-    for npc, rec in pairs(heard and heard[kind] or {}) do
-        local e, n = Net.Best(rec, matches)
-        if e then
-            local copy = {}
-            for k, v in pairs(e) do copy[k] = v end
-            copy.agree, copy.heard = n, true
-            out[npc] = copy
+    local e, n = Net.Best(heard and heard[kind] and heard[kind][npc], matches)
+    if not e then return nil end
+    local copy = {}
+    for k, v in pairs(e) do copy[k] = v end
+    copy.agree, copy.heard = n, true
+    return copy
+end
+
+-- PURE. Bring kept lists ({ [kind] = BestAll }) up to date after Net.Accept: only the NPCs in
+-- `info` are compared again (all of them take over 100 ms in game once there are many reports).
+function Net.UpdateBest(lists, heard, info)
+    for _, kind in ipairs({ "vendors", "trainers", "auctioneers" }) do
+        if lists[kind] then
+            for npc in pairs(info[kind] or {}) do lists[kind][npc] = Net.BestOf(heard, kind, npc) end
         end
     end
-    return out
 end
 
 -- PURE. Lane i's channel name and addon-message prefix.
@@ -755,10 +768,11 @@ function Net.Version() return version end
 local vendorVersion = 0
 function Net.VendorVersion() return vendorVersion end
 
-local function changed(vendors)
+-- info: what Net.Accept kept (nil: anything may have changed). Confirmations change no list.
+local function changed(info)
     version = version + 1
-    if vendors ~= false then vendorVersion = vendorVersion + 1 end
-    cached = {}
+    if not info or next(info.vendors) then vendorVersion = vendorVersion + 1 end
+    if info then Net.UpdateBest(cached, ns.db.heard, info) else cached = {} end
 end
 
 -- Heard vendors / trainers, best report each (cached until new data arrives).
@@ -1362,11 +1376,13 @@ local function onAddonMessage(_, prefix, text, chatType, sender)
         ns.Fire("NET_HEARD", who, info)
         stats.heard = stats.heard + kept
         stats.players[who] = true
-        changed(next(info.vendors) ~= nil or (info.confirms or 0) > 0)
-        if ns.Trainers then ns.Trainers.Invalidate() end
-        if ns.Disenchant then ns.Disenchant.Invalidate() end
+        changed(info)
+        if ns.Trainers and next(info.trainers) then ns.Trainers.Invalidate() end
+        if ns.Disenchant and info.disenchants > 0 then ns.Disenchant.Invalidate() end
         -- One redraw for a burst of reports, joined with any other pending one (UI.RefreshSoon).
-        ns.Throttle("net:refresh", 2, function() if ns.UI and ns.UI.RefreshSoon then ns.UI.RefreshSoon() end end)
+        -- Not for confirmations only: they change nothing on screen.
+        if not (next(info.vendors) or next(info.trainers) or next(info.auctioneers) or info.disenchants > 0) then return end
+        ns.Throttle("net:refresh", Net.REFRESH, function() if ns.UI and ns.UI.RefreshSoon then ns.UI.RefreshSoon() end end)
     end
 end
 

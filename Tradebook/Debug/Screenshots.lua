@@ -88,7 +88,7 @@ local function preloadItems()
     local function want(itemID)
         if itemID and not seen[itemID] then
             seen[itemID] = true
-            ns.Compat.Call("C_Item.RequestLoadItemDataByID", itemID)
+            ns.Compat.RequestItem(itemID)
         end
     end
     for _, c in pairs(ns.db.characters) do

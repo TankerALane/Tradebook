@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.0.6
+
+### Faster
+- **Fewer slowdowns with the window open**, most of all while crafting: Tradebook redrew its window every time the game loaded any item, even ones it hadn't asked for. Now it redraws only for items it was waiting for, once for a batch.
+- An item the game can't load is asked for at most once a minute, not on every redraw.
+- Around other Tradebook players: a shared report updates only the vendors and trainers in it, and the open window redraws for shared reports at most every 10 seconds.
+- Crafting: the "Who can craft this" index is rebuilt only when a recipe changes or a character learns one, not after every craft.
+
 ## v2.0.5
 
 ### New
