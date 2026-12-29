@@ -2,6 +2,16 @@
 
 Plan: `docs/PLAN.md`. Newest at the top.
 
+## 2026-12-28
+- CPU spikes (35-40% for a moment in the AddOns list) reported on 2.0.5. Measured in game with the first fixes
+  in: about 2% on average, 1.4% while crafting, slowest crafting redraw 29 ms. 2.0.5 itself wasn't measured.
+- Redraws only for item loads Tradebook asked for; an item is asked for at most once a minute; heard reports
+  update per NPC (window redraw at most every 10 s); the recipe index is kept between crafts (this last one
+  covered by tests, not yet confirmed in game).
+- Still slow, once each: making a leveling plan (about 0.13 s), first opening of a profession (about 0.2 s).
+- **v2.0.6 released** (tag on ac13bde): dry run checked (97 files, 83 TOC entries, 4 libraries, no private
+  words); CurseForge + GitHub release uploaded.
+
 ## 2026-12-27
 - Disenchant button (Enchanting tab and Professions tab). Professions opened in combat no longer leaves the
   game's window on screen but invisible; Tradebook takes over when combat ends. Covered by tests with a mocked
