@@ -2,6 +2,12 @@
 
 Plan: `docs/PLAN.md`. Newest at the top.
 
+## 2026-12-30
+- NPC data imported: 988 vendors, 266 trainers, 28 auctioneers, 5,704 disenchants in 44 bands, 1,101 confirmed
+  factions. Published live.
+- **v2.0.7 released** (tag on 7f9b19c, data only): dry run checked (97 files, 83 TOC entries, 4 libraries, no
+  private words); CurseForge + GitHub release uploaded.
+
 ## 2026-12-28
 - CPU spikes (35-40% for a moment in the AddOns list) reported on 2.0.5. Measured in game with the first fixes
   in: about 2% on average, 1.4% while crafting, slowest crafting redraw 29 ms. 2.0.5 itself wasn't measured.
