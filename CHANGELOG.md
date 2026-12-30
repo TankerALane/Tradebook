@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.0.7
+
+### Data
+- New vendors (12): Rizz Loosebolt (Alterac Mountains), Jubie Gadgetspring (Azshara), Tiyani (Darkshore), Scott Carevin (Duskwood), Cawind Trueaim (Feralas), Sarah Raycroft (Hillsbrad Foothills), Renn'az (The Hinterlands), Deliana (Ironforge), Karm Ironquill (Loch Modan), Gretchen Vogel (Redridge Mountains), Adarien (Shen'dralas) and Aendel Windspear (Silithus). 988 vendors, 13,710 items.
+- New trainers (3): Clarise Gnarltree (Blacksmithing, Duskwood), Traugh (Blacksmithing, The Barrens) and Josephine Lister (Tailoring, Undercity). 266 trainers, 5,421 services.
+- Disenchanting: 5,704 disenchants in 44 bands.
+- NPC factions confirmed in game: 35 more (24 Alliance, 11 Horde), and 12 more now seen from both sides. 1,101 confirmed.
+- "Alt+right-click: price history" now covers 9,799 items.
+
 ## v2.0.6
 
 ### Faster
