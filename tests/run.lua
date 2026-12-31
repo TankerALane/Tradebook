@@ -3221,5 +3221,25 @@ test("recipe index: kept when a scan finds nothing new, rebuilt when it does", f
     eq(dropped, 2)
 end)
 
+test("tooltip: what a vendor pays, left out when the game shows it", function()
+    local n3 = loadAddon()
+    local A = n3.Auction
+    eq(A.VendorLine(nil), nil)
+    eq(A.VendorLine(0), nil) -- vendors won't buy it
+    eq(A.VendorLine(125)[1], n3.L.TT_VENDOR)
+    eq(A.VendorLine(125)[2], n3.Prices.Money(125))
+    eq(A.VendorLine(125, 20)[2], n3.Prices.Money(2500))
+    eq(A.VendorLine(125, 20)[1]:find("x20", 1, true) ~= nil, true)
+    eq(A.HasSellLine({ { type = 0 }, { type = 11 } }, 11), true)
+    eq(A.HasSellLine({ { type = 0 } }, 11), false)
+    eq(A.HasSellLine({ { type = 0 }, {} }, nil), false)
+    eq(A.HasSellLine(nil, 11), false)
+    n3.SellPrice = { [5] = 40, [6] = 50 }
+    n3.Prices.SellPrice = function(id) if id == 6 then return 0 end end
+    eq(n3.Prices.VendorPays(5), 40) -- not loaded: the data file
+    eq(n3.Prices.VendorPays(6), 0) -- the game wins
+    eq(n3.Prices.VendorPays(7), nil)
+end)
+
 print(string.format("%d passed, %d failed", passed, failed))
 if failed > 0 then os.exit(1) end

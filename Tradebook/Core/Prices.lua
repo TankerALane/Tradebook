@@ -236,6 +236,12 @@ function Prices.SellPrice(itemID)
     return type(sell) == "number" and sell or 0
 end
 
+-- What a vendor pays for one of an item: the game's price, or the data file's (Data/SellPrices.lua)
+-- while the game hasn't loaded the item. 0: vendors won't buy it; nil: not known.
+function Prices.VendorPays(itemID)
+    return Prices.SellPrice(itemID) or (ns.SellPrice and ns.SellPrice[itemID])
+end
+
 -- The recipe list's profit for a recipe in the chosen mode ("vendor" / "auction" /
 -- "disenchant": disenchant what it makes and sell the materials at auction):
 -- profit, cost, value; or nil, "nosale" when vendors won't buy the item; nil, "node" when it

@@ -55,6 +55,7 @@ DB.DEFAULTS = {
         prices = true, -- auction prices (Core/Auction.lua); /tb prices off, or the Prices settings page
         autoScan = false, -- scan when an auction house opens and its prices are older than autoScanHours
         autoScanHours = 6,
+        priceTooltipVendor = true, -- item tooltips: what a vendor pays (Core/Auction.lua)
         priceTooltip = true, -- item tooltips: your scanned price at your house (Core/Auction.lua)
         priceTooltipOthers = true, -- ...and the other houses of your ruleset
         priceShareSend = true, -- share your scans with other Tradebook users (Core/PriceShare.lua)

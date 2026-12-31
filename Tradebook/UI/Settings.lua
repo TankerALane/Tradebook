@@ -171,8 +171,9 @@ local function buildPrices()
     local function subOptions()
         local on = s().prices == true
         for _, c in ipairs(subs) do
-            c:SetEnabled(on)
-            if c.text then c.text:SetFontObject(on and "GameFontHighlight" or "GameFontDisable") end
+            local usable = on or c.key == "priceTooltipVendor" -- works without auction prices
+            c:SetEnabled(usable)
+            if c.text then c.text:SetFontObject(usable and "GameFontHighlight" or "GameFontDisable") end
         end
         hours:SetEnabled(on and s().autoScan == true)
     end
@@ -186,6 +187,7 @@ local function buildPrices()
 
     -- { setting, label, tip, refresh the window }
     local list = {
+        { "priceTooltipVendor", L.OPT_PRICE_VENDOR, L.OPT_PRICE_VENDOR_TIP },
         { "priceTooltip", L.OPT_PRICE_TOOLTIP, L.OPT_PRICE_TOOLTIP_TIP },
         { "priceTooltipOthers", L.OPT_PRICE_OTHERS, L.OPT_PRICE_OTHERS_TIP },
         { "autoScan", L.OPT_AUTOSCAN, L.OPT_AUTOSCAN_TIP },

@@ -1,5 +1,10 @@
 # Changelog
 
+## v2.1.0
+
+### New
+- **Vendor price in item tooltips**: what a vendor pays for the item, above the auction prices. No Auctionator needed; hold Shift over a stack in your bags for the whole stack. Left out when Auctionator or the game already shows it. Setting on the Prices page (on by default).
+
 ## v2.0.7
 
 ### Data

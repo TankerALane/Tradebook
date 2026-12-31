@@ -758,14 +758,43 @@ local function stackCount(tooltip)
     return n
 end
 
-local function addTooltip(tooltip, id)
+-- PURE. Does the tooltip already have the game's own "Sell Price" line? lines: the tooltip data's
+-- lines; sellType: Enum.TooltipDataLineType.SellPrice.
+function Auction.HasSellLine(lines, sellType)
+    if not sellType then return false end
+    for _, line in ipairs(lines or {}) do
+        if line.type == sellType then return true end
+    end
+    return false
+end
+
+-- PURE. The tooltip line for what a vendor pays (`sell` copper for one), or nil when vendors don't
+-- buy it. count: as in Auction.TooltipLines.
+function Auction.VendorLine(sell, count)
+    if type(sell) ~= "number" or sell <= 0 then return nil end
+    count = count or 1
+    return { L.TT_VENDOR .. (count > 1 and (" |cff66bbffx" .. count .. "|r") or ""), ns.Prices.Money(sell * count) }
+end
+
+-- What a vendor pays, above the auction prices (also with auction prices off). Not when Auctionator
+-- is there (it has its own Vendor line and setting) or the game already shows its Sell Price.
+local function vendorLine(itemID, count, data)
+    if ns.db.settings.priceTooltipVendor == false or ns.Prices.HasAuctionator() then return nil end
+    local types = Enum and Enum.TooltipDataLineType
+    if Auction.HasSellLine(data and data.lines, types and types.SellPrice) then return nil end
+    return Auction.VendorLine(ns.Prices.VendorPays(itemID), count)
+end
+
+local function addTooltip(tooltip, id, data)
     local s = ns.db and ns.db.settings
-    if not (enabled() and s.priceTooltip ~= false) or not id or Compat.IsSecret(id) then return end
+    if not s or not id or Compat.IsSecret(id) then return end
     local itemID = tonumber(id) or tonumber(tostring(id):match("item:(%d+)"))
     if not itemID then return end
     local count = IsShiftKeyDown() and stackCount(tooltip) or 1
-    local lines = Auction.TooltipLines(itemID, s.priceTooltipOthers ~= false, count)
-    if not lines then return end
+    local lines = enabled() and s.priceTooltip ~= false
+        and Auction.TooltipLines(itemID, s.priceTooltipOthers ~= false, count) or {}
+    local vendor = vendorLine(itemID, count, data)
+    if vendor then table.insert(lines, 1, vendor) end
     for _, line in ipairs(lines) do
         if type(line) == "table" then
             tooltip:AddDoubleLine(line[1], line[2], 1, 0.82, 0, 1, 1, 1)
@@ -781,7 +810,7 @@ function Auction.StartTooltips()
     if processor and processor.AddTooltipPostCall and Enum and Enum.TooltipDataType then
         processor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tooltip, data)
             if tooltip ~= GameTooltip and tooltip ~= _G.ItemRefTooltip then return end
-            addTooltip(tooltip, data and data.id)
+            addTooltip(tooltip, data and data.id, data)
         end)
         return
     end
