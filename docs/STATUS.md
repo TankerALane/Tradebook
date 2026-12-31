@@ -2,6 +2,13 @@
 
 Plan: `docs/PLAN.md`. Newest at the top.
 
+## 2026-12-31
+- Item tooltips: "Vendor pays" line above the auction prices (Auction.VendorLine, Prices.VendorPays), left out
+  with Auctionator installed or when the game shows its own Sell Price. Setting priceTooltipVendor. Covered by
+  tests, not yet confirmed in game.
+- **v2.1.0 released** (tag on 3fab816): dry run checked (97 files, 83 TOC entries, 4 libraries, no private
+  words); CurseForge + GitHub release uploaded.
+
 ## 2026-12-30
 - NPC data imported: 988 vendors, 266 trainers, 28 auctioneers, 5,704 disenchants in 44 bands, 1,101 confirmed
   factions. Published live.
