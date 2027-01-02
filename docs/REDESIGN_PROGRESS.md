@@ -33,8 +33,17 @@ result at the end of each. Branch: `redesign`. Nothing is merged, deployed or re
   440 MB a day (14 days: 6.2 GB), daily prices and sales about 3 GB at 90 days (rough). About 17 GB in all, plus about
   4-5 GB of raw dumps (7 days) and the backups. Sales rows: 163 bytes each, about 113,000 an hour.
 
-### Website part: in progress, its own commit
-Market picker, menu and header, Auction House page, home page, fonts and tables, text cuts, phones (sections 1B-1G).
+### Website part: built and tested, not committed, not live
+- Region and play type picker (header, every page), saved in the browser; a link's `?region=&type=` lasts for that tab.
+- Menu with panels, one header row; phone menu sheet; search in the header. New pages: `/auction-house/`, `/addon/`.
+- One shared table (`site/src/table.ts`, `table()` in `build_site.py`): sorting, filters, pages, two-line rows on phones.
+- API: `/v1/browse` and `/v1/browse/items` (the Auction House page and the home lists). **The server needs these and the
+  regions live before the website is published.**
+- Text removed or moved: `docs/REDESIGN_TEXT.md`.
+- Shades changed for contrast: epic purple `#b968f5`, grey skill-ups `#9a9a9a`, error red `#e0705c`.
+- Checked: 1440, 768 and 390 px; panels by mouse, keyboard and touch; Back and Forward; reduced motion; all regions and play
+  types; server offline; an item nobody sells; addon links; every link on all 13,307 pages.
+- Waiting for: a real screenshot of the addon from the user (`site/static/img/addon.png`); pages go without until then.
 
 ## Known, for later phases
 - Sell rates run high in a region's first days: sold listings end sooner than ones that expire after 24 hours. Show low

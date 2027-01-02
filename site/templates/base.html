@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-root="$root">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -18,26 +18,35 @@
 <link rel="preload" href="${root}static/fonts/cinzel-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${root}static/site.css">
 <link rel="stylesheet" href="${root}static/app.css">
+<script>document.documentElement.classList.add("js")</script>
 $apimeta</head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="top-inner">
-    <a class="brand" href="${root}"><img src="${root}static/tradebook-icon.png" alt="" width="30" height="30"><span>Tradebook</span></a>
-    <nav class="main-nav" aria-label="Main">
-      <a href="${root}#features">Features</a>
-      <a href="${root}vendors/">Vendors</a>
-      <a href="${root}trainers/">Trainers</a>
-      <a href="${root}map/">Map</a>
-      <a href="${root}recipes/">Recipes</a>
-      <a href="${root}character/">Characters</a>
-      <a href="${root}search/">Search</a>
-      <a href="${root}changelog/">Changelog</a>
+    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><span></span></button>
+    <a class="brand" href="${root}"><img src="${root}static/tradebook-icon.png" alt="" width="28" height="28"><span>Tradebook</span></a>
+    <nav class="main-nav" id="site-nav" aria-label="Main">
+$nav
     </nav>
-    <div class="play-pick" hidden></div>
-    <a class="button small top-cta" href="https://www.curseforge.com/projects/1803120" rel="noopener">Download</a>
+    <form class="search" action="${root}search/" role="search">
+      <label for="site-q" class="visually-hidden">Search items, recipes, vendors and trainers</label>
+      $searchicon
+      <input id="site-q" name="q" type="search" placeholder="Search items, recipes, vendors" autocomplete="off" spellcheck="false">
+      <ul class="hits" hidden></ul>
+    </form>
+    <div class="market" hidden>
+      <button type="button" class="market-btn" aria-expanded="false" aria-controls="market-panel"><span class="market-name"></span>$arrow</button>
+      <div class="panel market-panel" id="market-panel" hidden>
+        <button type="button" class="panel-x" aria-label="Close">&times;</button>
+        <div class="market-opts"></div>
+        <p class="market-note" role="status"></p>
+      </div>
+    </div>
   </div>
 </header>
-<main class="$mainclass">
+<div class="scrim"></div>
+<main id="main" class="$mainclass">
 $body
 </main>
 <footer class="bottom">
@@ -46,11 +55,6 @@ $body
     <nav class="foot-links" aria-label="Footer">
       <a href="https://github.com/TankerALane/Tradebook" rel="noopener">GitHub</a>
       <a href="https://www.curseforge.com/projects/1803120" rel="noopener">CurseForge</a>
-      <a href="${root}limited/">Limited stock</a>
-      <a href="${root}disenchanting/">Disenchanting</a>
-      <a href="${root}gaps/">Help fill the gaps</a>
-      <a href="${root}contribute/">Contribute NPC data</a>
-      <a href="${root}blackwater/">Blackwater</a>
       <a href="${root}about/">About</a>
       <a href="${root}privacy/">Privacy</a>
       <a href="mailto:support@decoupledlane.com">support@decoupledlane.com</a>

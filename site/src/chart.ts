@@ -8,6 +8,7 @@ import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
 import { itemHistory, type Price } from "./api.ts";
 import { merge, tableRows, RANGES, type Merged, type Range } from "./history.ts";
+import { esc } from "./html.ts";
 import { houseKey, load, save, type House } from "./houses.ts";
 import { axisMoney, moneyHtml } from "./money.ts";
 
@@ -20,10 +21,6 @@ const RANGE_DAYS: Record<Range, number | null> = { "24h": 1, "7d": 7, "30d": 30,
 // Time labels no finer than an hour (Blizzard's refresh), then wider steps as the range grows.
 const TIME_INCRS = [3600, 2 * 3600, 3 * 3600, 6 * 3600, 12 * 3600, 86400, 2 * 86400, 7 * 86400, 14 * 86400, 30 * 86400, 91 * 86400, 182 * 86400, 365 * 86400];
 const RANGE_TEXT: Record<Range, string> = { "24h": "24 h", "7d": "7 days", "30d": "30 days", "90d": "90 days", all: "All" };
-
-export function esc(s: string): string {
-    return s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-}
 
 export function when(t: number, daily: boolean): string {
     const d = new Date(t * 1000);
@@ -98,7 +95,8 @@ export function fitWidth(root: HTMLElement, plotEl: HTMLElement, plots: () => uP
 }
 
 export interface PriceChart {
-    update(houses: readonly House[], prices: readonly Price[] | null): void;
+    // note: said beside the chart (a region with little history so far).
+    update(houses: readonly House[], prices: readonly Price[] | null, note?: string | null): void;
 }
 
 export function createChart(box: HTMLElement, item: number, title = "Price history"): PriceChart {
@@ -107,7 +105,7 @@ export function createChart(box: HTMLElement, item: number, title = "Price histo
     root.innerHTML = `<div class="pc-top"><h3 class="pc-title">${esc(title)}</h3>`
         + `<div class="pc-ranges" role="group" aria-label="Time range"></div>`
         + `<label class="pc-check"><input type="checkbox" data-pc-min> Lowest price</label></div>`
-        + `<div class="pc-legend"></div><div class="pc-plot"></div><div class="pc-qty-label">Listed</div><div class="pc-qty"></div>`
+        + `<p class="pc-short" hidden></p><div class="pc-legend"></div><div class="pc-plot"></div><div class="pc-qty-label">Listed</div><div class="pc-qty"></div>`
         + `<div class="pc-tip" hidden></div><p class="pc-msg" hidden></p>`
         + `<details class="pc-table"><summary>Show as a table</summary><div class="pc-table-body"></div></details>`;
     box.appendChild(root);
@@ -121,6 +119,7 @@ export function createChart(box: HTMLElement, item: number, title = "Price histo
     let drawn: Merged | null = null;
     let span: [number | null, number] = [null, 0];
     let ask = 0;
+    let daily = false; // the server answers long ranges with one value per day
 
     const minBox = $<HTMLInputElement>("[data-pc-min]");
     minBox.checked = showMin;
@@ -135,7 +134,7 @@ export function createChart(box: HTMLElement, item: number, title = "Price histo
         const hs = houses.slice();
         msg.hidden = false;
         msg.textContent = "Loading price history…";
-        Promise.all(hs.map((h) => itemHistory(item, houseKey(h), range))).then((list) => {
+        Promise.all(hs.map((h) => itemHistory(item, h, range))).then((list) => {
             if (mine !== ask) return;
             const now = Math.floor(Date.now() / 1000);
             const cur = hs.map((h) => {
@@ -143,12 +142,13 @@ export function createChart(box: HTMLElement, item: number, title = "Price histo
                 const p = current.find((x) => x.house === houseKey(h));
                 return p ? { min: p.min, market: p.market, quantity: p.quantity } : null;
             });
+            daily = list.some((h) => h.resolution === "daily");
             draw(merge(list, cur, now), rangeFrom(range, now, list.map((h) => h.from)), now);
         }, () => {
             if (mine !== ask) return;
             clear();
             msg.hidden = false;
-            msg.textContent = "Live prices are offline right now.";
+            msg.textContent = "Price history didn't load. Try again in a minute.";
         });
     }
 
@@ -171,7 +171,6 @@ export function createChart(box: HTMLElement, item: number, title = "Price histo
             legend.innerHTML = "";
             return;
         }
-        const daily = range === "all";
         // The whole range picked, even where there's no history yet (said under the chart).
         const note = startNote(m.t, (i) => m.market.some((s) => s[i] !== null), from);
         msg.hidden = !note;
@@ -216,7 +215,7 @@ export function createChart(box: HTMLElement, item: number, title = "Price histo
             hooks: { setCursor: [(u) => showTip(u)] },
         }, qdata as uPlot.AlignedData, qtyEl);
         plots = [price, qty];
-        tableView(m, daily);
+        tableView(m);
     }
 
     // null price + no quantity = before the first record ("–"); quantity 0 = not on sale then.
@@ -231,7 +230,6 @@ export function createChart(box: HTMLElement, item: number, title = "Price histo
             return;
         }
         const m = drawn;
-        const daily = range === "all";
         const isNow = i === m.t.length - 1;
         const rows = houses.map((h, k) => {
             const mk = m.market[k][i], mn = m.min[k][i], q = m.qty[k][i];
@@ -245,7 +243,7 @@ export function createChart(box: HTMLElement, item: number, title = "Price histo
         placeTip(tip, root, u);
     }
 
-    function tableView(m: Merged, daily: boolean): void {
+    function tableView(m: Merged): void {
         const rows = tableRows(m);
         const perDay = daily || rows.length < m.t.length / 2;
         const head = `<tr><th scope="col">${perDay ? "Day" : "Time"}</th>${houses.map((h) =>
@@ -257,9 +255,7 @@ export function createChart(box: HTMLElement, item: number, title = "Price histo
                 if (mk === null) return `<td>${noPrice(r.qty[k])}</td>`;
                 return `<td><span class="pc-price">${moneyHtml(mk)}</span><span class="pc-q">${(r.qty[k] ?? 0).toLocaleString("en-US")} listed</span></td>`;
             }).join("") + "</tr>").join("");
-        $(".pc-table-body").innerHTML = `<p class="pc-table-note">Market price (the average of the cheapest 15% listed)`
-            + `${daily ? ", one value per day" : ", at each change"}. Newest first.</p>`
-            + `<div class="pc-table-wrap"><table class="pc-tbl"><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
+        $(".pc-table-body").innerHTML = `<div class="pc-table-wrap"><table class="pc-tbl"><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
     }
 
     fitWidth(root, plotEl, () => plots);
@@ -267,7 +263,10 @@ export function createChart(box: HTMLElement, item: number, title = "Price histo
     rangeButtons($(".pc-ranges"), range, (r) => { range = r; load_(); });
 
     return {
-        update(hs, prices) {
+        update(hs, prices, note) {
+            const short = $(".pc-short");
+            short.textContent = note ?? "";
+            short.hidden = !note;
             const same = hs.length === houses.length && hs.every((h, i) => h === houses[i]);
             current = prices;
             if (same && drawn) return;

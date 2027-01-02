@@ -5,15 +5,16 @@
 
 import uPlot from "uplot";
 import { itemHistory, type Price } from "./api.ts";
-import { esc, axes, fitWidth, HOUSE_COLORS, moneyY, placeTip, rangeButtons, rangeFrom, savedRange, startNote, when, xScale } from "./chart.ts";
+import { axes, fitWidth, HOUSE_COLORS, moneyY, placeTip, rangeButtons, rangeFrom, savedRange, startNote, when, xScale } from "./chart.ts";
+import { esc } from "./html.ts";
 import { craftSeries, type CalcData, type CraftSeries } from "./craftcalc.ts";
 import { merge, rowIndex, type Now, type Range } from "./history.ts";
 import { CUT, houseKey, type House } from "./houses.ts";
-import { axisMoney, moneyHtml, moneyText } from "./money.ts";
+import { axisMoney, moneyHtml } from "./money.ts";
 
 export interface CraftChart {
     // current: each house's current prices (item id -> price), from the calculator.
-    update(houses: readonly House[], current: ReadonlyMap<string, Record<string, Price>>): void;
+    update(houses: readonly House[], current: ReadonlyMap<string, Record<string, Price>>, note?: string | null): void;
 }
 
 function signed(c: number): string {
@@ -26,9 +27,9 @@ export function createCraftChart(box: HTMLElement, d: CalcData, items: readonly 
     const vendor = d.vendorSell && d.count ? Math.floor(d.vendorSell * (d.count[0] + d.count[1]) / 2 + 0.5) : null;
     const root = document.createElement("div");
     root.className = "pc";
-    root.innerHTML = `<div class="pc-top"><h3 class="pc-title">${sells ? "Cost to make and auction price after the cut, over time" : "Cost to make, over time"}</h3>`
+    root.innerHTML = `<div class="pc-top"><h3 class="pc-title">${sells ? "Cost and auction price over time" : "Cost over time"}</h3>`
         + `<div class="pc-ranges" role="group" aria-label="Time range"></div></div>`
-        + `<div class="pc-legend"></div><div class="pc-plot"></div>`
+        + `<p class="pc-short" hidden></p><div class="pc-legend"></div><div class="pc-plot"></div>`
         + `<div class="pc-tip" hidden></div><p class="pc-msg" hidden></p>`
         + `<details class="pc-table"><summary>Show as a table</summary><div class="pc-table-body"></div></details>`;
     box.appendChild(root);
@@ -40,15 +41,17 @@ export function createCraftChart(box: HTMLElement, d: CalcData, items: readonly 
     let plot: uPlot | null = null;
     let drawn: CraftSeries | null = null;
     let ask = 0;
+    let daily = false; // the server answers long ranges with one value per day
 
     function load_(): void {
         const mine = ++ask;
         const hs = houses.slice();
         msg.hidden = false;
         msg.textContent = "Loading price history…";
-        const asks = hs.flatMap((h) => items.map((id) => itemHistory(id, houseKey(h), range)));
+        const asks = hs.flatMap((h) => items.map((id) => itemHistory(id, h, range)));
         Promise.all(asks).then((list) => {
             if (mine !== ask) return;
+            daily = list.some((h) => h.resolution === "daily");
             const now = Math.floor(Date.now() / 1000);
             const cur = hs.flatMap((h) => items.map((id): Now | null => {
                 const p = current.get(houseKey(h))?.[String(id)];
@@ -60,7 +63,7 @@ export function createCraftChart(box: HTMLElement, d: CalcData, items: readonly 
             if (mine !== ask) return;
             clear();
             msg.hidden = false;
-            msg.textContent = "Live prices are offline right now.";
+            msg.textContent = "Price history didn't load. Try again in a minute.";
         });
     }
 
@@ -82,7 +85,6 @@ export function createCraftChart(box: HTMLElement, d: CalcData, items: readonly 
             return;
         }
         drawn = c;
-        const daily = range === "all";
         const notes = [startNote(c.t, has, from)];
         if (c.cost.some((s) => s.some((v, i) => v === null && has(i)))) notes.push("The cost line has gaps where a reagent had no price.");
         msg.hidden = !notes.some(Boolean);
@@ -112,7 +114,7 @@ export function createCraftChart(box: HTMLElement, d: CalcData, items: readonly 
             axes: axes(axisMoney, true),
             hooks: { setCursor: [(u) => showTip(u)] },
         }, data as uPlot.AlignedData, plotEl);
-        tableView(c, daily);
+        tableView(c);
     }
 
     function tipText(cost: number | null, keep: number | null): string {
@@ -131,7 +133,6 @@ export function createCraftChart(box: HTMLElement, d: CalcData, items: readonly 
             return;
         }
         const c = drawn;
-        const daily = range === "all";
         const isNow = i === c.t.length - 1;
         const rows = houses.map((h, k) => `<div class="pc-tip-row"><span class="pc-swatch" style="background:${HOUSE_COLORS[h.faction]}"></span>`
             + `<span class="pc-tip-house">${esc(h.faction)}</span> ${tipText(c.cost[k][i], c.keep[k][i])}</div>`).join("");
@@ -141,28 +142,26 @@ export function createCraftChart(box: HTMLElement, d: CalcData, items: readonly 
     }
 
     // One group of columns per house: auction after the cut, cost, auction profit, vendor profit (just the cost for enchants).
-    function tableView(c: CraftSeries, daily: boolean): void {
+    function tableView(c: CraftSeries): void {
         const idx = rowIndex(c.t);
         const perDay = daily || idx.length < c.t.length / 2;
         const last = c.t.length - 1;
-        const subs = sells ? ["Auction", "Cost", "Auction profit", ...(vendor !== null ? ["Vendor profit"] : [])] : ["Cost to make"];
+        const subs = sells ? ["After the cut", "Cost", "Auction profit", ...(vendor !== null ? ["Vendor profit"] : [])] : ["Cost to make"];
         const none = (t: string) => `<span class="muted">${t}</span>`;
         const head = `<tr><th scope="col" rowspan="2">${perDay ? "Day" : "Time"}</th>${houses.map((h) =>
             `<th scope="colgroup" colspan="${subs.length}" class="cct-house"><span class="pc-swatch" style="background:${HOUSE_COLORS[h.faction]}"></span>${esc(h.faction)}</th>`).join("")}</tr>`
-            + `<tr class="cct-sub">${houses.map(() => subs.map((t, j) => `<th scope="col"${j === 0 ? ' class="cct-first"' : ""}>${t}</th>`).join("")).join("")}</tr>`;
+            + `<tr class="cct-sub">${houses.map(() => subs.map((t, j) => `<th scope="col" class="${j === 0 ? "cct-first" : ""}${sells && j < 2 ? " cct-x" : ""}">${t}</th>`).join("")).join("")}</tr>`;
         const body = idx.map((i) => `<tr><th scope="row">${i === last ? "Now" : esc(when(c.t[i], daily))}</th>`
             + houses.map((_h, k) => {
                 const cost = c.cost[k][i], keep = c.keep[k][i];
                 const costTd = cost === null ? none("no price") : moneyHtml(cost);
                 if (!sells) return `<td class="cct-first">${costTd}</td>`;
-                return `<td class="cct-first">${keep === null ? none("none listed") : moneyHtml(keep)}</td><td>${costTd}</td>`
+                return `<td class="cct-first cct-x">${keep === null ? none("none listed") : moneyHtml(keep)}</td><td class="cct-x">${costTd}</td>`
                     + `<td>${cost !== null && keep !== null ? signed(keep - cost) : none("–")}</td>`
                     + (vendor !== null ? `<td>${cost !== null ? signed(vendor - cost) : none("–")}</td>` : "");
             }).join("") + "</tr>").join("");
         const tb = $(".pc-table-body");
-        tb.innerHTML = `<p class="pc-table-note">${sells ? `Auction = the auction price after the cut. Cost = the cost to make. Auction profit = auction less cost${vendor !== null ? `; vendor profit = what a vendor pays (${moneyText(vendor)}) less cost` : ""}` : "The cost to make"}`
-            + `. ${daily ? "One row per day" : "A row for each change"}, newest first.</p>`
-            + `<div class="pc-table-wrap"><table class="pc-tbl cct"><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
+        tb.innerHTML = `<div class="pc-table-wrap"><table class="pc-tbl cct"><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
         stickSub();
     }
 
@@ -179,7 +178,10 @@ export function createCraftChart(box: HTMLElement, d: CalcData, items: readonly 
     rangeButtons($(".pc-ranges"), range, (r) => { range = r; load_(); });
 
     return {
-        update(hs, cur) {
+        update(hs, cur, note) {
+            const short = $(".pc-short");
+            short.textContent = note ?? "";
+            short.hidden = !note;
             const same = hs.length === houses.length && hs.every((h, i) => h === houses[i]);
             current = cur;
             if (same && drawn) return;

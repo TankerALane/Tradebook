@@ -1,25 +1,24 @@
 // Craft cost calculator on recipe pages: <section class="craft-calc" data-calc='{...}'>, written by
-// scripts/build_site.py. One column per house shown (the same Show toggles as item pages): each
-// reagent at the cheaper of its vendor price and the house's market price, the total, what the
-// made items sell for, what you keep after the house's cut, and the profit. The sums are in
-// craftcalc.ts; below it, the cost and profit over time (craftchart.ts) and the made item's price
-// history (chart.ts).
+// scripts/build_site.py. First the result per house (cost, what you keep, profit), then the sums: each
+// reagent at the cheaper of its vendor price and the house's market price, the total, what the made
+// items sell for, what you keep after the house's cut. The sums are in craftcalc.ts; below it, the
+// cost and profit over time (craftchart.ts) and the made item's price history (chart.ts).
 
-import { getJson, type Price } from "./api.ts";
+import { housePrices, type Price } from "./api.ts";
 import { createChart, type PriceChart } from "./chart.ts";
 import { calcItems, column, type CalcData, type Column } from "./craftcalc.ts";
 import { createCraftChart, type CraftChart } from "./craftchart.ts";
-import { CUT, PLAY_EVENT, SITE_HOUSES, STORE_SHOWN, currentChoice, houseKey, save, toggled, type House } from "./houses.ts";
+import { CUT, MARKET_EVENT, STORE_SHOWN, currentChoice, houseButtons, houseKey, save, toggled, type House, type Region } from "./houses.ts";
+import { esc, infoHtml } from "./html.ts";
 import { moneyHtml, moneyText } from "./money.ts";
-import { UNCONFIRMED } from "./pricebox.ts";
-
-function esc(s: string): string {
-    return s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-}
+import { labelHtml, MARKET_PRICE_TEXT, noPricesText, OFFLINE_TEXT, regionStatus, shortHistory, updatedAt, type Status } from "./status.ts";
 
 function signed(c: number): string {
     return c < 0 ? `<span class="cc-loss">−${moneyHtml(-c)}</span>` : `<span class="cc-gain">+${moneyHtml(c)}</span>`;
 }
+
+const CALC_TEXT = `${MARKET_PRICE_TEXT} A reagent a vendor sells for less uses the vendor's price. `
+    + "The cut is 5% at Alliance and Horde, 15% at Blackwater. A vendor takes no cut.";
 
 export function initCraft(box: HTMLElement): void {
     let d: CalcData;
@@ -30,99 +29,119 @@ export function initCraft(box: HTMLElement): void {
     }
     const controls = box.querySelector<HTMLElement>(".cc-controls");
     const body = box.querySelector<HTMLElement>(".cc-body");
-    if (!controls || !body || !d.reagents?.length) return;
+    const label = box.querySelector<HTMLElement>(".market-label");
+    if (!controls || !body || !label || !d.reagents?.length) return;
+    box.querySelector("h2")?.insertAdjacentHTML("afterend", infoHtml("How cost and profit are worked out", CALC_TEXT));
     let choice = currentChoice();
     const items = calcItems(d);
-    const ids = items.join(",");
-    const overTime: CraftChart = createCraftChart(box, d, items);
+    const charts = document.createElement("div");
+    box.append(charts);
+    const overTime: CraftChart = createCraftChart(charts, d, items);
     let madeChart: PriceChart | null = null;
-    const got = new Map<string, Record<string, Price>>();
-    let offline = false;
+    const got = new Map<House, Record<string, Price> | null>(); // null: the server didn't answer
+    const asked = new Set<House>();
+    const status = new Map<Region, Status | null>();
 
-    function fetchHouse(h: House): void {
-        const key = houseKey(h);
-        if (got.has(key)) return;
-        got.set(key, {});
-        getJson<{ prices: Record<string, Price> }>(`/v1/prices/bulk?house=${key}&items=${ids}`).then((r) => {
-            got.set(key, r.prices);
-            loaded.add(key);
-            draw();
-        }, () => {
-            got.delete(key);
-            offline = true;
-            draw();
-        });
+    function ask(): void {
+        const region = choice.market.region;
+        if (!status.has(region)) {
+            regionStatus(region).then((st) => status.set(region, st), () => status.set(region, null)).then(draw);
+        }
+        for (const h of choice.shown) {
+            if (asked.has(h)) continue;
+            asked.add(h);
+            housePrices(h, items).then((p) => got.set(h, p), () => {
+                got.set(h, null);
+                asked.delete(h);
+            }).then(draw);
+        }
+        draw();
     }
-    const loaded = new Set<string>();
 
     function draw(): void {
-        controls!.innerHTML = `<span class="pb-show" id="cc-show-label">Show</span><div class="pb-toggles" role="group" aria-labelledby="cc-show-label">`
-            + choice.houses.map((h) => `<button type="button" class="pb-toggle ${h.faction.toLowerCase()}" data-house="${houseKey(h)}"`
-                + ` aria-pressed="${choice.shown.includes(h)}">${esc(h.faction)}</button>`).join("") + "</div>";
-        controls!.querySelectorAll<HTMLButtonElement>("button[data-house]").forEach((b) => b.addEventListener("click", () => {
-            const h = SITE_HOUSES.find((x) => houseKey(x) === b.dataset.house);
-            if (!h) return;
-            save(STORE_SHOWN, toggled(choice.shown, h));
-            choice = currentChoice();
-            draw();
-            controls!.querySelector<HTMLButtonElement>(`button[data-house="${b.dataset.house}"]`)?.focus();
-        }));
-        choice.shown.forEach(fetchHouse);
-        if (offline && !choice.shown.some((h) => loaded.has(houseKey(h)))) {
-            body!.innerHTML = '<p class="pb-offline">Live prices are offline right now.</p>';
+        const region = choice.market.region, houses = choice.shown, st = status.get(region), now = Date.now() / 1000;
+        controls!.innerHTML = houseButtons(choice.houses, (h) => houses.includes(h));
+        label!.innerHTML = labelHtml(choice.market, houses, st, now);
+        charts.hidden = true;
+        if (houses.every((h) => got.get(h) === null)) {
+            body!.innerHTML = `<p class="muted">${OFFLINE_TEXT}</p>`;
             return;
         }
-        const houses = choice.shown;
-        const cols = houses.map((h) => loaded.has(houseKey(h)) ? column(d, got.get(houseKey(h)) ?? {}, CUT[h.faction]) : null);
-        const cell = (k: number, f: (c: Column) => string) => `<td>${cols[k] ? f(cols[k]!)
-            : `<span class="muted">${offline ? "offline" : "…"}</span>`}</td>`;
+        if (st && updatedAt(st, choice.houses) === null) {
+            body!.innerHTML = `<p class="muted">${noPricesText(region)}.</p>`;
+            return;
+        }
+        if (st === undefined || houses.every((h) => !got.has(h))) {
+            body!.innerHTML = '<p class="muted">Loading prices…</p>';
+            return;
+        }
+        const cols = houses.map((h) => {
+            const p = got.get(h);
+            return p ? column(d, p, CUT[h.faction]) : null;
+        });
+        const waiting = (h: House) => `<span class="muted">${got.get(h) === null ? "offline" : "…"}</span>`;
+        const n = d.count ? (d.count[0] === d.count[1] ? `${d.count[0]}` : `about ${(d.count[0] + d.count[1]) / 2}`) : "";
+        const most = (c: Column, v: number | null, none: string) =>
+            v === null ? `<span class="muted">${none}</span>` : `${c.unpriced ? '<span class="muted">at most</span> ' : ""}${signed(v)}`;
+        const costHtml = (c: Column) => `${c.unpriced ? '<span class="muted">at least</span> ' : ""}${moneyHtml(c.total)}`;
+
+        // The result, one card per house.
+        const cards = houses.map((h, k) => {
+            const c = cols[k];
+            const line = (name: string, v: string) => `<div class="cc-line"><dt>${name}</dt><dd>${v}</dd></div>`;
+            return `<div class="pb-card ${h.faction.toLowerCase()}"><div class="pb-house">${h.faction}${h === choice.mine ? ' <span class="tag">Your house</span>' : ""}</div>`
+                + (c ? `<dl class="cc-sum-list">${line("Cost", costHtml(c))}${d.made ? line("Auction profit", most(c, c.profit, "none listed"))
+                    + (d.vendorSell ? line("Vendor profit", most(c, c.vendorProfit, "–")) : "") : ""}</dl>` : `<p>${waiting(h)}</p>`) + "</div>";
+        }).join("");
+
+        // The sums behind it.
+        const cell = (k: number, f: (c: Column) => string) => `<td class="num">${cols[k] ? f(cols[k]!) : waiting(houses[k])}</td>`;
+        const row = (cls: string, name: string, f: (c: Column, h: House) => string) =>
+            `<tr${cls ? ` class="${cls}"` : ""}><th scope="row">${name}</th>${houses.map((h, k) => cell(k, (c) => f(c, h))).join("")}</tr>`;
         const head = `<tr><th scope="col">Reagent</th>${houses.map((h) =>
-            `<th scope="col"><span class="pc-swatch" style="background:var(--${h.faction.toLowerCase()})"></span>${esc(h.faction)}${h === choice.mine ? " <span class=\"muted\">(yours)</span>" : ""}${h.confirmed ? "" : ` <span class="muted" title="${UNCONFIRMED}">(not confirmed)</span>`}</th>`).join("")}</tr>`;
-        const rows = d.reagents.map((r, i) => `<tr><th scope="row">${r.icon ? `<img class="icon i18" src="${esc(r.icon)}" width="18" height="18" alt="" loading="lazy">` : ""}`
+            `<th scope="col" class="num"><span class="pc-swatch" style="background:var(--${h.faction.toLowerCase()})"></span>${h.faction}</th>`).join("")}</tr>`;
+        const rows = d.reagents.map((r, i) => row("", `${r.icon ? `<img class="icon" src="${esc(r.icon)}" width="18" height="18" alt="" loading="lazy"> ` : ""}`
             + `<a class="q${r.q}" href="${esc(r.href)}">${esc(r.name)}</a> <span class="muted">× ${r.qty}</span>`
-            + (r.vendorStack ? `<div class="cc-stack muted">Vendors sell ${r.vendorStack[0]} for ${moneyText(r.vendorStack[1])}</div>` : "")
-            + "</th>"
-            + houses.map((_h, k) => cell(k, (c) => c.source[i] === null ? '<span class="muted">no price</span>'
-                : `${moneyHtml(c.cost[i])}${c.source[i] === "vendor" ? ' <span class="cc-tag">vendor</span>' : ""}`)).join("") + "</tr>").join("");
-        const total = `<tr class="cc-sum"><th scope="row">Total cost</th>${houses.map((_h, k) => cell(k, (c) =>
-            `${c.unpriced ? '<span class="muted">at least</span> ' : ""}${moneyHtml(c.total)}`)).join("")}</tr>`;
-        let sell = "";
-        if (d.made && d.count) {
-            const n = d.count[0] === d.count[1] ? `${d.count[0]}` : `${d.count[0]}–${d.count[1]}, about ${(d.count[0] + d.count[1]) / 2}`;
-            sell = `<tr><th scope="row">Auctions for <span class="muted">(${n} made)</span></th>${houses.map((_h, k) => cell(k, (c) =>
-                    c.sells === null ? '<span class="muted">none listed</span>' : moneyHtml(c.sells))).join("")}</tr>`
-                + `<tr><th scope="row">You keep <span class="muted">(after the cut)</span></th>${houses.map((h, k) => cell(k, (c) =>
-                    c.keep === null ? "" : `${moneyHtml(c.keep)} <span class="muted">−${Math.round(CUT[h.faction] * 100)}%</span>`)).join("")}</tr>`
-                + `<tr class="cc-sum"><th scope="row">Auction profit</th>${houses.map((_h, k) => cell(k, (c) =>
-                    c.profit === null ? '<span class="muted">–</span>' : `${c.unpriced ? '<span class="muted">at most</span> ' : ""}${signed(c.profit)}`)).join("")}</tr>`
-                + (d.vendorSell
-                    ? `<tr class="cc-vend"><th scope="row">Vendors for <span class="muted">(${n} made)</span></th>${houses.map((_h, k) => cell(k, (c) =>
-                        c.vendor === null ? "" : moneyHtml(c.vendor))).join("")}</tr>`
-                        + `<tr class="cc-sum"><th scope="row">Vendor profit</th>${houses.map((_h, k) => cell(k, (c) =>
-                        c.vendorProfit === null ? '<span class="muted">–</span>' : `${c.unpriced ? '<span class="muted">at most</span> ' : ""}${signed(c.vendorProfit)}`)).join("")}</tr>`
-                    : `<tr class="cc-vend"><th scope="row">Vendors for</th>${houses.map(() => '<td><span class="muted">no vendor price</span></td>').join("")}</tr>`);
+            + (r.vendorStack ? `<div class="muted">Vendors sell ${r.vendorStack[0]} for ${moneyText(r.vendorStack[1])}</div>` : ""),
+        (c) => c.source[i] === null ? '<span class="muted">no price</span>'
+            : `${moneyHtml(c.cost[i])}${c.source[i] === "vendor" ? ' <span class="tag">vendor</span>' : ""}`)).join("")
+            + row("cc-sum", "Total cost", costHtml);
+        const sell = d.made && d.count
+            ? row("", `Sells for <span class="muted">(${n} made)</span>`, (c) => c.sells === null ? '<span class="muted">none listed</span>' : moneyHtml(c.sells))
+                + row("", "You keep after the cut", (c, h) => c.keep === null ? "–" : `${moneyHtml(c.keep)} <span class="muted">−${Math.round(CUT[h.faction] * 100)}%</span>`)
+                + row("cc-sum", "Auction profit", (c) => most(c, c.profit, "–"))
+                + (d.vendorSell ? row("", `Vendor pays <span class="muted">(${n} made)</span>`, (c) => c.vendor === null ? "–" : moneyHtml(c.vendor))
+                    + row("cc-sum", "Vendor profit", (c) => most(c, c.vendorProfit, "–")) : "")
+            : "";
+        body!.innerHTML = `<div class="pb-grid">${cards}</div>`
+            + `<div class="scroll-x"><table class="plain cc-tbl"><thead>${head}</thead><tbody>${rows}${sell}</tbody></table></div>`;
+
+        // The charts once every house shown has its prices.
+        if (!houses.every((h) => got.get(h))) return;
+        charts.hidden = false;
+        const note = shortHistory(choice.market, st, now);
+        overTime.update(houses, new Map(houses.map((h) => [houseKey(h), got.get(h)!])), note);
+        if (d.made) {
+            madeChart = madeChart ?? createChart(charts, d.made, `Price history: ${d.madeName ?? "the item made"}`);
+            madeChart.update(houses, houses.map((h) => {
+                const p = got.get(h)![String(d.made)];
+                return p ? { ...p, house: houseKey(h) } : { house: houseKey(h), min: 0, market: 0, quantity: 0 } as Price;
+            }), note);
         }
-        // The charts once every house shown has its current prices (or the server didn't answer).
-        if (houses.every((h) => loaded.has(houseKey(h)))) {
-            overTime.update(houses, new Map(houses.map((h) => [houseKey(h), got.get(houseKey(h)) ?? {}])));
-            if (d.made) {
-                madeChart = madeChart ?? createChart(box, d.made, `Price history: ${d.madeName ?? "the item made"}`);
-                madeChart.update(houses, houses.map((h) => {
-                    const p = got.get(houseKey(h))?.[String(d.made)];
-                    return p ? { ...p, house: houseKey(h) } : { house: houseKey(h), min: 0, market: 0, quantity: 0 } as Price;
-                }));
-            }
-        }
-        body!.innerHTML = `<div class="pc-table-wrap cc-wrap"><table class="pc-tbl cc-tbl"><thead>${head}</thead><tbody>${rows}${total}${sell}</tbody></table></div>`
-            + `<p class="pb-help">Auction prices are market prices (the average of the cheapest 15% listed); a reagent a vendor sells`
-            + ` for less uses the vendor's price (per item, for items vendors sell in stacks). The cut: 5% at Alliance and Horde, 15% at Blackwater.`
-            + `${d.made ? " Vendors for: what a vendor pays for it, from the game's data (no cut)." : ""}</p>`;
     }
 
-    body.innerHTML = '<p class="muted">Loading live prices…</p>';
-    document.addEventListener(PLAY_EVENT, () => {
+    controls.addEventListener("click", (e) => {
+        const key = (e.target as Element).closest<HTMLElement>("button[data-house]")?.dataset.house;
+        const h = choice.houses.find((x) => houseKey(x) === key);
+        if (!h) return;
+        save(STORE_SHOWN, toggled(choice.shown, h));
         choice = currentChoice();
-        draw();
+        ask();
+        controls.querySelector<HTMLButtonElement>(`button[data-house="${key}"]`)?.focus();
     });
-    draw();
+    document.addEventListener(MARKET_EVENT, () => {
+        choice = currentChoice();
+        ask();
+    });
+    ask();
 }

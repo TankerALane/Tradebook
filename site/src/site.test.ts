@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { coins, moneyHtml, moneyText } from "./money.ts";
 import { agoText } from "./age.ts";
-import { type Choice, readChoice, toggled, compareHouse, houseKey, playType, siteHouse, SITE_HOUSES, SITE_RULESETS } from "./houses.ts";
+import { type Choice, readChoice, readMarket, linkedMarket, fitMarket, marketName, rulesetsOf, toggled, compareHouse, houseKey, siteHouse, SITE_HOUSES } from "./houses.ts";
+import { labelHtml, shortHistory, type Status } from "./status.ts";
 import { blackwaterNotes, extremes } from "./compare.ts";
 import type { Price } from "./api.ts";
 import { adler32, summarize, unpack } from "./tbexport.ts";
@@ -34,15 +35,13 @@ test("age text", () => {
 
 test("houses: any mix, remembered; the address marks your house without saving it", () => {
     const keys = (c: Choice) => c.shown.map(houseKey);
-    assert.deepEqual(SITE_RULESETS, ["normal", "pvp", "rp", "rppvp"]);
-    assert.deepEqual(SITE_HOUSES.map(houseKey), ["pvp-alliance", "pvp-horde", "pvp-blackwater",
+    assert.deepEqual(SITE_HOUSES.filter((h) => h.region === "us").map(houseKey), ["pvp-alliance", "pvp-horde", "pvp-blackwater",
         "normal-alliance", "normal-horde", "normal-blackwater", "rp-alliance", "rp-horde", "rp-blackwater",
         "rppvp-alliance", "rppvp-horde", "rppvp-blackwater"]);
     const fresh = readChoice("", null);
-    assert.equal(fresh.ruleset, "normal");
+    assert.deepEqual(fresh.market, { region: "us", ruleset: "normal" });
     assert.deepEqual(fresh.houses.map(houseKey), ["normal-alliance", "normal-horde", "normal-blackwater"]);
     assert.deepEqual(keys(fresh), ["normal-alliance", "normal-horde"]);
-    assert.equal(fresh.saved, false);
     assert.deepEqual(keys(readChoice("", "normal-blackwater,normal-horde")), ["normal-horde", "normal-blackwater"]);
     assert.deepEqual(keys(readChoice("", "nonsense")), ["normal-alliance", "normal-horde"]);
     const linked = readChoice("?h=normal-blackwater", "normal-alliance");
@@ -61,20 +60,72 @@ test("houses: any mix, remembered; the address marks your house without saving i
     assert.equal(compareHouse(readChoice("?h=normal-blackwater", null)), undefined);
 });
 
-test("play types: saved in the header, factions carry across, an addon link wins for its page", () => {
-    const keys = (c: Choice) => c.shown.map(houseKey);
-    assert.equal(playType("", null), "normal");
-    assert.equal(playType("", "pvp"), "pvp");
-    assert.equal(playType("", "rp"), "rp");
-    assert.equal(playType("", "rppvp"), "rppvp");
-    assert.equal(playType("", "hardcore"), "normal"); // not on the site
-    assert.equal(playType("?h=pvp-horde", "normal"), "pvp");
-    assert.equal(playType("?h=normal-horde", "pvp"), "normal");
-    const pvp = readChoice("", "normal-alliance,normal-blackwater", "pvp");
-    assert.deepEqual(keys(pvp), ["pvp-alliance", "pvp-blackwater"]);
-    assert.deepEqual(keys(readChoice("?h=pvp-horde", null, "normal")), ["pvp-horde", "pvp-alliance"]);
-    assert.equal(siteHouse("pvp-horde")?.confirmed, true); // named by the API (2027-01-02)
-    assert.equal(siteHouse("pvp-alliance")?.confirmed, true);
+test("market: the address, then this visit's link, then the saved one, then US Normal", () => {
+    const name = (search: string, saved = {}) => marketName(readMarket(search, saved));
+    assert.equal(name(""), "US · Normal");
+    assert.equal(name("", { play: "pvp" }), "US · PvP"); // saved before there were regions
+    assert.equal(name("", { region: "eu", play: "rppvp" }), "EU · RP-PvP");
+    assert.equal(name("", { region: "cn", play: "hardcore" }), "US · Normal");
+    assert.equal(name("?region=eu&type=normal", { region: "us", play: "pvp" }), "EU · Normal");
+    assert.equal(name("?region=EU", { play: "pvp" }), "EU · PvP"); // the play type carries over
+    assert.equal(name("?type=rp", { region: "eu" }), "EU · RP");
+    assert.equal(name("", { region: "us", play: "pvp", visit: "eu|normal" }), "EU · Normal");
+    assert.equal(name("?region=kr", { visit: "eu|rp" }), "KR · Normal"); // no RP in Korea
+    assert.equal(name("?h=pvp-horde", { region: "eu", play: "normal" }), "EU · PvP"); // an addon link wins for its page
+    assert.equal(name("?h=rp-horde", { region: "tw", play: "pvp" }), "TW · PvP"); // no such house there
+    assert.equal(linkedMarket("?h=normal-horde", { region: "us", ruleset: "normal" }), null);
+    assert.equal(linkedMarket("?region=mars&type=x", { region: "us", ruleset: "normal" }), null);
+    assert.deepEqual(rulesetsOf("eu"), ["normal", "pvp", "rp", "rppvp"]);
+    assert.deepEqual(rulesetsOf("kr"), ["normal", "pvp"]);
+    assert.deepEqual(fitMarket("tw", "rppvp"), { region: "tw", ruleset: "normal" });
+    // The factions shown carry across markets, and every house is the market's own.
+    const eu = readChoice("", "normal-alliance,normal-blackwater", { region: "eu", play: "pvp" });
+    assert.deepEqual(eu.shown.map((h) => [h.region, houseKey(h)]), [["eu", "pvp-alliance"], ["eu", "pvp-blackwater"]]);
+});
+
+test("price label: market, age, old prices, no prices, offline; short history", () => {
+    const eu = readChoice("", null, { region: "eu" });
+    const now = 1_000_000;
+    const st = (a: number | null, h: number | null, since: number | null = 1): Status =>
+        ({ updated: { "normal-alliance": a, "normal-horde": h }, since });
+    const text = (s: Status | null | undefined) => labelHtml(eu.market, eu.shown, s, now).replace(/<[^>]*>/g, "");
+    assert.equal(text(st(now - 300, now - 720)), "EU · Normal · Updated 12 min ago"); // the oldest house shown
+    assert.equal(text(st(now - 3 * 3600, now - 60)), "EU · Normal · Updated 3 h ago");
+    assert.equal(text(st(now - 3 * 3600 - 1, now)), "EU · Normal · Old prices: updated 3 h ago");
+    assert.equal(text(st(null, null)), "EU · Normal · No EU prices yet");
+    assert.equal(text(null), "EU · Normal · prices offline");
+    assert.equal(text(undefined), "EU · Normal");
+    assert.equal(shortHistory(eu.market, st(now, now, now - 3600), now), "EU prices go back less than a day so far.");
+    assert.equal(shortHistory(eu.market, st(now, now, now - 3 * 86400), now), "EU prices go back only 3 days so far.");
+    assert.equal(shortHistory(eu.market, st(now, now, now - 7 * 86400), now), null);
+    assert.equal(shortHistory(eu.market, null, now), null);
+});
+
+test("tables: sorting, filters, counts", async () => {
+    const { compareCells, rowMatches, countText } = await import("./table.ts");
+    assert.deepEqual([3, NaN, 10, 1].sort((a, b) => compareCells(a, b, 1)).map(String), ["1", "3", "10", "NaN"]);
+    assert.deepEqual([3, NaN, 10, 1].sort((a, b) => compareCells(a, b, -1)).map(String), ["10", "3", "1", "NaN"]); // missing stays last
+    assert.deepEqual(["b", "", "A10", "a9"].sort((a, b) => compareCells(a, b, 1)), ["a9", "A10", "b", ""]);
+    assert.equal(rowMatches("amy davenport redridge", ["alliance", "p171"], ["red", "amy"], [["alliance"], ["p171", "p164"]]), true);
+    assert.equal(rowMatches("amy davenport redridge", ["alliance", "p171"], [], [["horde"], []]), false);
+    assert.equal(countText(2, 50, 988, "vendor"), "51–100 of 988 vendors");
+    assert.equal(countText(1, 50, 1, "vendor"), "1 vendor");
+    assert.equal(countText(1, 50, 0, "vendor"), "No vendors found");
+});
+
+test("browse: the house a list shows, 24-hour change text, search order", async () => {
+    const { changeText, listHouse } = await import("./browse.ts");
+    const { findHits } = await import("./search.ts");
+    assert.equal(listHouse(readChoice("", null), null).faction, "Alliance");
+    assert.equal(listHouse(readChoice("", "normal-horde"), null).faction, "Horde");
+    assert.equal(listHouse(readChoice("", "normal-horde"), "Blackwater").faction, "Blackwater");
+    assert.equal(listHouse(readChoice("?h=normal-horde", null), "Alliance").faction, "Horde");
+    assert.deepEqual([0.123, -0.034, 0, 0.0001, null, 60].map(changeText), ["+12%", "−3.4%", "0%", "0%", "–", "over +999%"]);
+    const index = [["i", 1, "Bolt of Linen Cloth", "Crafted", 1], ["i", 2, "Linen Cloth", "Reagent", 1], ["v", 3, "Amy", "Redridge", -1]] as
+        [string, number, string, string, number][];
+    assert.deepEqual(findHits(index, "linen").map((r) => r[1]), [2, 1]);
+    assert.deepEqual(findHits(index, "cloth CRAFT").map((r) => r[1]), [1]);
+    assert.deepEqual(findHits(index, "  "), []);
 });
 
 test("blackwater: cheaper to buy on price; better to sell only after its 15% cut", () => {

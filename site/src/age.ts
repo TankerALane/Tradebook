@@ -12,6 +12,5 @@ export function agoText(seconds: number): string {
     return `${d} day${d === 1 ? "" : "s"} ago`;
 }
 
-// Prices older than this are marked as old (the server checks Blizzard every 10 minutes and
-// Blizzard updates about hourly; the API's own "stale" mark is the same 2 hours).
-export const OLD_AFTER_S = 2 * 3600;
+// Prices older than this are marked as old (Blizzard updates about hourly).
+export const OLD_AFTER_S = 3 * 3600;

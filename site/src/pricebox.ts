@@ -3,81 +3,49 @@
 
 import { itemPrices, type Price } from "./api.ts";
 import { createChart, type PriceChart } from "./chart.ts";
-import { agoText, OLD_AFTER_S } from "./age.ts";
 import { blackwaterNotes, extremes } from "./compare.ts";
 import {
-    PLAY_EVENT, SITE_HOUSES, STORE_SHOWN, compareHouse, currentChoice, houseKey, save, toggled,
-    type Choice, type House,
+    MARKET_EVENT, STORE_SHOWN, compareHouse, currentChoice, houseButtons, houseKey, save, toggled,
+    type Choice, type House, type Region,
 } from "./houses.ts";
+import { esc, infoHtml, siteRoot } from "./html.ts";
 import { moneyHtml, moneyText } from "./money.ts";
+import { labelHtml, MARKET_PRICE_TEXT, noPricesText, OFFLINE_TEXT, regionStatus, shortHistory, updatedAt, type Status } from "./status.ts";
 
-export const OFFLINE_TEXT = "Live prices are offline right now.";
-// A house shown by its set's pattern, not yet matched by a scan in game (docs/research/ah_ingame.md).
-export const UNCONFIRMED = "Matched to this play type by pattern, not yet checked in game";
-
-function esc(s: string): string {
-    return s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-}
-
-function ageHtml(p: Price): string {
-    const t = p.seen_at ?? p.updated_at;
-    if (!t) return "&nbsp;";
-    const age = Date.now() / 1000 - t;
-    return `<span class="${age > OLD_AFTER_S ? "pb-old" : ""}">updated ${agoText(age)}</span>`;
-}
-
-// One card: house name (+ tags), then always the same three lines so cards line up.
+// One card: house name (+ tags), the market price, then the lowest price and the amount listed.
 function cardHtml(h: House, p: Price | undefined, mine: boolean, marks: { cheapest: string[]; dearest: string[] }): string {
     const key = houseKey(h);
     const tags: string[] = [];
-    if (mine) tags.push('<span class="pb-tag mine">Your house</span>');
-    if (marks.cheapest.includes(key)) tags.push('<span class="pb-tag cheapest">Cheapest</span>');
-    else if (marks.dearest.includes(key)) tags.push('<span class="pb-tag">Most expensive</span>');
-    if (!h.confirmed) tags.push(`<span class="pb-tag" title="${UNCONFIRMED}">Not confirmed</span>`);
-    const name = h.faction;
-    // Tags get their own line on every card (empty or not) so the values line up across cards.
-    const head = `<div class="pb-house">${esc(name)}</div><div class="pb-tags">${tags.join("") || "&nbsp;"}</div>`;
+    if (mine) tags.push('<span class="tag">Your house</span>');
+    if (marks.cheapest.includes(key)) tags.push('<span class="tag good">Cheapest</span>');
+    else if (marks.dearest.includes(key)) tags.push('<span class="tag">Most expensive</span>');
     let lines: string;
     if (p && p.quantity > 0 && p.market > 0) {
         lines = `<div class="pb-market" aria-label="Market price ${moneyText(p.market)}">${moneyHtml(p.market)}</div>`
-            + `<div class="pb-line">lowest ${moneyHtml(p.min)} · ${p.quantity.toLocaleString("en-US")} listed</div>`
-            + `<div class="pb-line">${ageHtml(p)}</div>`;
-    } else if (p && p.market > 0) {
-        lines = `<div class="pb-market pb-none">None listed</div>`
-            + `<div class="pb-line">last price ${moneyHtml(p.market)}</div><div class="pb-line">${ageHtml(p)}</div>`;
+            + `<div class="pb-line">Lowest ${moneyHtml(p.min)}</div><div class="pb-line">${p.quantity.toLocaleString("en-US")} listed</div>`;
     } else {
-        lines = `<div class="pb-market pb-none">None listed</div><div class="pb-line">&nbsp;</div><div class="pb-line">&nbsp;</div>`;
+        lines = `<div class="pb-market pb-none">None listed</div>`
+            + `<div class="pb-line">${p && p.market > 0 ? `Last price ${moneyHtml(p.market)}` : ""}</div>`;
     }
-    return `<div class="pb-card ${h.faction.toLowerCase()}${mine ? " is-mine" : ""}">${head}${lines}</div>`;
+    return `<div class="pb-card ${h.faction.toLowerCase()}"><div class="pb-house">${esc(h.faction)} ${tags.join(" ")}</div>${lines}</div>`;
 }
 
-// PURE apart from the clock. The box's body for the prices the server returned.
-export function bodyHtml(choice: Choice, prices: readonly Price[]): string {
+// PURE. The box's body for the prices the server returned.
+export function bodyHtml(choice: Choice, prices: readonly Price[], root = "/"): string {
     const by = new Map(prices.map((p) => [p.house, p]));
     const marks = extremes(choice.shown.map((h) => by.get(houseKey(h))).filter((p): p is Price => !!p));
     const out: string[] = [];
-    if (!choice.saved && !choice.mine) out.push('<p class="pb-pick">Choose which houses to show above; Tradebook remembers it.</p>');
     out.push(`<div class="pb-grid">${choice.shown.map((h) => cardHtml(h, by.get(houseKey(h)), h === choice.mine, marks)).join("")}</div>`);
-    out.push('<p class="pb-help">Market price: the average of the cheapest 15% listed.</p>');
     const base = compareHouse(choice);
     if (base) {
-        const bw = SITE_HOUSES.find((h) => h.ruleset === base.ruleset && h.faction === "Blackwater");
+        const bw = choice.houses.find((h) => h.faction === "Blackwater");
         const n = blackwaterNotes(by.get(houseKey(base)), bw && by.get(houseKey(bw)));
         const notes: string[] = [];
         if (n.buy) notes.push(`Blackwater is ${n.buy}% cheaper to buy than ${esc(base.faction)}.`);
         if (n.sell) notes.push(`Selling at Blackwater pays ${n.sell}% more than ${esc(base.faction)}, even after its 15% cut.`);
-        if (notes.length) out.push(`<p class="pb-note">${notes.join(" ")} <a href="/blackwater/">Where it is</a></p>`);
+        if (notes.length) out.push(`<p class="note">${notes.join(" ")} <a href="${root}blackwater/">Where it is</a></p>`);
     }
     return out.join("");
-}
-
-function controlsHtml(choice: Choice): string {
-    const buttons = choice.houses.map((h) => {
-        const on = choice.shown.includes(h);
-        return `<button type="button" class="pb-toggle ${h.faction.toLowerCase()}" data-house="${houseKey(h)}"`
-            + ` aria-pressed="${on}">${esc(h.faction)}</button>`;
-    }).join("");
-    return `<span class="pb-show" id="pb-show-label">Show</span><div class="pb-toggles" role="group" aria-labelledby="pb-show-label">${buttons}</div>`;
 }
 
 export function initPriceBox(box: HTMLElement): void {
@@ -85,44 +53,66 @@ export function initPriceBox(box: HTMLElement): void {
     if (!Number.isInteger(item) || item <= 0) return;
     const controls = box.querySelector<HTMLElement>(".pb-controls");
     const body = box.querySelector<HTMLElement>(".pb-body");
-    if (!controls || !body) return;
+    const label = box.querySelector<HTMLElement>(".market-label");
+    const title = box.querySelector<HTMLElement>("h2");
+    if (!controls || !body || !label) return;
+    title?.insertAdjacentHTML("afterend", infoHtml("How the market price is worked out", MARKET_PRICE_TEXT));
     let choice = currentChoice();
-    let prices: Price[] | null = null;
-    let offline = false;
+    // Each region's answer: prices, null when the server didn't answer, none while it's asked.
+    const got = new Map<Region, { prices: Price[]; st: Status } | null>();
     let chart: PriceChart | null = null;
+    let chartBox: HTMLElement | null = null;
 
     function draw(): void {
-        controls!.innerHTML = controlsHtml(choice);
-        if (prices) body!.innerHTML = bodyHtml(choice, prices);
-        else if (offline) body!.innerHTML = `<p class="pb-offline">${OFFLINE_TEXT}</p>`;
-        if (prices) {
-            chart = chart ?? createChart(box, item);
-            chart.update(choice.shown, prices);
+        const region = choice.market.region;
+        const now = Date.now() / 1000;
+        controls!.innerHTML = houseButtons(choice.houses, (h) => choice.shown.includes(h));
+        const r = got.get(region);
+        label!.innerHTML = labelHtml(choice.market, choice.shown, r === undefined ? undefined : r && r.st, now);
+        if (r === undefined) body!.innerHTML = '<p class="muted">Loading prices…</p>';
+        else if (r === null) body!.innerHTML = `<p class="muted">${OFFLINE_TEXT}</p>`;
+        else if (updatedAt(r.st, choice.houses) === null) body!.innerHTML = `<p class="muted">${noPricesText(region)}.</p>`;
+        else {
+            body!.innerHTML = bodyHtml(choice, r.prices, siteRoot());
+            if (!chart) {
+                chartBox = document.createElement("div");
+                box.append(chartBox);
+                chart = createChart(chartBox, item);
+            }
+            chartBox!.hidden = false;
+            chart.update(choice.shown, r.prices, shortHistory(choice.market, r.st, now));
+            return;
         }
-        controls!.querySelectorAll<HTMLButtonElement>("button[data-house]").forEach((b) => {
-            b.addEventListener("click", () => {
-                const h = SITE_HOUSES.find((x) => houseKey(x) === b.dataset.house);
-                if (!h) return;
-                save(STORE_SHOWN, toggled(choice.shown, h));
-                choice = currentChoice();
-                draw();
-                controls!.querySelector<HTMLButtonElement>(`button[data-house="${b.dataset.house}"]`)?.focus();
-            });
-        });
+        if (chartBox) chartBox.hidden = true;
     }
 
-    document.addEventListener(PLAY_EVENT, () => {
+    function ask(): void {
+        const region = choice.market.region;
+        if (!got.has(region)) {
+            Promise.all([itemPrices(item, region), regionStatus(region)]).then(([p, st]) => {
+                got.set(region, { prices: p.prices, st });
+                if (choice.market.region === region) draw();
+            }, () => {
+                got.set(region, null);
+                if (choice.market.region === region) draw();
+                got.delete(region); // the next pick asks again
+            });
+        }
+        draw();
+    }
+
+    controls.addEventListener("click", (e) => {
+        const key = (e.target as Element).closest<HTMLElement>("button[data-house]")?.dataset.house;
+        const h = choice.houses.find((x) => houseKey(x) === key);
+        if (!h) return;
+        save(STORE_SHOWN, toggled(choice.shown, h));
         choice = currentChoice();
         draw();
+        controls.querySelector<HTMLButtonElement>(`button[data-house="${key}"]`)?.focus();
     });
-
-    body.innerHTML = '<p class="muted">Loading live prices…</p>';
-    draw();
-    itemPrices(item, SITE_HOUSES.map(houseKey)).then((r) => {
-        prices = r.prices;
-        draw();
-    }, () => {
-        offline = true;
-        draw();
+    document.addEventListener(MARKET_EVENT, () => {
+        choice = currentChoice();
+        ask();
     });
+    ask();
 }

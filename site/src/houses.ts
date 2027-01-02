@@ -1,68 +1,104 @@
-// Which auction houses the visitor looks at. Houses come from the price server's list; the site
-// offers the play types (rulesets) with at least one house confirmed in game (docs/PLAN.md). A house
-// in such a play type that isn't confirmed itself (PvP Horde) is shown with a "Not confirmed" tag.
+// Which auction houses the visitor looks at: a market (region + play type), picked in the header
+// (picker.ts), and the factions shown in it.
 //
-// The visitor picks a play type in the header (playtype.ts; remembered in this browser) and turns
-// houses on and off by faction (any mix, remembered; the same factions carry across play types). With
-// nothing saved, Alliance and Horde show and the box asks them to pick. ?h=<house> in the address (the
-// addon's links) marks that house as theirs for that page: its play type is used and it is shown,
-// first, without either being saved.
+// The market is remembered in this browser; with nothing saved it's US Normal. ?region=eu&type=normal
+// in the address overrides it for that visit (this tab) without being saved. ?h=<house> (the addon's
+// links) marks that house as theirs for that page: its play type is used and it is shown, first.
+// Houses are turned on and off by faction (any mix, remembered; the same factions carry across
+// markets). With nothing saved, Alliance and Horde show.
 
-import { HOUSES, houseKey, CUT, type Faction, type House } from "../../server/packages/shared/src/houses.ts";
+import { HOUSES, REGIONS, houseKey, isRegion, CUT, type Faction, type House, type Region } from "../../server/packages/shared/src/houses.ts";
 
-export { CUT, houseKey, type Faction, type House };
+export { CUT, REGIONS, houseKey, type Faction, type House, type Region };
+
+export interface Market {
+    region: Region;
+    ruleset: string;
+}
+
+export const DEFAULT_MARKET: Market = { region: "us", ruleset: "normal" };
 
 const RULESET_ORDER = ["normal", "pvp", "rp", "rppvp"];
 const RULESET_NAMES: Record<string, string> = { normal: "Normal", pvp: "PvP", rp: "RP", rppvp: "RP-PvP" };
 
-const US = HOUSES.filter((h) => h.region === "us");
-// Play types on the site, in RULESET_ORDER: those with a confirmed house.
-export const SITE_RULESETS: readonly string[] = RULESET_ORDER.filter((r) => US.some((h) => h.ruleset === r && h.confirmed));
-export const SITE_HOUSES: readonly House[] = US.filter((h) => SITE_RULESETS.includes(h.ruleset));
+export const SITE_HOUSES: readonly House[] = HOUSES.filter((h) => h.confirmed);
+
+// The play types a region has, in RULESET_ORDER (KR and TW: no RP or RP-PvP).
+export function rulesetsOf(region: Region): string[] {
+    return RULESET_ORDER.filter((r) => SITE_HOUSES.some((h) => h.region === region && h.ruleset === r));
+}
 
 export const STORE_SHOWN = "tradebook.houses";
 export const STORE_PLAY = "tradebook.playtype";
-export const PLAY_EVENT = "tradebook:playtype"; // on document, when the header picker changes
+export const STORE_REGION = "tradebook.region";
+export const STORE_VISIT = "tradebook.visit"; // sessionStorage: the market a link asked for
+export const MARKET_EVENT = "tradebook:market"; // on document, when the header picker changes
 
 export function rulesetName(ruleset: string): string {
     return RULESET_NAMES[ruleset] ?? ruleset;
 }
 
-export function houseName(h: House): string {
-    return `${rulesetName(h.ruleset)} · ${h.faction}`;
+export function regionName(region: Region): string {
+    return region.toUpperCase();
 }
 
-export function siteHouse(key: string | null | undefined): House | undefined {
+// "US · Normal"
+export function marketName(m: Market): string {
+    return `${regionName(m.region)} · ${rulesetName(m.ruleset)}`;
+}
+
+export function siteHouse(key: string | null | undefined, region: Region = "us"): House | undefined {
     if (!key) return undefined;
-    return SITE_HOUSES.find((h) => houseKey(h) === key.toLowerCase());
+    return SITE_HOUSES.find((h) => h.region === region && houseKey(h) === key.toLowerCase());
 }
 
-// PURE. The play type a page uses: the linked house's, else the saved one, else the first.
-export function playType(search: string, savedPlay: string | null): string {
-    const mine = siteHouse(new URLSearchParams(search).get("h"));
-    if (mine) return mine.ruleset;
-    return savedPlay && SITE_RULESETS.includes(savedPlay) ? savedPlay : SITE_RULESETS[0];
+// PURE. A market that exists: a play type the region doesn't have becomes Normal.
+export function fitMarket(region: Region, ruleset: string): Market {
+    return { region, ruleset: rulesetsOf(region).includes(ruleset) ? ruleset : "normal" };
+}
+
+export interface Saved {
+    region?: string | null;
+    play?: string | null;
+    visit?: string | null; // "eu|normal"
+}
+
+// PURE. The market an address names with ?region= and/or ?type=, over the one in use; null: neither.
+export function linkedMarket(search: string, base: Market): Market | null {
+    const q = new URLSearchParams(search);
+    const region = (q.get("region") ?? "").toLowerCase();
+    const type = (q.get("type") ?? "").toLowerCase();
+    if (!isRegion(region) && !RULESET_ORDER.includes(type)) return null;
+    return fitMarket(isRegion(region) ? region : base.region, RULESET_ORDER.includes(type) ? type : base.ruleset);
+}
+
+// PURE. The market a page uses: the address, else this visit's link, else the saved one, else US
+// Normal. ?h= then picks the play type for that page.
+export function readMarket(search: string, saved: Saved = {}): Market {
+    const own = fitMarket(isRegion(saved.region) ? saved.region : DEFAULT_MARKET.region, saved.play ?? DEFAULT_MARKET.ruleset);
+    const [vr, vt] = (saved.visit ?? "").split("|");
+    const visit = isRegion(vr) ? fitMarket(vr, vt ?? "") : own;
+    const m = linkedMarket(search, visit) ?? visit;
+    const mine = siteHouse(new URLSearchParams(search).get("h"), m.region);
+    return mine ? { region: m.region, ruleset: mine.ruleset } : m;
 }
 
 export interface Choice {
-    ruleset: string; // the play type shown
-    houses: House[]; // that play type's houses (the toggles)
+    market: Market;
+    houses: House[]; // the market's houses (the toggles)
     shown: House[]; // in SITE_HOUSES order, the visitor's own house first
     mine: House | undefined; // from ?h=
-    saved: boolean; // false: nothing saved yet (the box asks them to pick)
 }
 
-// PURE. search = location.search, saved = the stored list ("normal-alliance,normal-horde") or null,
-// savedPlay = the stored play type or null.
-export function readChoice(search: string, saved: string | null, savedPlay: string | null = null): Choice {
-    const mine = siteHouse(new URLSearchParams(search).get("h"));
-    const ruleset = playType(search, savedPlay);
-    const houses = SITE_HOUSES.filter((h) => h.ruleset === ruleset);
-    const factions = new Set((saved ?? "").split(",").map(siteHouse).filter((h): h is House => !!h).map((h) => h.faction));
-    const isSaved = saved !== null && factions.size > 0;
-    let shown = houses.filter((h) => isSaved ? factions.has(h.faction) : h.faction !== "Blackwater");
+// PURE. search = location.search, shown = the stored list ("normal-alliance,normal-horde") or null.
+export function readChoice(search: string, shownKeys: string | null, saved: Saved = {}): Choice {
+    const market = readMarket(search, saved);
+    const mine = siteHouse(new URLSearchParams(search).get("h"), market.region);
+    const houses = SITE_HOUSES.filter((h) => h.region === market.region && h.ruleset === market.ruleset);
+    const factions = new Set((shownKeys ?? "").split(",").map((k) => siteHouse(k)).filter((h): h is House => !!h).map((h) => h.faction));
+    let shown = houses.filter((h) => factions.size ? factions.has(h.faction) : h.faction !== "Blackwater");
     if (mine) shown = [mine, ...shown.filter((h) => h !== mine)];
-    return { ruleset, houses, shown, mine, saved: isSaved };
+    return { market, houses, shown, mine };
 }
 
 // PURE. The stored list after turning one house on or off (at least one stays on).
@@ -80,24 +116,56 @@ export function compareHouse(choice: Choice): House | undefined {
     return faction.length === 1 ? faction[0] : undefined;
 }
 
-export function load(key: string): string | null {
+export function load(key: string, session = false): string | null {
     try {
-        return window.localStorage.getItem(key);
+        return (session ? window.sessionStorage : window.localStorage).getItem(key);
     } catch {
         return null; // private window or storage off: nothing is remembered
     }
 }
 
-export function save(key: string, value: string | null): void {
+export function save(key: string, value: string | null, session = false): void {
     try {
-        if (value === null) window.localStorage.removeItem(key);
-        else window.localStorage.setItem(key, value);
+        const store = session ? window.sessionStorage : window.localStorage;
+        if (value === null) store.removeItem(key);
+        else store.setItem(key, value);
     } catch {
         /* not kept */
     }
 }
 
-// The visitor's choice now (address, stored houses, stored play type).
+function saved(): Saved {
+    return { region: load(STORE_REGION), play: load(STORE_PLAY), visit: load(STORE_VISIT, true) };
+}
+
+// Once per page: a link's ?region= / ?type= holds for the rest of the visit.
+export function keepLinkedMarket(): void {
+    const m = linkedMarket(window.location.search, readMarket("", saved()));
+    if (m) save(STORE_VISIT, `${m.region}|${m.ruleset}`, true);
+}
+
+export function currentMarket(): Market {
+    return readMarket(window.location.search, saved());
+}
+
+// The visitor's choice now (address, visit, stored market, stored houses).
 export function currentChoice(): Choice {
-    return readChoice(window.location.search, load(STORE_SHOWN), load(STORE_PLAY));
+    return readChoice(window.location.search, load(STORE_SHOWN), saved());
+}
+
+// The header picker: save the market, drop what the address asked for, tell the page.
+export function setMarket(m: Market): void {
+    save(STORE_REGION, m.region);
+    save(STORE_PLAY, m.ruleset);
+    save(STORE_VISIT, null, true);
+    const url = new URL(window.location.href);
+    for (const k of ["region", "type", "h"]) url.searchParams.delete(k);
+    if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url.toString());
+    document.dispatchEvent(new CustomEvent(MARKET_EVENT));
+}
+
+// One button per house of the market, for the "which houses" bars.
+export function houseButtons(houses: readonly House[], on: (h: House) => boolean, label = "Auction houses"): string {
+    return `<div class="seg" role="group" aria-label="${label}">${houses.map((h) =>
+        `<button type="button" class="house ${h.faction.toLowerCase()}" data-house="${houseKey(h)}" aria-pressed="${on(h)}">${h.faction}</button>`).join("")}</div>`;
 }
