@@ -98,13 +98,15 @@ Check: `curl https://api.tradebook.cc/v1/health` → `"ok":true`.
 ## 7. Cloudflare caching, rate limit, SSL (checkpoint F, 2026-12-09)
 
 1. Cache rule: tradebook.cc → Caching → Cache Rules → Create: name `api cache`, Hostname equals `api.tradebook.cc`,
-   Eligible for cache, Edge TTL "Use cache-control header if present, bypass cache if not", rest default. The API
+   Eligible for cache, Edge TTL "Use cache-control header if present, bypass cache if not", Browser TTL "Respect origin TTL" (since
+   2027-01-02; the default made browsers keep prices for 4 hours), rest default. The API
    says 5 min for prices, 15 for history, no-store for health and errors. Check: the same price URL twice →
    `cf-cache-status: MISS` then `HIT`; `/v1/health` → `BYPASS`.
 2. Rate limit: Security → (Security rules) → Rate limiting rules → Create rule: name `api rate limit`,
    **URI Path starts with `/v1/`** (the free plan can't match the hostname; the website has no `/v1/` pages),
-   IP, 10 requests per 10 seconds, Block for 10 seconds, Active. Uses the free plan's one rate-limiting rule.
-   Check: 25 quick requests → some `429`, back to `200` seconds later (Cloudflare counts approximately).
+   IP, 100 requests per 10 seconds (10 until 2027-01-02: one recipe page makes 13, so visitors were blocked and saw
+   "Live prices are offline"), Block for 10 seconds, Active. Uses the free plan's one rate-limiting rule.
+   Check: 250 quick requests → some `429`, back to `200` seconds later (Cloudflare counts approximately).
 3. SSL/TLS → Overview: **Full (strict)**. Edge Certificates: **Always Use HTTPS** on (`http://` → 301). HSTS left off.
 
 ## 8. Uptime Kuma (checkpoint G, 2026-12-09)

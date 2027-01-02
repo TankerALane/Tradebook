@@ -2,6 +2,10 @@
 
 Plan: `docs/PLAN.md`. Newest at the top.
 
+## 2027-01-02
+- Redesign phase 1 (`docs/REDESIGN_PROGRESS.md`): price server collects US, EU, KR and TW and estimates sales; new website
+  published live. Cloudflare: rate limit 10 -> 100 requests per 10 s, browsers follow the server's cache times.
+
 ## 2026-12-31
 - Item tooltips: "Vendor pays" line above the auction prices (Auction.VendorLine, Prices.VendorPays), left out
   with Auctionator installed or when the game shows its own Sell Price. Setting priceTooltipVendor. Covered by

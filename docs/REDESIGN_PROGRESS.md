@@ -16,7 +16,7 @@ result at the end of each. Branch: `redesign`. Nothing is merged, deployed or re
 
 ## Phase 1
 
-### Server part: built and tested on the branch, not live
+### Server part: live on TrueNAS since 2027-01-02, all four regions
 - Four regions, 36 houses, set by `REGIONS`. Each region has its own loop. House ids in our database: Blizzard's id + 1000 per
   region (US unchanged, so no history row was rewritten). `packages/shared/src/houses.ts`.
 - Automatic backup before the first change to an old database; rollback to the version before tested.
@@ -33,12 +33,11 @@ result at the end of each. Branch: `redesign`. Nothing is merged, deployed or re
   440 MB a day (14 days: 6.2 GB), daily prices and sales about 3 GB at 90 days (rough). About 17 GB in all, plus about
   4-5 GB of raw dumps (7 days) and the backups. Sales rows: 163 bytes each, about 113,000 an hour.
 
-### Website part: built and tested, not committed, not live
+### Website part: published live 2027-01-02
 - Region and play type picker (header, every page), saved in the browser; a link's `?region=&type=` lasts for that tab.
 - Menu with panels, one header row; phone menu sheet; search in the header. New pages: `/auction-house/`, `/addon/`.
 - One shared table (`site/src/table.ts`, `table()` in `build_site.py`): sorting, filters, pages, two-line rows on phones.
-- API: `/v1/browse` and `/v1/browse/items` (the Auction House page and the home lists). **The server needs these and the
-  regions live before the website is published.**
+- API: `/v1/browse` and `/v1/browse/items` (the Auction House page and the home lists). Live on the server.
 - Text removed or moved: `docs/REDESIGN_TEXT.md`.
 - Shades changed for contrast: epic purple `#b968f5`, grey skill-ups `#9a9a9a`, error red `#e0705c`.
 - Checked: 1440, 768 and 390 px; panels by mouse, keyboard and touch; Back and Forward; reduced motion; all regions and play
