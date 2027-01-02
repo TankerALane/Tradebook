@@ -177,3 +177,25 @@ test("items seen: ids only, last 30 days, every house of the region, cached an h
     assert.match(seen[0].sql, /DISTINCT item_id/);
     assert.doesNotMatch(seen[0].sql, /min_buyout|market_price/);
 });
+
+test("browse: sorted and paged by the server, narrowed to ids; bad input refused", async () => {
+    const { db, seen } = fakeDb({ houses: [{ updated_at: new Date("2026-12-09T20:23:12Z") }], current: [
+        { item_id: 2589, market_price: "120", min_buyout: "100", quantity: 40, total: "61", change: 0.20004 },
+        { item_id: 2592, market_price: "80", min_buyout: "75", quantity: 9, total: "61", change: null }] });
+    const app = buildApp(db, { now: () => NOW });
+    const r = await app.inject({ url: "/v1/browse?region=eu&house=normal-horde&page=2&items=2589,2592" });
+    assert.equal(r.statusCode, 200);
+    assert.deepEqual(r.json(), { house: "normal-horde", updated_at: 1796847792, page: 2, per: 50, total: 61, items: [
+        { id: 2589, market: 120, min: 100, quantity: 40, change: 0.2 }, { id: 2592, market: 80, min: 75, quantity: 9, change: null }] });
+    const q = seen.find((s) => s.sql.includes("price_current"))!;
+    assert.deepEqual(q.params, [1114, new Date(NOW.getTime() - 86_400_000), 50, 50, [2589, 2592]]);
+    assert.match(q.sql, /ORDER BY c\.quantity DESC NULLS LAST, c\.item_id LIMIT \$3 OFFSET \$4\) c LEFT JOIN/); // the page first, then the look back
+    await app.inject({ url: "/v1/browse?house=normal-horde&sort=change&dir=asc" });
+    assert.match(seen.at(-1)!.sql + seen.at(-2)!.sql, /ORDER BY c\.change ASC NULLS LAST/);
+    for (const bad of ["", "?house=all", "?house=normal-horde&sort=item_id", "?house=normal-horde&sort=constructor", "?house=normal-horde&dir=up",
+        "?house=normal-horde&page=0", "?house=normal-horde&per=51", "?house=normal-horde&items=1,x", "?region=kr&house=rp-horde"]) {
+        assert.equal((await app.inject({ url: `/v1/browse${bad}` })).statusCode, 400, bad);
+    }
+    const ids = await app.inject({ url: "/v1/browse/items?house=normal-horde" });
+    assert.deepEqual(ids.json(), { house: "normal-horde", items: [2589, 2592] });
+});

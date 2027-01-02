@@ -15,6 +15,11 @@ export const SEEN_DAYS = 30;
 export const RANGES: Record<string, number | null> = { "24h": 1, "7d": 7, "30d": 30, "90d": null, all: null }; // null: daily values
 export const DAILY: Record<string, number> = { "90d": 90 };
 
+export const BROWSE_PER_PAGE = 50;
+export const BROWSE_MAX_ITEMS = 1000; // ids in ?items= (a name search or an item type on the site)
+// Sort columns of /v1/browse. change: the market price now against 24 hours ago.
+export const BROWSE_SORT: Record<string, string> = { market: "c.market_price", min: "c.min_buyout", quantity: "c.quantity", change: "change" };
+
 export class BadRequest extends Error {}
 
 // PURE. An item id from the URL: a positive integer.
@@ -49,11 +54,11 @@ export function oneHouse(v: unknown, region: Region = "us"): House {
     return housesParam(v, region)[0];
 }
 
-// PURE. "1,2,3" → [1, 2, 3] (unique, at most BULK_MAX).
-export function itemList(v: unknown): number[] {
+// PURE. "1,2,3" → [1, 2, 3] (unique, at most max).
+export function itemList(v: unknown, max = BULK_MAX): number[] {
     if (typeof v !== "string" || v === "") throw new BadRequest("items: a comma list of item ids");
     const ids = [...new Set(v.split(",").map(itemId))];
-    if (ids.length > BULK_MAX) throw new BadRequest(`items: at most ${BULK_MAX}`);
+    if (ids.length > max) throw new BadRequest(`items: at most ${max}`);
     return ids;
 }
 
@@ -81,6 +86,23 @@ interface CurrentRow {
     auctions: number;
     updated_at: Date;
     seen_at: Date;
+}
+
+// PURE. A whole number from the address within [lo, hi]; def when absent.
+export function intParam(v: unknown, name: string, lo: number, hi: number, def: number): number {
+    if (v === undefined || v === "") return def;
+    const n = typeof v === "string" && /^\d{1,6}$/.test(v) ? Number(v) : NaN;
+    if (!(n >= lo && n <= hi)) throw new BadRequest(`${name}: ${lo} to ${hi}`);
+    return n;
+}
+
+interface BrowseRow {
+    item_id: number;
+    market_price: string;
+    min_buyout: string;
+    quantity: number;
+    total: string;
+    change: number | null;
 }
 
 // PURE. One price row for the API, with what a seller gets after the house's cut.
@@ -237,6 +259,53 @@ export function buildApp(db: Db, opts: { now?: () => Date } = {}): FastifyInstan
         const prices: Record<string, ReturnType<typeof priceOut>> = {};
         for (const r of rows) prices[String(r.item_id)] = priceOut(r, h);
         return reply.header("Cache-Control", "public, max-age=300").send({ house: houseKey(h), prices });
+    });
+
+    // The items one house has listed now, a page at a time (the site's Auction House list). Sorted and
+    // paged here, so the site never needs a house's whole price list. items= narrows it to those ids
+    // (the server has no item names). change = market price now / 24 hours ago - 1, null when it
+    // wasn't listed then or there's no history that far back.
+    app.get<{ Querystring: Record<string, string | undefined> }>("/v1/browse", async (req, reply) => {
+        const q = req.query;
+        const h = oneHouse(q.house, regionParam(q.region));
+        const sort = q.sort || "quantity";
+        if (!Object.hasOwn(BROWSE_SORT, sort)) throw new BadRequest("sort: market, min, quantity or change");
+        const dir = q.dir || "desc";
+        if (dir !== "asc" && dir !== "desc") throw new BadRequest("dir: asc or desc");
+        const page = intParam(q.page, "page", 1, 1000, 1);
+        const per = intParam(q.per, "per", 1, BROWSE_PER_PAGE, BROWSE_PER_PAGE);
+        const ids = q.items ? itemList(q.items, BROWSE_MAX_ITEMS) : null;
+        const params: unknown[] = [h.id, new Date(now().getTime() - 86_400_000), per, (page - 1) * per];
+        if (ids) params.push(ids);
+        const listed = `SELECT c.house_id, c.item_id, c.market_price, c.min_buyout, c.quantity, count(*) OVER () AS total
+             FROM price_current c WHERE c.house_id = $1 AND c.quantity > 0${ids ? " AND c.item_id = ANY($5::int[])" : ""}`;
+        const before = `LEFT JOIN LATERAL (SELECT b.market_price FROM price_hourly b
+             WHERE b.house_id = c.house_id AND b.item_id = c.item_id AND b.ts <= $2 ORDER BY b.ts DESC LIMIT 1) b ON true`;
+        const change = "c.market_price::float8 / NULLIF(b.market_price, 0) - 1";
+        const order = `ORDER BY ${BROWSE_SORT[sort]} ${dir === "asc" ? "ASC" : "DESC"} NULLS LAST, c.item_id`;
+        const cut = "LIMIT $3 OFFSET $4";
+        // The 24-hour look back costs one index lookup per item: only the page's items need it, unless
+        // it's what the list is sorted by.
+        const sql = sort === "change"
+            ? `SELECT * FROM (SELECT c.*, ${change} AS change FROM (${listed}) c ${before}) c ${order.replace("ORDER BY change", "ORDER BY c.change")} ${cut}`
+            : `SELECT c.*, ${change} AS change FROM (${listed} ${order} ${cut}) c ${before} ${order}`;
+        const [house, rows] = await Promise.all([
+            db.query<{ updated_at: Date | null }>("SELECT updated_at FROM houses WHERE id = $1", [h.id]),
+            db.query<BrowseRow>(sql, params),
+        ]);
+        return reply.header("Cache-Control", "public, max-age=300").send({
+            house: houseKey(h), updated_at: secs(house.rows[0]?.updated_at ?? null), page, per, total: Number(rows.rows[0]?.total ?? 0),
+            items: rows.rows.map((r) => ({ id: r.item_id, market: Number(r.market_price), min: Number(r.min_buyout), quantity: r.quantity,
+                change: r.change === null ? null : Math.round(Number(r.change) * 1000) / 1000 })),
+        });
+    });
+
+    // Which items a house has listed now: ids only (the site sorts them by name).
+    app.get<{ Querystring: { house?: string; region?: string } }>("/v1/browse/items", async (req, reply) => {
+        const h = oneHouse(req.query.house, regionParam(req.query.region));
+        const rows = (await db.query<{ item_id: number }>(
+            "SELECT item_id FROM price_current WHERE house_id = $1 AND quantity > 0 ORDER BY item_id", [h.id])).rows;
+        return reply.header("Cache-Control", "public, max-age=300").send({ house: houseKey(h), items: rows.map((r) => r.item_id) });
     });
 
     return app;
