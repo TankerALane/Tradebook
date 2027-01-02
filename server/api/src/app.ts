@@ -3,7 +3,7 @@
 // and which items have been listed (ids only: the site builds a page for each). No write endpoints,
 // no admin routes, no bulk export of prices.
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from "fastify";
-import { HOUSES, CUT, houseKey, sellerNet, type House } from "@tradebook/shared";
+import { HOUSES, CUT, REGIONS, houseKey, isRegion, sellerNet, type House, type Region } from "@tradebook/shared";
 
 export interface Db {
     query<T = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{ rows: T[] }>;
@@ -12,7 +12,8 @@ export interface Db {
 export const STALE_AFTER_S = 2 * 3600;
 export const BULK_MAX = 100;
 export const SEEN_DAYS = 30;
-export const RANGES: Record<string, number | null> = { "24h": 1, "7d": 7, "30d": 30, "90d": 90, all: null };
+export const RANGES: Record<string, number | null> = { "24h": 1, "7d": 7, "30d": 30, "90d": null, all: null }; // null: daily values
+export const DAILY: Record<string, number> = { "90d": 90 };
 
 export class BadRequest extends Error {}
 
@@ -22,8 +23,15 @@ export function itemId(v: unknown): number {
     return Number(v);
 }
 
+// PURE. ?region=eu; US when absent (the addon's links and the site before regions).
+export function regionParam(v: unknown): Region {
+    if (v === undefined || v === "") return "us";
+    if (!isRegion(v)) throw new BadRequest("region: us, eu, kr or tw");
+    return v;
+}
+
 // PURE. Houses from "normal-horde,normal-blackwater" (or all, when absent or "all").
-export function housesParam(v: unknown, region = "us"): House[] {
+export function housesParam(v: unknown, region: Region = "us"): House[] {
     const all = HOUSES.filter((h) => h.region === region);
     if (v === undefined || v === "" || v === "all") return all;
     if (typeof v !== "string" || v.length > 400) throw new BadRequest("houses: a comma list of house keys");
@@ -36,7 +44,7 @@ export function housesParam(v: unknown, region = "us"): House[] {
     return out;
 }
 
-export function oneHouse(v: unknown, region = "us"): House {
+export function oneHouse(v: unknown, region: Region = "us"): House {
     if (typeof v !== "string" || v === "" || v === "all" || v.includes(",")) throw new BadRequest("house: one house key");
     return housesParam(v, region)[0];
 }
@@ -55,6 +63,13 @@ function secs(d: Date | string | null): number | null {
 
 function num(v: string | number | null): number | null {
     return v === null ? null : Number(v);
+}
+
+interface HouseRow {
+    id: number;
+    updated_at: Date | null;
+    checked_at: Date | null;
+    listed: boolean;
 }
 
 interface CurrentRow {
@@ -80,10 +95,9 @@ export function priceOut(r: CurrentRow, h: House) {
     };
 }
 
-export function buildApp(db: Db, opts: { region?: string; now?: () => Date } = {}): FastifyInstance {
-    const region = opts.region ?? "us";
+export function buildApp(db: Db, opts: { now?: () => Date } = {}): FastifyInstance {
     const now = opts.now ?? (() => new Date());
-    const byId = new Map(HOUSES.filter((h) => h.region === region).map((h) => [h.id, h]));
+    const byId = new Map(HOUSES.map((h) => [h.id, h]));
     const app = Fastify({ logger: false, ignoreTrailingSlash: true, maxParamLength: 20 });
 
     app.addHook("onRequest", async (req: FastifyRequest, reply: FastifyReply) => {
@@ -105,51 +119,66 @@ export function buildApp(db: Db, opts: { region?: string; now?: () => Date } = {
     app.setNotFoundHandler((_req, reply) => reply.code(404).header("Cache-Control", "no-store").send({ error: "not found" }));
 
     app.get("/v1/health", async (_req, reply) => {
-        let rows: { id: number; updated_at: Date | null; checked_at: Date | null; listed: boolean }[];
+        let rows: HouseRow[];
         try {
-            rows = (await db.query<{ id: number; updated_at: Date | null; checked_at: Date | null; listed: boolean }>(
+            rows = (await db.query<HouseRow>(
                 `SELECT h.id, h.updated_at, h.checked_at,
                         EXISTS (SELECT 1 FROM price_current c WHERE c.house_id = h.id AND c.quantity > 0) AS listed
-                 FROM houses h WHERE h.region = $1`, [region])).rows;
+                 FROM houses h WHERE h.enabled ORDER BY h.id`)).rows;
         } catch {
             return reply.code(503).header("Cache-Control", "no-store").send({ ok: false, db: false, stale: true });
         }
         const t = now().getTime() / 1000;
-        const listed = rows.filter((r) => r.listed);
-        const stale = listed.length === 0
-            || listed.some((r) => r.updated_at === null || t - (secs(r.updated_at) ?? 0) > STALE_AFTER_S);
+        const late = (list: HouseRow[]): boolean => {
+            const listed = list.filter((r) => r.listed);
+            return listed.length === 0 || listed.some((r) => r.updated_at === null || t - (secs(r.updated_at) ?? 0) > STALE_AFTER_S);
+        };
+        // One "stale" for everything (the uptime check looks for that word); "late" names the regions.
+        const on = REGIONS.filter((region) => rows.some((r) => byId.get(r.id)?.region === region));
+        const lateRegions = on.filter((region) => late(rows.filter((r) => byId.get(r.id)?.region === region)));
         const houses = rows.flatMap((r) => {
             const h = byId.get(r.id);
-            return h ? [{ house: houseKey(h), listed: r.listed, updated_at: secs(r.updated_at), checked_at: secs(r.checked_at) }] : [];
+            return h ? [{ region: h.region, house: houseKey(h), listed: r.listed, updated_at: secs(r.updated_at), checked_at: secs(r.checked_at) }] : [];
         });
-        return reply.header("Cache-Control", "no-store").send({ ok: true, db: true, stale, houses });
+        return reply.header("Cache-Control", "no-store").send({ ok: true, db: true, stale: on.length === 0 || lateRegions.length > 0,
+            late: lateRegions, houses });
     });
 
-    app.get("/v1/houses", async (_req, reply) => {
-        const rows = (await db.query<{ id: number; updated_at: Date | null }>(
-            "SELECT id, updated_at FROM houses WHERE region = $1", [region])).rows;
-        const updated = new Map(rows.map((r) => [r.id, secs(r.updated_at)]));
-        const houses = [...byId.values()].map((h) => ({
+    // A region's houses, and which regions are collected. since: its first prices (the site says when
+    // there's under a week of history).
+    app.get<{ Querystring: { region?: string } }>("/v1/houses", async (req, reply) => {
+        const region = regionParam(req.query.region);
+        const rows = (await db.query<{ id: number; updated_at: Date | null; first_at: Date | null; enabled: boolean }>(
+            "SELECT id, updated_at, first_at, enabled FROM houses")).rows;
+        const byHouse = new Map(rows.map((r) => [r.id, r]));
+        const mine = HOUSES.filter((h) => h.region === region);
+        const houses = mine.map((h) => ({
             house: houseKey(h), region: h.region, ruleset: h.ruleset, faction: h.faction, confirmed: h.confirmed,
-            house_id: h.id, cut: CUT[h.faction], updated_at: updated.get(h.id) ?? null,
+            house_id: h.blizzardId, cut: CUT[h.faction], updated_at: secs(byHouse.get(h.id)?.updated_at ?? null),
         }));
-        return reply.header("Cache-Control", "public, max-age=300").send({ houses });
+        const regions = REGIONS.map((r) => {
+            const own = HOUSES.filter((h) => h.region === r).flatMap((h) => byHouse.get(h.id) ?? []);
+            const since = own.flatMap((x) => secs(x.first_at) ?? []);
+            return { region: r, enabled: own.some((x) => x.enabled), since: since.length ? Math.min(...since) : null };
+        });
+        return reply.header("Cache-Control", "public, max-age=300").send({ region, regions, houses });
     });
 
-    // Items listed at any house of the region in the last SEEN_DAYS days: ids only, no prices. The
+    // Items listed at any house of the region (region=all: of any region) in the last SEEN_DAYS days: ids only, no prices. The
     // website's build makes a page for each (scripts/build_site.py).
-    app.get("/v1/items", async (_req, reply) => {
+    app.get<{ Querystring: { region?: string } }>("/v1/items", async (req, reply) => {
+        const region = req.query.region === "all" ? "all" : regionParam(req.query.region);
         const since = new Date(now().getTime() - SEEN_DAYS * 86_400_000);
         const rows = (await db.query<{ item_id: number }>(
             `SELECT DISTINCT item_id FROM price_current WHERE house_id = ANY($1::int[]) AND seen_at >= $2 ORDER BY item_id`,
-            [[...byId.keys()], since])).rows;
+            [HOUSES.filter((h) => region === "all" || h.region === region).map((h) => h.id), since])).rows;
         return reply.header("Cache-Control", "public, max-age=3600")
             .send({ region, days: SEEN_DAYS, items: rows.map((r) => Number(r.item_id)) });
     });
 
-    app.get<{ Params: { id: string }; Querystring: { houses?: string } }>("/v1/items/:id/prices", async (req, reply) => {
+    app.get<{ Params: { id: string }; Querystring: { houses?: string; region?: string } }>("/v1/items/:id/prices", async (req, reply) => {
         const id = itemId(req.params.id);
-        const houses = housesParam(req.query.houses, region);
+        const houses = housesParam(req.query.houses, regionParam(req.query.region));
         const rows = (await db.query<CurrentRow>(
             `SELECT house_id, item_id, min_buyout, market_price, quantity, auctions, updated_at, seen_at
              FROM price_current WHERE item_id = $1 AND house_id = ANY($2::int[]) ORDER BY house_id`,
@@ -161,12 +190,12 @@ export function buildApp(db: Db, opts: { region?: string; now?: () => Date } = {
         return reply.header("Cache-Control", "public, max-age=300").send({ item: id, prices });
     });
 
-    app.get<{ Params: { id: string }; Querystring: { house?: string; range?: string } }>("/v1/items/:id/history",
+    app.get<{ Params: { id: string }; Querystring: { house?: string; range?: string; region?: string } }>("/v1/items/:id/history",
         async (req, reply) => {
             const id = itemId(req.params.id);
-            const h = oneHouse(req.query.house, region);
+            const h = oneHouse(req.query.house, regionParam(req.query.region));
             const range = req.query.range ?? "7d";
-            if (!(range in RANGES)) throw new BadRequest("range: 24h, 7d, 30d, 90d or all");
+            if (!(range in RANGES)) throw new BadRequest("range: 24h, 7d, 30d, 90d or all"); // 90d and all: daily values
             const days = RANGES[range];
             reply.header("Cache-Control", "public, max-age=900");
             if (days !== null) {
@@ -190,7 +219,8 @@ export function buildApp(db: Db, opts: { region?: string; now?: () => Date } = {
             }
             const rows = (await db.query<{ day: string; low: string | null; high: string | null; avg_market: string | null; avg_qty: number }>(
                 `SELECT to_char(day, 'YYYY-MM-DD') AS day, low, high, avg_market, avg_qty FROM price_daily
-                 WHERE house_id = $1 AND item_id = $2 ORDER BY day`, [h.id, id])).rows;
+                 WHERE house_id = $1 AND item_id = $2 AND day >= $3::date ORDER BY day`,
+                [h.id, id, range in DAILY ? new Date(now().getTime() - DAILY[range] * 86_400_000).toISOString().slice(0, 10) : "2000-01-01"])).rows;
             return reply.send({
                 item: id, house: houseKey(h), range, resolution: "daily",
                 t: rows.map((r) => secs(`${r.day}T00:00:00Z`)), min: rows.map((r) => num(r.low)),
@@ -198,8 +228,8 @@ export function buildApp(db: Db, opts: { region?: string; now?: () => Date } = {
             });
         });
 
-    app.get<{ Querystring: { house?: string; items?: string } }>("/v1/prices/bulk", async (req, reply) => {
-        const h = oneHouse(req.query.house, region);
+    app.get<{ Querystring: { house?: string; items?: string; region?: string } }>("/v1/prices/bulk", async (req, reply) => {
+        const h = oneHouse(req.query.house, regionParam(req.query.region));
         const ids = itemList(req.query.items);
         const rows = (await db.query<CurrentRow>(
             `SELECT house_id, item_id, min_buyout, market_price, quantity, auctions, updated_at, seen_at

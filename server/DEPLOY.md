@@ -167,7 +167,33 @@ Pushing changes in `server/` to main builds new `latest` images (GitHub Actions,
 them: Apps → Installed → tradebook → **Restart** (`pull_policy: always` pulls the new images on start). The
 database and folders stay. Check `/v1/health` afterwards.
 
-## 11. Troubleshooting
+### Switching on more regions (2027-01, one step at a time)
+
+The new images start with whatever regions the YAML names. The old YAML says `BLIZZARD_REGION: us`, which still
+works, so the update and the new regions are two separate steps.
+
+1. Apps → Installed → tradebook → **Restart** (new images). On its first start the fetcher writes
+   `backups/tradebook-<date>-before-regions.dump` and only then changes the database; that file is never pruned (delete it
+   by hand within 30 days, see section 12). US prices go on as before, and the sales estimates start.
+   Check: `/v1/health` says `"stale":false`; `/v1/houses` lists four regions, only `us` enabled.
+2. Apps → Installed → tradebook → **Edit**: in the fetcher's `environment`, replace the line `BLIZZARD_REGION: us` with
+   `REGIONS: us,eu,kr,tw`. Change nothing else (the secrets are in the same YAML). Save.
+   Check after 5 minutes: `/v1/houses` shows all four enabled; `/v1/items/2589/prices?region=eu` has prices.
+3. To switch a region off: take it out of `REGIONS`, Save. Its stored history stays until it ages out.
+
+Going back: put the old images' commit tag in the YAML instead of `latest`. The old code runs on the changed database (new
+columns and tables are simply not used), so nothing needs restoring.
+
+Cloudflare needs no change: the region is part of the address, so its cache keeps regions apart.
+
+## 12. How long data is kept
+
+Blizzard's API terms (read 2027-01-02, "last updated October 1, 2019") say data from the API is kept "no longer than 30 days".
+Decided 2027-01-02: hourly prices 30 days (`HOURLY_DAYS`), hourly sales estimates 14 (`SALES_HOURLY_DAYS`), our own daily
+summaries 90 (`DAILY_DAYS`), raw dumps 7 (`RAW_DAYS`), backups 7 copies. Single listings are only in each house's
+`state.bin.gz`, replaced every hour.
+
+## 13. Troubleshooting
 
 - `"stale":true` / Uptime Kuma "prices fresh" red: fetcher logs. `fetch_error` with HTTP 401/403 = Blizzard
   credentials (rotate: section 1) or the namespace; 429 = Blizzard throttling (backs off by itself); no lines at all =

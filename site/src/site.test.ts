@@ -73,7 +73,7 @@ test("play types: saved in the header, factions carry across, an addon link wins
     const pvp = readChoice("", "normal-alliance,normal-blackwater", "pvp");
     assert.deepEqual(keys(pvp), ["pvp-alliance", "pvp-blackwater"]);
     assert.deepEqual(keys(readChoice("?h=pvp-horde", null, "normal")), ["pvp-horde", "pvp-alliance"]);
-    assert.equal(siteHouse("pvp-horde")?.confirmed, false); // shown, tagged "Not confirmed"
+    assert.equal(siteHouse("pvp-horde")?.confirmed, true); // named by the API (2027-01-02)
     assert.equal(siteHouse("pvp-alliance")?.confirmed, true);
 });
 

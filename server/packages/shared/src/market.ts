@@ -16,6 +16,9 @@ export interface Listing {
     qty: number;
 }
 
+// All units listed at one price.
+export type Step = Listing;
+
 export interface Summary {
     min: number;
     market: number;
@@ -70,6 +73,17 @@ export class ItemListings {
 
     get size(): number {
         return this.items.size;
+    }
+
+    // Units listed at each price, cheapest first.
+    steps(): Map<number, Step[]> {
+        const out = new Map<number, Step[]>();
+        for (const [id, list] of this.items) {
+            const at = new Map<number, number>();
+            for (const l of list) if (l.qty > 0 && l.unit > 0) at.set(l.unit, (at.get(l.unit) ?? 0) + l.qty);
+            if (at.size) out.set(id, [...at].map(([unit, qty]) => ({ unit, qty })).sort((a, b) => a.unit - b.unit));
+        }
+        return out;
     }
 
     summaries(): Map<number, Summary> {

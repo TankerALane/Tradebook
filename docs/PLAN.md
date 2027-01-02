@@ -140,7 +140,7 @@ Each item is confirmed with the maintainer before it starts. No beta tags: the w
 
 As the brief describes, with these refinements:
 - `server/` npm workspaces; `stream-json` parsing; Fastify API; `pg` with the two roles (`tb_writer`, `tb_reader` SELECT only); no host ports for the database.
-- `price_hourly` is partitioned by day (`pg_partman` isn't in `postgres:17`, so the fetcher creates tomorrow's partition and drops ones older than 90 days itself). One index: `(house_id, item_id, ts)`.
+- `price_hourly` is partitioned by day (`pg_partman` isn't in `postgres:17`, so the fetcher creates tomorrow's partition and drops old ones itself: 30 days since 2027-01-02, server/DEPLOY.md section 12). One index: `(house_id, item_id, ts)`.
 - The market-price math lives in `packages/shared` with test vectors that the addon's Lua tests also use, so both compute the same number.
 - Images go to GHCR via `images.yml` (amd64; `latest` + SHA).
 - Checkpoints B–H, guided, recorded in `server/DEPLOY.md`.
@@ -182,4 +182,4 @@ Check first: wowfah, Umbral Market, Forever AH, ForeverDB and CurseForge addons,
 | Opt-in crafter directory per ruleset | 2 weekends + privacy design |
 | Guild pages | 2 weekends (needs the profile API) |
 | Hardcore ruleset | small, if houses come from config |
-| EU region | small server config + a second fetcher instance |
+| EU region | done 2027-01 with KR and TW (docs/REDESIGN_PROGRESS.md) |

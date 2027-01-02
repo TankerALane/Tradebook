@@ -14,12 +14,12 @@ async function seed(): Promise<void> {
     if (!url) throw new Error("DATABASE_URL is not set");
     const pool = new pg.Pool({ connectionString: url });
     try {
-        await migrate(pool);
+        await migrate(pool, ["us"]);
         const real = await pool.query("SELECT 1 FROM fetch_log WHERE kind = 'update' LIMIT 1");
         if (real.rowCount && !process.argv.includes("--force")) {
             throw new Error("real updates are already in this database; not adding made-up prices (--force to add anyway)");
         }
-        const houses = HOUSES.filter((h) => h.ruleset === "normal");
+        const houses = HOUSES.filter((h) => h.region === "us" && h.ruleset === "normal");
         const hours = 14 * 24;
         const start = Date.now() - hours * 3600_000;
         let rows = 0;

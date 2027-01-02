@@ -44,7 +44,7 @@ services:
       DATABASE_URL: postgres://tb_writer:CHANGE_ME_WRITER_PASSWORD@db:5432/tradebook
       BLIZZARD_CLIENT_ID: CHANGE_ME_CLIENT_ID
       BLIZZARD_CLIENT_SECRET: CHANGE_ME_CLIENT_SECRET
-      BLIZZARD_REGION: us
+      REGIONS: us,eu,kr,tw # leave one out to stop collecting it (its history stays; the site says it's off)
       BACKUP_KEEP: "7"
     volumes:
       - /mnt/smbshare/tradebook/raw:/data/raw
@@ -62,7 +62,6 @@ services:
     pull_policy: always
     environment:
       DATABASE_URL: postgres://tb_reader:CHANGE_ME_READER_PASSWORD@db:5432/tradebook
-      BLIZZARD_REGION: us
     ports:
       - "8780:8080"
     depends_on:

@@ -10,6 +10,7 @@ import StreamJson from "stream-json";
 import Pick from "stream-json/filters/Pick.js";
 import StreamArray from "stream-json/streamers/StreamArray.js";
 import { ItemListings } from "@tradebook/shared";
+import { LEFT, variantOf, type Listing } from "./listings.js";
 
 export type Kind = "items" | "commodities";
 
@@ -75,8 +76,10 @@ export async function pruneRaw(dir: string, now: Date, days: number): Promise<nu
     return old.length;
 }
 
-interface Auction {
-    item?: { id?: number };
+export interface Auction {
+    id?: number;
+    time_left?: string;
+    item?: { id?: number; bonus_lists?: number[]; modifiers?: { type: number; value: number }[] };
     buyout?: number;
     unit_price?: number;
     quantity?: number;
@@ -92,8 +95,19 @@ export function addAuction(into: ItemListings, a: Auction): void {
     if (unit > 0) into.add(id as number, unit, qty);
 }
 
-// Read a gzipped dump's "auctions" array into `into`. Returns how many auctions were read.
-export async function readDump(file: string, into: ItemListings): Promise<number> {
+// PURE. One auction as a listing to follow (sales.ts); null for bid-only and odd ones.
+export function toListing(a: Auction, tradeGood: boolean): Listing | null {
+    const item = a.item?.id, qty = a.quantity ?? 0, left = LEFT[a.time_left ?? ""];
+    if (!Number.isInteger(a.id) || !Number.isInteger(item) || !(qty > 0) || left === undefined) return null;
+    const unit = a.unit_price ?? (a.buyout ? Math.floor(a.buyout / qty) : 0);
+    if (!(unit > 0)) return null;
+    return { id: a.id as number, item: item as number, variant: tradeGood ? 0 : variantOf(a.item?.bonus_lists, a.item?.modifiers),
+        unit, qty, left, tradeGood, after: 0, start: -1, fair: -1 };
+}
+
+// Read a gzipped dump's "auctions" array into `into`, and every listing into `rows` when given.
+// Returns how many auctions were read.
+export async function readDump(file: string, into: ItemListings, rows?: Listing[], tradeGoods = false): Promise<number> {
     let n = 0;
     await pipeline(
         createReadStream(file),
@@ -105,6 +119,8 @@ export async function readDump(file: string, into: ItemListings): Promise<number
             objectMode: true,
             write(chunk: { value: Auction }, _enc, done) {
                 addAuction(into, chunk.value);
+                const l = rows && toListing(chunk.value, tradeGoods);
+                if (l) rows.push(l);
                 n++;
                 done();
             },

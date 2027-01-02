@@ -3,6 +3,7 @@
 #   docker compose -f docker-compose.dev.yml up --build -d
 #   docker compose -f docker-compose.dev.yml logs -f fetcher
 #   curl http://localhost:8080/v1/health
+# A second copy beside it (its own data): TB_TAG=test TB_PORT=8081 REGIONS=us,eu docker compose -p tradebook-test -f ...
 # Settings and secrets come from server/.env (git-ignored; template: .env.example). The database has
 # no port on your PC; only the API does (localhost only).
 name: tradebook-dev
@@ -29,12 +30,12 @@ services:
 
   fetcher:
     build: { context: ., dockerfile: fetcher/Dockerfile }
-    image: tradebook-fetcher:dev
+    image: tradebook-fetcher:${TB_TAG:-dev}
     environment:
       DATABASE_URL: postgres://tb_writer:${TB_WRITER_PASSWORD}@db:5432/tradebook
       BLIZZARD_CLIENT_ID: ${BLIZZARD_CLIENT_ID:?set in server/.env}
       BLIZZARD_CLIENT_SECRET: ${BLIZZARD_CLIENT_SECRET:?set in server/.env}
-      BLIZZARD_REGION: ${BLIZZARD_REGION:-us}
+      REGIONS: ${REGIONS:-us}
     volumes:
       - raw:/data/raw
       - backups:/backups
@@ -45,12 +46,11 @@ services:
 
   api:
     build: { context: ., dockerfile: api/Dockerfile }
-    image: tradebook-api:dev
+    image: tradebook-api:${TB_TAG:-dev}
     environment:
       DATABASE_URL: postgres://tb_reader:${TB_READER_PASSWORD}@db:5432/tradebook
-      BLIZZARD_REGION: ${BLIZZARD_REGION:-us}
     ports:
-      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:${TB_PORT:-8080}:8080"
     depends_on:
       db: { condition: service_healthy }
     restart: unless-stopped

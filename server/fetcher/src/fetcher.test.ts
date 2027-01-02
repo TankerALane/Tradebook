@@ -6,10 +6,11 @@ import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { ItemListings } from "@tradebook/shared";
 import { readDump, addAuction, stamp, stampTime, oldRaw, rawName, newestRaw } from "./dump.js";
-import { diff, partitionFor, partitionDay, oldPartitions, daysToRoll, type Current } from "./store.js";
+import { diff, pgArray, partitionFor, partitionDay, oldPartitions, daysToRoll, type Current } from "./store.js";
 import { backupName, oldBackups } from "./backup.js";
 import { Blizzard, backoffMs, retryable } from "./blizzard.js";
-import { loadConfig } from "./config.js";
+import { loadConfig, regionList } from "./config.js";
+import { Lock } from "./index.js";
 
 test("dump: streamed from a gzipped file into listings", async () => {
     const dir = await mkdtemp(join(tmpdir(), "tb-"));
@@ -94,8 +95,11 @@ test("store: day partitions, retention and rollup days", () => {
     const now = new Date(Date.UTC(2026, 11, 10, 9));
     const names = ["price_hourly_20260910", "price_hourly_20260911", "price_hourly_20260912", "price_hourly_20261209",
         "price_hourly_20261210", "price_hourly_20261211"];
-    // 90 days before 2026-12-10 09:00 is 2026-09-11 09:00: only days that ended before it go.
-    assert.deepEqual(oldPartitions(names, now, 90), ["price_hourly_20260910"]);
+    // Nothing may pass 90 days before the next night: days that began more than 89 days ago go.
+    assert.deepEqual(oldPartitions(names, now, 90), ["price_hourly_20260910", "price_hourly_20260911", "price_hourly_20260912"]);
+    assert.deepEqual(oldPartitions(names, new Date(Date.UTC(2026, 11, 9, 23)), 90), ["price_hourly_20260910", "price_hourly_20260911"]);
+    assert.equal(partitionFor(now, "sales_hourly").name, "sales_hourly_20261210");
+    assert.equal(partitionDay("sales_hourly_20261210")?.toISOString(), "2026-12-10T00:00:00.000Z");
     assert.deepEqual(daysToRoll(names, new Set(["2026-09-10", "2026-09-11"]), now), ["2026-09-12", "2026-12-09"]);
 });
 
@@ -153,8 +157,34 @@ test("config: required settings and defaults", () => {
     assert.throws(() => loadConfig({}), /DATABASE_URL/);
     const c = loadConfig({ DATABASE_URL: "postgres://x", BLIZZARD_CLIENT_ID: "a", BLIZZARD_CLIENT_SECRET: "b" });
     assert.equal(c.pollMinutes, 10);
-    assert.equal(c.hourlyDays, 90);
+    assert.equal(c.hourlyDays, 30); // Blizzard's terms
+    assert.equal(c.dailyDays, 90);
+    assert.equal(c.salesHourlyDays, 14);
+    assert.equal(c.fairPercent, 10);
     assert.equal(c.backupKeep, 7);
-    assert.equal(c.region, "us");
+    assert.deepEqual(c.regions, ["us"]); // no REGIONS: as before
+    assert.deepEqual(regionList("us, EU,kr,tw,eu"), ["us", "eu", "kr", "tw"]);
+    assert.throws(() => regionList("us,xx"), /unknown region/);
+    assert.throws(() => regionList(","), /at least one/);
     assert.throws(() => loadConfig({ DATABASE_URL: "x", BLIZZARD_CLIENT_ID: "a", BLIZZARD_CLIENT_SECRET: "b", POLL_MINUTES: "x" }));
+});
+
+test("store: arrays as text", () => {
+    assert.equal(pgArray([1, 250000000000]), "{1,250000000000}");
+    assert.equal(pgArray([]), "{}");
+});
+
+test("lock: one at a time, and a failure doesn't stop the next", async () => {
+    const lock = new Lock();
+    const seen: string[] = [];
+    const work = (name: string, fail = false) => lock.run(async () => {
+        seen.push(`${name}+`);
+        await new Promise((r) => setTimeout(r, 5));
+        seen.push(`${name}-`);
+        if (fail) throw new Error(name);
+    });
+    const a = work("a", true), b = work("b");
+    await assert.rejects(a, /a/);
+    await b;
+    assert.deepEqual(seen, ["a+", "a-", "b+", "b-"]);
 });

@@ -12,6 +12,8 @@ export type Sleep = (ms: number) => Promise<void>;
 
 export const sleep: Sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+export const TIMEOUT_MS = 180_000; // one request, download included: a hung one is dropped and retried
+
 // PURE. Wait before retry `attempt` (1, 2, ...): 2^attempt seconds up to a minute, plus up to 50% jitter.
 // retryAfter (seconds, from the response) wins when it's longer.
 export function backoffMs(attempt: number, random: number, retryAfter?: number): number {
@@ -51,6 +53,7 @@ export class Blizzard {
                 method: "POST",
                 headers: { Authorization: `Basic ${basic}`, "Content-Type": "application/x-www-form-urlencoded" },
                 body: "grant_type=client_credentials",
+                signal: AbortSignal.timeout(TIMEOUT_MS),
             }),
         );
         if (!res.ok) throw new Error(`token: HTTP ${res.status}`);
@@ -91,7 +94,7 @@ export class Blizzard {
         const token = await this.getToken();
         const headers: Record<string, string> = { Authorization: `Bearer ${token}` };
         if (since) headers["If-Modified-Since"] = since.toUTCString();
-        const res = await this.withRetry(() => this.doFetch(url, { headers }));
+        const res = await this.withRetry(() => this.doFetch(url, { headers, signal: AbortSignal.timeout(TIMEOUT_MS) }));
         if (res.status === 401) this.token = undefined; // fetched again next time
         const lm = res.headers.get("last-modified");
         const lastModified = lm ? new Date(lm) : undefined;

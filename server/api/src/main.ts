@@ -9,7 +9,7 @@ if (!url) {
 }
 const pool = new pg.Pool({ connectionString: url, max: 10, statement_timeout: 5000, connectionTimeoutMillis: 3000 });
 pool.on("error", (e) => process.stdout.write(JSON.stringify({ event: "db_pool_error", error: e.message }) + "\n"));
-const app = buildApp(pool, { region: process.env.BLIZZARD_REGION || "us" });
+const app = buildApp(pool);
 const port = Number(process.env.PORT || 8080);
 app.listen({ host: "0.0.0.0", port }).then(() => {
     process.stdout.write(JSON.stringify({ t: new Date().toISOString(), event: "listening", port }) + "\n");

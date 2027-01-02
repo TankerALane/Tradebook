@@ -15,9 +15,9 @@ export function oldBackups(names: string[], keep: number): string[] {
 }
 
 // The password goes in the environment (PGPASSWORD), not on the command line.
-export async function runBackup(databaseUrl: string, dir: string, now: Date, keep: number): Promise<string> {
+export async function runBackup(databaseUrl: string, dir: string, now: Date, keep: number, label = ""): Promise<string> {
     const u = new URL(databaseUrl);
-    const file = join(dir, backupName(now));
+    const file = join(dir, label ? backupName(now).replace(".dump", `-${label}.dump`) : backupName(now)); // labelled ones are never pruned
     const tmp = `${file}.part`;
     await new Promise<void>((resolve, reject) => {
         const p = spawn("pg_dump", ["--format=custom", "--file", tmp, "--host", u.hostname, "--port", u.port || "5432",

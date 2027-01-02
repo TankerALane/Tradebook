@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildApp, itemId, housesParam, itemList, BadRequest, type Db } from "./app.js";
+import { buildApp, regionParam, itemId, housesParam, itemList, BadRequest, type Db } from "./app.js";
 
 const NOW = new Date("2026-12-09T21:00:00Z");
 
@@ -29,7 +29,12 @@ const current = (house: number, item: number, min: number, market: number) => ({
 test("input checks", () => {
     assert.equal(itemId("2589"), 2589);
     for (const bad of ["0", "-1", "1.5", "abc", "1234567890", "", undefined]) assert.throws(() => itemId(bad), BadRequest);
-    assert.equal(housesParam(undefined).length, 15);
+    assert.equal(housesParam(undefined).length, 12);
+    assert.deepEqual(housesParam("normal-horde", "eu").map((h) => h.id), [1114]);
+    assert.throws(() => housesParam("rp-horde", "tw"), BadRequest);
+    assert.equal(regionParam(undefined), "us");
+    assert.equal(regionParam("kr"), "kr");
+    assert.throws(() => regionParam("cn"), BadRequest);
     assert.deepEqual(housesParam("normal-horde,normal-horde").map((h) => h.id), [114]);
     assert.throws(() => housesParam("normal-goblins"), BadRequest);
     assert.deepEqual(itemList("1,2,2,3"), [1, 2, 3]);
@@ -72,7 +77,7 @@ test("bad input: 400, not cached; unknown routes 404; writes refused", async () 
     assert.equal((await app.inject({ method: "DELETE", url: "/v1/houses" })).statusCode, 405);
 });
 
-test("history: columnar arrays, hourly up to 90 days, daily for all", async () => {
+test("history: columnar arrays, hourly up to 30 days, daily for 90 and all", async () => {
     const { db, seen } = fakeDb({
         hourly: [{ ts: new Date("2026-12-01T05:00:00Z"), min_buyout: "95", market_price: "99", quantity: 9 }, // before the range
             { ts: new Date("2026-12-09T19:00:00Z"), min_buyout: "100", market_price: "110", quantity: 5 },
@@ -91,6 +96,9 @@ test("history: columnar arrays, hourly up to 90 days, daily for all", async () =
     const all = await app.inject({ url: "/v1/items/2589/history?house=normal-horde&range=all" });
     assert.deepEqual(all.json(), { item: 2589, house: "normal-horde", range: "all", resolution: "daily",
         t: [1796688000], min: [90], high: [130], market: [105], qty: [7] });
+    const q = await app.inject({ url: "/v1/items/2589/history?house=normal-horde&range=90d&region=eu" });
+    assert.equal(q.json().resolution, "daily");
+    assert.deepEqual(seen.at(-1)?.params, [1114, 2589, "2026-09-10"]);
 });
 
 test("bulk: one house, keyed by item", async () => {
@@ -116,6 +124,11 @@ test("health: stale when a listed house hasn't updated in 2 hours; 503 when the 
     assert.equal(r.json().houses[0].house, "normal-horde");
     const stale = buildApp(fakeDb({ houses: [{ id: 114, updated_at: old, checked_at: NOW, listed: true }] }).db, { now: () => NOW });
     assert.match((await stale.inject({ url: "/v1/health" })).body, /"stale":true/);
+    // Another region's trouble: stale overall (the uptime check), and named. "stale" appears once only.
+    const eu = await buildApp(fakeDb({ houses: [{ id: 114, updated_at: fresh, checked_at: NOW, listed: true },
+        { id: 1114, updated_at: old, checked_at: NOW, listed: true }] }).db, { now: () => NOW }).inject({ url: "/v1/health" });
+    assert.deepEqual([eu.json().stale, eu.json().late], [true, ["eu"]]);
+    assert.equal(eu.body.split('"stale"').length, 2);
     const down = buildApp(fakeDb({ fail: true }).db, { now: () => NOW });
     const d = await down.inject({ url: "/v1/health" });
     assert.equal(d.statusCode, 503);
@@ -125,14 +138,29 @@ test("health: stale when a listed house hasn't updated in 2 hours; 503 when the 
     assert.doesNotMatch(p.body, /connection refused/); // no internals in answers
 });
 
-test("houses: all 15 with keys and cuts", async () => {
-    const r = await buildApp(fakeDb({ houses: [{ id: 117, updated_at: new Date("2026-12-09T20:23:12Z") }] }).db, { now: () => NOW })
-        .inject({ url: "/v1/houses" });
-    const houses = r.json().houses;
-    assert.equal(houses.length, 15);
-    const bw = houses.find((h: { house: string }) => h.house === "normal-blackwater");
+test("houses: one region's, with the regions collected and since when", async () => {
+    const first_at = new Date("2026-12-09T00:00:00Z");
+    const app = buildApp(fakeDb({ houses: [{ id: 117, updated_at: new Date("2026-12-09T20:23:12Z"), first_at, enabled: true },
+        { id: 1117, updated_at: null, first_at: null, enabled: true }] }).db, { now: () => NOW });
+    const us = (await app.inject({ url: "/v1/houses" })).json();
+    assert.equal(us.houses.length, 12);
+    const bw = us.houses.find((h: { house: string }) => h.house === "normal-blackwater");
     assert.deepEqual(bw, { house: "normal-blackwater", region: "us", ruleset: "normal", faction: "Blackwater", confirmed: true,
         house_id: 117, cut: 0.15, updated_at: 1796847792 });
+    assert.deepEqual(us.regions, [{ region: "us", enabled: true, since: 1796774400 }, { region: "eu", enabled: true, since: null },
+        { region: "kr", enabled: false, since: null }, { region: "tw", enabled: false, since: null }]);
+    const tw = (await app.inject({ url: "/v1/houses?region=tw" })).json();
+    assert.deepEqual([tw.houses.length, tw.houses[0].house_id, tw.houses[0].updated_at], [6, 110, null]);
+    assert.equal((await app.inject({ url: "/v1/houses?region=cn" })).statusCode, 400);
+});
+
+test("prices in another region never come from US houses", async () => {
+    const { db, seen } = fakeDb({ current: [current(1114, 2589, 100, 120)] });
+    const r = await buildApp(db, { now: () => NOW }).inject({ url: "/v1/items/2589/prices?region=eu" });
+    const ids = seen[0].params![1] as number[];
+    assert.equal(ids.length, 12);
+    assert.ok(ids.every((id) => id >= 1000 && id < 2000));
+    assert.equal(r.json().prices[0].house, "normal-horde");
 });
 
 test("items seen: ids only, last 30 days, every house of the region, cached an hour", async () => {
@@ -142,7 +170,9 @@ test("items seen: ids only, last 30 days, every house of the region, cached an h
     assert.equal(r.statusCode, 200);
     assert.equal(r.headers["cache-control"], "public, max-age=3600");
     assert.deepEqual(r.json(), { region: "us", days: 30, items: [2589, 2592] });
-    assert.equal((seen[0].params![0] as number[]).length, 15);
+    assert.equal((seen[0].params![0] as number[]).length, 12);
+    await app.inject({ url: "/v1/items?region=all" });
+    assert.equal((seen[1].params![0] as number[]).length, 36);
     assert.deepEqual(seen[0].params![1], new Date("2026-11-09T21:00:00Z"));
     assert.match(seen[0].sql, /DISTINCT item_id/);
     assert.doesNotMatch(seen[0].sql, /min_buyout|market_price/);

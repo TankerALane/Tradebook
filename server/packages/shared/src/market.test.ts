@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { summarize, sellerNet, ItemListings } from "./market.js";
-import { HOUSES, houseKey, houseByKey, CUT } from "./houses.js";
+import { HOUSES, REGIONS, houseKey, houseByKey, isRegion, CUT } from "./houses.js";
 
 const testDir = fileURLToPath(new URL("../test/", import.meta.url));
 
@@ -45,18 +45,30 @@ test("listings collected per item", () => {
     assert.equal(s.has(4306), false);
 });
 
-test("houses: 15, keys unique, Normal confirmed", () => {
-    assert.equal(HOUSES.length, 15);
-    assert.equal(new Set(HOUSES.map(houseKey)).size, 15);
-    assert.equal(new Set(HOUSES.map((h) => h.id)).size, 15);
-    assert.deepEqual(houseByKey("normal-horde"), { id: 114, region: "us", ruleset: "normal", faction: "Horde", confirmed: true });
-    assert.equal(houseByKey("normal-blackwater")?.id, 117);
+test("houses: 36 in four regions; ids unique, US ids unchanged", () => {
+    const count = (r: string) => HOUSES.filter((h) => h.region === r).length;
+    assert.deepEqual(REGIONS.map(count), [12, 12, 6, 6]);
+    assert.equal(new Set(HOUSES.map((h) => h.id)).size, 36);
+    assert.equal(new Set(HOUSES.map((h) => `${h.region} ${houseKey(h)}`)).size, 36);
+    assert.ok(HOUSES.filter((h) => h.region === "us").every((h) => h.id === h.blizzardId));
+    assert.deepEqual(houseByKey("normal-horde"), { id: 114, blizzardId: 114, region: "us", ruleset: "normal", faction: "Horde", confirmed: true });
+    assert.deepEqual([houseByKey("normal-horde", "eu")?.id, houseByKey("normal-horde", "eu")?.blizzardId], [1114, 114]);
+    assert.equal(houseByKey("pvp-blackwater", "tw")?.id, 3116);
+    assert.equal(houseByKey("rp-horde", "kr"), undefined); // KR and TW have no roleplaying rulesets
     assert.equal(houseByKey("nope"), undefined);
-    assert.deepEqual(HOUSES.filter((h) => h.ruleset === "pvp").map((h) => [h.id, h.confirmed]),
-        [[110, true], [113, false], [116, true]]);
-    assert.deepEqual(HOUSES.filter((h) => h.ruleset === "rp").map((h) => [h.id, h.confirmed]),
-        [[119, true], [120, true], [121, true]]);
-    assert.deepEqual(HOUSES.filter((h) => h.ruleset === "rppvp").map((h) => [h.id, h.confirmed]),
-        [[123, true], [124, false], [125, true]]);
+    assert.ok(!HOUSES.some((h) => [112, 115, 118].includes(h.blizzardId)));
+    const ids = (ruleset: string) => HOUSES.filter((h) => h.region === "eu" && h.ruleset === ruleset).map((h) => h.blizzardId);
+    assert.deepEqual([ids("pvp"), ids("normal"), ids("rp"), ids("rppvp")],
+        [[110, 113, 116], [111, 114, 117], [119, 120, 121], [123, 124, 125]]);
+    assert.ok(isRegion("kr") && !isRegion("cn") && !isRegion(undefined));
     assert.equal(CUT.Blackwater, 0.15);
+});
+
+test("price steps: units at each price, cheapest first", () => {
+    const l = new ItemListings();
+    l.add(1, 30, 20);
+    l.add(1, 25, 5);
+    l.add(1, 30, 1);
+    l.add(2, 0, 4); // bid only
+    assert.deepEqual([...l.steps()], [[1, [{ unit: 25, qty: 5 }, { unit: 30, qty: 21 }]]]);
 });
